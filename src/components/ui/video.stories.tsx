@@ -171,6 +171,35 @@ export const WithoutChapters: Story = {
   },
 };
 
+// The sample runs 30 s, so one chapter per second keeps every row inside the media.
+const manyChapters = Array.from({ length: 24 }, (_, index) => ({
+  startTime: index,
+  title: `Chapter ${index + 1}`,
+}));
+
+/** A long chapter list scrolls inside the popup instead of growing it. */
+export const ManyChapters: Story = {
+  args: { chapters: manyChapters },
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const video = canvasElement.querySelector('video') as HTMLVideoElement;
+
+    await waitFor(() =>
+      expect(video.readyState).toBeGreaterThanOrEqual(HTMLMediaElement.HAVE_METADATA),
+    );
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Chapters' }));
+
+    const menu = await screen.findByRole('menu', { name: 'Chapters' });
+    expect(within(menu).getAllByRole('menuitem')).toHaveLength(manyChapters.length);
+    expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+
+    await userEvent.click(within(menu).getByRole('menuitem', { name: /Chapter 20/ }));
+    await waitFor(() => expect(video.currentTime).toBeGreaterThanOrEqual(19));
+  },
+};
+
 /** Without a caption descriptor the bar draws no captions button. */
 export const WithoutCaptions: Story = {
   args: { captionTrack: undefined },
