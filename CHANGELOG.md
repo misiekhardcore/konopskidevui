@@ -2,11 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.12.0] - 2026-12-10
+
+### Features
+
+- **video:** Put the chapter list in the control bar (#50)
+
 ## [0.11.0] - 2026-11-28
 
 ### Bug Fixes
 
 - **ai:** Message actions that honour the #29 contract (#44)
+
+
+### Chores
+
+- Release v0.11.0
 
 
 ### Features
