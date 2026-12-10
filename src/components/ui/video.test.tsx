@@ -87,25 +87,37 @@ describe('Video', () => {
     expect(container.querySelector('track')).toBeNull();
   });
 
-  it('names the current chapter while the video plays', () => {
+  it('names the current chapter in the chapter menu', async () => {
     renderVideo({ chapters });
 
-    expect(screen.getByText('Introduction')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Chapters' }));
+
+    expect(screen.getByRole('menuitem', { name: /Introduction/, hidden: true })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
   });
 
   it('lists every chapter and seeks to the one clicked', async () => {
     const { container } = renderVideo({ chapters });
+    const video = videoElement(container);
+    Object.defineProperty(video, 'readyState', {
+      configurable: true,
+      value: HTMLMediaElement.HAVE_METADATA,
+    });
 
-    await userEvent.click(screen.getByRole('button', { name: /Installing/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Chapters' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Installing/, hidden: true }));
 
-    expect(videoElement(container).currentTime).toBe(30);
+    expect(video.currentTime).toBe(30);
   });
 
   it('marks the chapter at the playhead', async () => {
     const { container } = renderVideo({ chapters });
     const video = videoElement(container);
 
-    expect(screen.getByRole('button', { name: /Introduction/ })).toHaveAttribute(
+    await userEvent.click(screen.getByRole('button', { name: 'Chapters' }));
+    expect(screen.getByRole('menuitem', { name: /Introduction/, hidden: true })).toHaveAttribute(
       'aria-current',
       'true',
     );
@@ -114,31 +126,35 @@ describe('Video', () => {
     fireEvent(video, new Event('timeupdate'));
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Installing/ })).toHaveAttribute(
+      expect(screen.getByRole('menuitem', { name: /Installing/, hidden: true })).toHaveAttribute(
         'aria-current',
         'true',
       ),
     );
   });
 
-  it('draws no chapter list without chapters', () => {
+  it('draws no chapter menu without chapters', () => {
     const { container } = renderVideo({ renditions: [{ src: '/only.mp4', height: 720 }] });
 
     expect(videoElement(container)).toHaveAttribute('src', '/only.mp4');
-    expect(container.querySelector('[data-slot="video-chapters"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Chapters' })).toBeNull();
   });
 
-  it('names the chapter when there is one rendition', () => {
+  it('names the chapter when there is one rendition', async () => {
     renderVideo({ renditions: [{ src: '/only.mp4', height: 720 }], chapters });
 
-    expect(screen.getByText('Introduction')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Chapters' }));
+
+    expect(
+      screen.getByRole('menuitem', { name: /Introduction/, hidden: true }),
+    ).toBeInTheDocument();
   });
 
-  it('offers the settings menu without a chapter list', () => {
-    const { container } = renderVideo();
+  it('offers the settings menu without a chapter menu', () => {
+    renderVideo();
 
     expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
-    expect(container.querySelector('[data-slot="video-chapters"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Chapters' })).toBeNull();
   });
 
   it('keeps the quality choice in the settings menu', async () => {
