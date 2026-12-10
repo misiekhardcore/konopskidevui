@@ -150,6 +150,17 @@ describe('Video', () => {
     ).toBeInTheDocument();
   });
 
+  it('gives every control a hover title', () => {
+    renderVideo({ chapters, captionTrack });
+
+    // Picture-in-picture and fullscreen are hidden here: jsdom supports neither.
+    // Captions, picture-in-picture and fullscreen stay hidden in jsdom, which
+    // supports none of them; the story test covers their titles in Chromium.
+    for (const name of ['Play', 'Mute', 'Chapters', 'Settings']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('title', name);
+    }
+  });
+
   it('offers the settings menu without a chapter menu', () => {
     renderVideo();
 

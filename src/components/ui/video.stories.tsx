@@ -102,7 +102,9 @@ export const Default: Story = {
       'Enter fullscreen',
       'Enter picture-in-picture',
     ]) {
-      expect(canvasElement.querySelector(`button[aria-label="${label}"]`)).not.toBeNull();
+      const control = canvasElement.querySelector(`button[aria-label="${label}"]`);
+      expect(control).not.toBeNull();
+      expect(control).toHaveAttribute('title', label);
     }
 
     // Two chapters in a four-second file: one segment each, once metadata loads.

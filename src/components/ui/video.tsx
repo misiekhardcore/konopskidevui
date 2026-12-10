@@ -176,7 +176,12 @@ function VideoControls({
         <div className="flex items-center gap-0.5">
           <PlayButton
             render={(props, state) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.paused ? 'Play' : 'Pause'}
+              >
                 {state.paused ? <PlayIcon /> : <PauseIcon />}
               </Button>
             )}
@@ -191,7 +196,12 @@ function VideoControls({
           <ChaptersMenu chapters={chapters} />
           <CaptionsButton
             render={(props, state) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.subtitlesShowing ? 'Disable captions' : 'Enable captions'}
+              >
                 {state.subtitlesShowing ? <CaptionsIcon /> : <CaptionsOffIcon />}
               </Button>
             )}
@@ -202,15 +212,25 @@ function VideoControls({
             onQualityChange={onQualityChange}
           />
           <PiPButton
-            render={(props) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+            render={(props, state) => (
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.pip ? 'Exit picture-in-picture' : 'Enter picture-in-picture'}
+              >
                 <PictureInPicture2Icon />
               </Button>
             )}
           />
           <FullscreenButton
             render={(props, state) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              >
                 {state.fullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
               </Button>
             )}
@@ -251,7 +271,12 @@ function VolumeControl() {
         render={
           <MuteButton
             render={(props, state) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.muted ? 'Unmute' : 'Mute'}
+              >
                 <VolumeIcon level={state.volumeLevel} />
               </Button>
             )}
@@ -312,7 +337,11 @@ function VideoSettingsMenu({
 
   return (
     <Menu.Root side="top" align="end" open={open} onOpenChange={setOpen}>
-      <Menu.Trigger render={<Button variant="ghost" size="icon-sm" />} aria-label="Settings">
+      <Menu.Trigger
+        render={<Button variant="ghost" size="icon-sm" />}
+        aria-label="Settings"
+        title="Settings"
+      >
         <Settings2Icon />
       </Menu.Trigger>
       <Menu.Popup className="z-30 w-44 rounded-sm border border-border bg-popover p-1 text-popover-foreground">
@@ -455,7 +484,11 @@ function ChaptersMenu({ chapters }: { chapters?: readonly VideoChapter[] }) {
 
   return (
     <Menu.Root side="top" align="end" open={open} onOpenChange={setOpen}>
-      <Menu.Trigger render={<Button variant="ghost" size="icon-sm" />} aria-label="Chapters">
+      <Menu.Trigger
+        render={<Button variant="ghost" size="icon-sm" />}
+        aria-label="Chapters"
+        title="Chapters"
+      >
         <ListVideoIcon />
       </Menu.Trigger>
       <Menu.Popup className="z-30 w-64 rounded-sm border border-border bg-popover p-1 text-popover-foreground">
