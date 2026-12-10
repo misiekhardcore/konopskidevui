@@ -38,7 +38,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A 16:9 player built on Video.js 10, with a control bar drawn from the design tokens: play/pause, volume, time, a chapter-segmented timeline, captions, a settings menu holding quality, speed and the caption language, picture-in-picture and fullscreen. Auto starts on the file the viewport and connection can use, the chapters become segments on the timeline and a list under the player, and a caption descriptor becomes a selectable WebVTT track. Deep-import the component; it needs no Video.js stylesheet.',
+          'A 16:9 player built on Video.js 10, with a control bar drawn from the design tokens: play/pause, volume, time, a chapter-segmented timeline, a chapter menu, captions, a settings menu holding quality, speed and the caption language, picture-in-picture and fullscreen. Auto starts on the file the viewport and connection can use, the chapters become segments on the timeline and a scrollable menu in the control bar, and a caption descriptor becomes a selectable WebVTT track. Deep-import the component; it needs no Video.js stylesheet.',
       },
     },
   },
@@ -52,7 +52,7 @@ const meta = {
     },
     chapters: {
       control: false,
-      description: 'Named time ranges, drawn as timeline segments and a chapter list.',
+      description: 'Named time ranges, drawn as timeline segments and a chapter menu.',
       table: { category: 'Content' },
     },
     captionTrack: {
@@ -102,7 +102,9 @@ export const Default: Story = {
       'Enter fullscreen',
       'Enter picture-in-picture',
     ]) {
-      expect(canvasElement.querySelector(`button[aria-label="${label}"]`)).not.toBeNull();
+      const control = canvasElement.querySelector(`button[aria-label="${label}"]`);
+      expect(control).not.toBeNull();
+      expect(control).toHaveAttribute('title', label);
     }
 
     // Two chapters in a four-second file: one segment each, once metadata loads.
@@ -110,8 +112,8 @@ export const Default: Story = {
       expect(canvasElement.querySelectorAll('[data-slot="video-chapter"]')).toHaveLength(2),
     );
 
-    const chapterList = canvas.getByRole('list', { name: 'Chapters' });
-    await userEvent.click(within(chapterList).getByRole('button', { name: /Installing/ }));
+    await userEvent.click(canvas.getByRole('button', { name: 'Chapters' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: /Installing/ }));
     await waitFor(() => expect(video.currentTime).toBeGreaterThanOrEqual(2));
 
     await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
@@ -148,7 +150,9 @@ export const SingleRendition: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await canvas.findByText('Introduction');
+    await userEvent.click(canvas.getByRole('button', { name: 'Chapters' }));
+    expect(await screen.findByRole('menuitem', { name: /Introduction/ })).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Chapters' }));
     await userEvent.click(canvas.getByRole('button', { name: 'Settings' }));
 
     const settings = within(await screen.findByRole('menu'));
@@ -157,7 +161,7 @@ export const SingleRendition: Story = {
   },
 };
 
-/** Without chapters the player keeps its timeline and drops the chapter line. */
+/** Without chapters the player keeps its timeline and drops the chapter button. */
 export const WithoutChapters: Story = {
   args: { chapters: undefined },
   render: Default.render,
@@ -165,7 +169,36 @@ export const WithoutChapters: Story = {
     const canvas = within(canvasElement);
 
     await canvas.findByRole('button', { name: 'Settings' });
-    expect(canvas.queryByText('Introduction')).toBeNull();
+    expect(canvas.queryByRole('button', { name: 'Chapters' })).toBeNull();
+  },
+};
+
+// The sample runs 30 s, so one chapter per second keeps every row inside the media.
+const manyChapters = Array.from({ length: 24 }, (_, index) => ({
+  startTime: index,
+  title: `Chapter ${index + 1}`,
+}));
+
+/** A long chapter list scrolls inside the popup instead of growing it. */
+export const ManyChapters: Story = {
+  args: { chapters: manyChapters },
+  render: Default.render,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const video = canvasElement.querySelector('video') as HTMLVideoElement;
+
+    await waitFor(() =>
+      expect(video.readyState).toBeGreaterThanOrEqual(HTMLMediaElement.HAVE_METADATA),
+    );
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Chapters' }));
+
+    const menu = await screen.findByRole('menu', { name: 'Chapters' });
+    expect(within(menu).getAllByRole('menuitem')).toHaveLength(manyChapters.length);
+    expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+
+    await userEvent.click(within(menu).getByRole('menuitem', { name: /Chapter 20/ }));
+    await waitFor(() => expect(video.currentTime).toBeGreaterThanOrEqual(19));
   },
 };
 

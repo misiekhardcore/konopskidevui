@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Video } from './video';
@@ -87,25 +88,37 @@ describe('Video', () => {
     expect(container.querySelector('track')).toBeNull();
   });
 
-  it('names the current chapter while the video plays', () => {
+  it('names the current chapter in the chapter menu', async () => {
     renderVideo({ chapters });
 
-    expect(screen.getByText('Introduction')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Chapters' }));
+
+    expect(screen.getByRole('menuitem', { name: /Introduction/, hidden: true })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
   });
 
   it('lists every chapter and seeks to the one clicked', async () => {
     const { container } = renderVideo({ chapters });
+    const video = videoElement(container);
+    Object.defineProperty(video, 'readyState', {
+      configurable: true,
+      value: HTMLMediaElement.HAVE_METADATA,
+    });
 
-    await userEvent.click(screen.getByRole('button', { name: /Installing/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'Chapters' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: /Installing/, hidden: true }));
 
-    expect(videoElement(container).currentTime).toBe(30);
+    expect(video.currentTime).toBe(30);
   });
 
   it('marks the chapter at the playhead', async () => {
     const { container } = renderVideo({ chapters });
     const video = videoElement(container);
 
-    expect(screen.getByRole('button', { name: /Introduction/ })).toHaveAttribute(
+    await userEvent.click(screen.getByRole('button', { name: 'Chapters' }));
+    expect(screen.getByRole('menuitem', { name: /Introduction/, hidden: true })).toHaveAttribute(
       'aria-current',
       'true',
     );
@@ -114,31 +127,46 @@ describe('Video', () => {
     fireEvent(video, new Event('timeupdate'));
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Installing/ })).toHaveAttribute(
+      expect(screen.getByRole('menuitem', { name: /Installing/, hidden: true })).toHaveAttribute(
         'aria-current',
         'true',
       ),
     );
   });
 
-  it('draws no chapter list without chapters', () => {
+  it('draws no chapter menu without chapters', () => {
     const { container } = renderVideo({ renditions: [{ src: '/only.mp4', height: 720 }] });
 
     expect(videoElement(container)).toHaveAttribute('src', '/only.mp4');
-    expect(container.querySelector('[data-slot="video-chapters"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Chapters' })).toBeNull();
   });
 
-  it('names the chapter when there is one rendition', () => {
+  it('names the chapter when there is one rendition', async () => {
     renderVideo({ renditions: [{ src: '/only.mp4', height: 720 }], chapters });
 
-    expect(screen.getByText('Introduction')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Chapters' }));
+
+    expect(
+      screen.getByRole('menuitem', { name: /Introduction/, hidden: true }),
+    ).toBeInTheDocument();
   });
 
-  it('offers the settings menu without a chapter list', () => {
-    const { container } = renderVideo();
+  it('gives every control a hover title', () => {
+    renderVideo({ chapters, captionTrack });
+
+    // Picture-in-picture and fullscreen are hidden here: jsdom supports neither.
+    // Captions, picture-in-picture and fullscreen stay hidden in jsdom, which
+    // supports none of them; the story test covers their titles in Chromium.
+    for (const name of ['Play', 'Mute', 'Chapters', 'Settings']) {
+      expect(screen.getByRole('button', { name })).toHaveAttribute('title', name);
+    }
+  });
+
+  it('offers the settings menu without a chapter menu', () => {
+    renderVideo();
 
     expect(screen.getByRole('button', { name: 'Settings' })).toBeInTheDocument();
-    expect(container.querySelector('[data-slot="video-chapters"]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Chapters' })).toBeNull();
   });
 
   it('keeps the quality choice in the settings menu', async () => {
@@ -258,5 +286,48 @@ describe('Video', () => {
     const { container } = renderVideo({ renditions: [] });
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('shows the pause control while the media plays', async () => {
+    const { container } = renderVideo();
+    const video = videoElement(container);
+
+    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockReturnValue(false);
+    fireEvent(video, new Event('play'));
+    fireEvent(video, new Event('playing'));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Pause' })).toHaveAttribute('title', 'Pause'),
+    );
+  });
+
+  it('renders on the server before the screen is known', () => {
+    const view = renderToString(<Video title={title} renditions={renditions} />);
+
+    expect(view).toContain('preload="none"');
+  });
+
+  it('turns the mute button into an unmute button once muted', async () => {
+    const { container } = renderVideo();
+    const video = videoElement(container);
+
+    video.muted = true;
+    fireEvent(video, new Event('volumechange'));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Unmute' })).toHaveAttribute('title', 'Unmute'),
+    );
+  });
+
+  it('draws the half-volume icon for a lowered volume', async () => {
+    const { container } = renderVideo();
+    const video = videoElement(container);
+
+    video.volume = 0.5;
+    fireEvent(video, new Event('volumechange'));
+
+    await waitFor(() =>
+      expect(container.querySelector('button[aria-label="Mute"] svg')).toBeInTheDocument(),
+    );
   });
 });

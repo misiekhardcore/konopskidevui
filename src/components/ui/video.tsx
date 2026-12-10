@@ -28,6 +28,7 @@ import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  ListVideoIcon,
   MaximizeIcon,
   MinimizeIcon,
   PauseIcon,
@@ -106,11 +107,6 @@ function Video({ title, renditions, poster, chapters, captionTrack, className }:
     setQuality(value);
   };
 
-  const seekTo = (startTime: number) => {
-    const element = videoRef.current;
-    if (element) element.currentTime = startTime;
-  };
-
   return (
     <div data-slot="video" className={cn('flex w-full min-w-0 flex-col gap-1.5', className)}>
       <VideoPlayer title={title} poster={poster}>
@@ -138,11 +134,15 @@ function Video({ title, renditions, poster, chapters, captionTrack, className }:
           <Poster.Root className="pointer-events-none absolute inset-0 transition-opacity not-data-visible:opacity-0 [&_img]:size-full [&_img]:object-cover">
             <Poster.Image />
           </Poster.Root>
-          <VideoControls options={options} quality={quality} onQualityChange={selectQuality} />
+          <VideoControls
+            options={options}
+            quality={quality}
+            onQualityChange={selectQuality}
+            chapters={chapters}
+          />
           <VideoBehaviors />
         </Container>
         <ChapterTrack chapters={chapters} />
-        <ChapterList chapters={chapters} onSeek={seekTo} />
       </VideoPlayer>
     </div>
   );
@@ -153,10 +153,12 @@ function VideoControls({
   options,
   quality,
   onQualityChange,
+  chapters,
 }: {
   options: QualityOption[];
   quality: string;
   onQualityChange: (quality: string) => void;
+  chapters?: readonly VideoChapter[];
 }) {
   return (
     <Controls.Root>
@@ -174,7 +176,12 @@ function VideoControls({
         <div className="flex items-center gap-0.5">
           <PlayButton
             render={(props, state) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.paused ? 'Play' : 'Pause'}
+              >
                 {state.paused ? <PlayIcon /> : <PauseIcon />}
               </Button>
             )}
@@ -186,9 +193,15 @@ function VideoControls({
             <Time.Value type="duration" />
           </Time.Group>
           <span className="flex-1" />
+          <ChaptersMenu chapters={chapters} />
           <CaptionsButton
             render={(props, state) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.subtitlesShowing ? 'Disable captions' : 'Enable captions'}
+              >
                 {state.subtitlesShowing ? <CaptionsIcon /> : <CaptionsOffIcon />}
               </Button>
             )}
@@ -199,15 +212,25 @@ function VideoControls({
             onQualityChange={onQualityChange}
           />
           <PiPButton
-            render={(props) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+            render={(props, state) => (
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.pip ? 'Exit picture-in-picture' : 'Enter picture-in-picture'}
+              >
                 <PictureInPicture2Icon />
               </Button>
             )}
           />
           <FullscreenButton
             render={(props, state) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.fullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+              >
                 {state.fullscreen ? <MinimizeIcon /> : <MaximizeIcon />}
               </Button>
             )}
@@ -248,7 +271,12 @@ function VolumeControl() {
         render={
           <MuteButton
             render={(props, state) => (
-              <Button {...props} variant="ghost" size="icon-sm">
+              <Button
+                {...props}
+                variant="ghost"
+                size="icon-sm"
+                title={state.muted ? 'Unmute' : 'Mute'}
+              >
                 <VolumeIcon level={state.volumeLevel} />
               </Button>
             )}
@@ -309,7 +337,11 @@ function VideoSettingsMenu({
 
   return (
     <Menu.Root side="top" align="end" open={open} onOpenChange={setOpen}>
-      <Menu.Trigger render={<Button variant="ghost" size="icon-sm" />} aria-label="Settings">
+      <Menu.Trigger
+        render={<Button variant="ghost" size="icon-sm" />}
+        aria-label="Settings"
+        title="Settings"
+      >
         <Settings2Icon />
       </Menu.Trigger>
       <Menu.Popup className="z-30 w-44 rounded-sm border border-border bg-popover p-1 text-popover-foreground">
@@ -432,35 +464,52 @@ function ChapterTrack({ chapters }: { chapters?: readonly VideoChapter[] }) {
   return null;
 }
 
-/** The chapter list under the player: the current chapter marked, any entry seeks. */
-function ChapterList({
-  chapters,
-  onSeek,
-}: {
-  chapters?: readonly VideoChapter[];
-  onSeek: (startTime: number) => void;
-}) {
+/**
+ * The chapter button in the control bar. The popup lists every chapter in a
+ * scrollable stack, marks the one at the playhead, and seeks on a pick.
+ */
+function ChaptersMenu({ chapters }: { chapters?: readonly VideoChapter[] }) {
   const currentTime = usePlayer((state) => state.currentTime);
-  const currentChapter = findChapterAtTime(chapters ?? [], currentTime);
+  const seek = usePlayer((state) => state.seek);
+  const [open, setOpen] = React.useState(false);
 
   if (!chapters || chapters.length === 0) return null;
 
+  const currentChapter = findChapterAtTime(chapters, currentTime);
+
+  const pick = (startTime: number) => {
+    void seek(startTime);
+    setOpen(false);
+  };
+
   return (
-    <ol aria-label="Chapters" data-slot="video-chapters" className="flex flex-wrap gap-1.5">
-      {chapters.map((chapter) => (
-        <li key={`${chapter.startTime}-${chapter.title}`}>
-          <button
-            type="button"
-            aria-current={chapter === currentChapter ? 'true' : undefined}
-            className="flex items-baseline gap-1.5 rounded-sm border border-border px-2 py-1 font-sans text-xs text-muted-foreground focus-ring transition-colors hover:text-foreground aria-[current=true]:border-primary aria-[current=true]:text-foreground"
-            onClick={() => onSeek(chapter.startTime)}
-          >
-            <span className="tabular-nums">{formatWatchTime(chapter.startTime)}</span>
-            {chapter.title}
-          </button>
-        </li>
-      ))}
-    </ol>
+    <Menu.Root side="top" align="end" open={open} onOpenChange={setOpen}>
+      <Menu.Trigger
+        render={<Button variant="ghost" size="icon-sm" />}
+        aria-label="Chapters"
+        title="Chapters"
+      >
+        <ListVideoIcon />
+      </Menu.Trigger>
+      <Menu.Popup className="z-30 w-64 rounded-sm border border-border bg-popover p-1 text-popover-foreground">
+        <Menu.Content aria-label="Chapters" className="flex max-h-64 flex-col overflow-y-auto">
+          {chapters.map((chapter) => (
+            <Menu.Item
+              key={`${chapter.startTime}-${chapter.title}`}
+              aria-current={chapter === currentChapter ? 'true' : undefined}
+              className={cn(MENU_ITEM_CLASS, 'gap-2 aria-[current=true]:text-foreground')}
+              onClick={() => pick(chapter.startTime)}
+            >
+              <span className="text-xs text-muted-foreground tabular-nums">
+                {formatWatchTime(chapter.startTime)}
+              </span>
+              <span className="flex-1">{chapter.title}</span>
+              {chapter === currentChapter ? <CheckIcon className="size-4 text-primary" /> : null}
+            </Menu.Item>
+          ))}
+        </Menu.Content>
+      </Menu.Popup>
+    </Menu.Root>
   );
 }
 
