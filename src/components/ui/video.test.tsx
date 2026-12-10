@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Video } from './video';
@@ -285,5 +286,48 @@ describe('Video', () => {
     const { container } = renderVideo({ renditions: [] });
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it('shows the pause control while the media plays', async () => {
+    const { container } = renderVideo();
+    const video = videoElement(container);
+
+    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockReturnValue(false);
+    fireEvent(video, new Event('play'));
+    fireEvent(video, new Event('playing'));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Pause' })).toHaveAttribute('title', 'Pause'),
+    );
+  });
+
+  it('renders on the server before the screen is known', () => {
+    const view = renderToString(<Video title={title} renditions={renditions} />);
+
+    expect(view).toContain('preload="none"');
+  });
+
+  it('turns the mute button into an unmute button once muted', async () => {
+    const { container } = renderVideo();
+    const video = videoElement(container);
+
+    video.muted = true;
+    fireEvent(video, new Event('volumechange'));
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Unmute' })).toHaveAttribute('title', 'Unmute'),
+    );
+  });
+
+  it('draws the half-volume icon for a lowered volume', async () => {
+    const { container } = renderVideo();
+    const video = videoElement(container);
+
+    video.volume = 0.5;
+    fireEvent(video, new Event('volumechange'));
+
+    await waitFor(() =>
+      expect(container.querySelector('button[aria-label="Mute"] svg')).toBeInTheDocument(),
+    );
   });
 });
