@@ -22,7 +22,7 @@ One release, one module per part family, in this build order:
 | 5   | `sources`          | `source-url` and `source-document` parts as a citation list, plus the inline marker that points at one.                                    |
 | 6   | `file-part`        | A `file` part the model produced: image, audio, PDF, with open and download.                                                               |
 | 7   | `data-part`        | A `data-<name>` part: a labelled fallback, plus the app's `render` prop.                                                                   |
-| 8   | `message-actions`  | Copy, regenerate, edit-and-resend, feedback — events out, no state.                                                                        |
+| 8   | `message-actions`  | Copy, regenerate, edit-and-resend, branch, feedback — events out, no state.                                                                 |
 | 9   | `prompt-input`     | The composer: submit and stop, attachments, a disabled and an error state.                                                                 |
 | 10  | `chat-error`       | A conversation-level error as data: message, retry, dismiss. No policy.                                                                    |
 | 11  | `typing-indicator` | "Waiting for the first token", with the conversation's status as a prop.                                                                   |
@@ -37,7 +37,9 @@ Each is a real candidate; none of them is about rendering a part.
 **Rejected, not deferred:** a `custom` part renderer (provider-specific by definition — an app knows
 its provider, the library does not), the experimental `steering-message`, speech and transcription
 components, artifact/canvas panes, and message-branch navigation. These are not gaps in a
-part-rendering family; they are a different product.
+part-rendering family; they are a different product. The branch **button** is not that navigation:
+`message-actions` emits `onBranch` and the app creates the conversation, so the family still renders
+parts and owns no conversation state.
 
 ## Consequences
 

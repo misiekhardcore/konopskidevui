@@ -5,6 +5,7 @@ import {
   CheckIcon,
   CopyIcon,
   Pencil,
+  GitBranchIcon,
   RefreshCw,
   ThumbsDownIcon,
   ThumbsUpIcon,
@@ -37,8 +38,10 @@ const CONFIRMATION_MS = 2000;
  * resolves. Feedback is two separate toggle buttons — helpful and not helpful —
  * whose pressed states both read the single vote the app recorded, so recording
  * the other vote replaces the previous one instead of leaving both pressed.
- * Read aloud, regenerate and edit only emit: the row never changes what the
- * message displays, and the app decides how the message is spoken.
+ * Read aloud, regenerate, branch and edit only emit: the row never changes what
+ * the message displays, and the app decides how the message is spoken. Branch
+ * emits without an argument — the row knows which message it sits under, and
+ * the app owns the conversation it creates from that point.
  */
 export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** The message text; the copy action needs it to have something to write. */
@@ -52,6 +55,8 @@ export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** Reads the message aloud. The speaker action is absent without it. */
   onReadAloud?: () => void | Promise<void>;
   onRegenerate?: () => void | Promise<void>;
+  /** Starts a new conversation from this message. The branch action is absent without it. */
+  onBranch?: () => void | Promise<void>;
   onEdit?: () => void | Promise<void>;
 };
 
@@ -62,6 +67,7 @@ export function MessageActions({
   onFeedbackChange,
   onReadAloud,
   onRegenerate,
+  onBranch,
   onEdit,
   className,
   ...props
@@ -80,7 +86,8 @@ export function MessageActions({
 
   // Copy without the text it would write is not an action the app wired up, so
   // it does not count towards rendering the row.
-  if (!copies && !onFeedbackChange && !onReadAloud && !onRegenerate && !onEdit) return null;
+  if (!copies && !onFeedbackChange && !onReadAloud && !onRegenerate && !onBranch && !onEdit)
+    return null;
 
   async function handleCopy() {
     if (!onCopy || copyValue === undefined) return;
@@ -207,6 +214,24 @@ export function MessageActions({
               </Button>
             </TooltipTrigger>
             <TooltipContent>Regenerate message</TooltipContent>
+          </Tooltip>
+        )}
+
+        {onBranch && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                data-slot="message-branch"
+                aria-label="Branch conversation"
+                onClick={() => void onBranch()}
+              >
+                <GitBranchIcon className="h-3.5 w-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Branch conversation from here</TooltipContent>
           </Tooltip>
         )}
 
