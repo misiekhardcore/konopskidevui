@@ -36,6 +36,7 @@ describe('MessageActions', () => {
     expect(screen.getByRole('button', { name: 'Regenerate message' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Edit message' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Read aloud' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Branch conversation' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Helpful' })).toBeNull();
   });
 
@@ -174,6 +175,22 @@ describe('MessageActions', () => {
     expect(screen.getByText('The answer')).toBeInTheDocument();
   });
 
+  it('branches the conversation only when the app wires the handler', async () => {
+    const onBranch = vi.fn();
+
+    const { container, rerender } = render(<MessageActions />);
+
+    expect(container).toBeEmptyDOMElement();
+
+    rerender(<MessageActions onBranch={onBranch} />);
+
+    const branch = screen.getByRole('button', { name: 'Branch conversation' });
+
+    await userEvent.click(branch);
+
+    expect(onBranch).toHaveBeenCalledTimes(1);
+  });
+
   it('shows a labelled tooltip for every icon-only action', async () => {
     render(
       <MessageActions
@@ -182,6 +199,7 @@ describe('MessageActions', () => {
         onFeedbackChange={() => {}}
         onReadAloud={() => {}}
         onRegenerate={() => {}}
+        onBranch={() => {}}
         onEdit={() => {}}
       />,
     );
@@ -192,6 +210,7 @@ describe('MessageActions', () => {
       ['Not helpful', 'Not helpful'],
       ['Read aloud', 'Read aloud'],
       ['Regenerate message', 'Regenerate message'],
+      ['Branch conversation', 'Branch conversation from here'],
       ['Edit message', 'Edit message'],
     ];
 

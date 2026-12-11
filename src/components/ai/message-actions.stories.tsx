@@ -10,7 +10,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A per-message action row for AI chats: copy, two separate feedback buttons, regenerate and edit. Every action is optional and renders only when its handler is wired; with none provided nothing renders.',
+          'A per-message action row for AI chats: copy, two separate feedback buttons, regenerate, branch and edit. Every action is optional and renders only when its handler is wired; with none provided nothing renders.',
       },
     },
   },
@@ -25,6 +25,7 @@ const meta = {
     onFeedbackChange: { control: false, table: { category: 'Handlers' } },
     onReadAloud: { control: false, table: { category: 'Handlers' } },
     onRegenerate: { control: false, table: { category: 'Handlers' } },
+    onBranch: { control: false, table: { category: 'Handlers' } },
     onEdit: { control: false, table: { category: 'Handlers' } },
     className: { control: false, table: { category: 'Styling' } },
   },
@@ -44,6 +45,7 @@ export const Default: Story = {
     onFeedbackChange: () => {},
     onReadAloud: () => {},
     onRegenerate: () => {},
+    onBranch: () => {},
     onEdit: () => {},
   },
 };
@@ -80,5 +82,12 @@ export const RegenerateAndEdit: Story = {
   args: {
     onRegenerate: () => {},
     onEdit: () => {},
+  },
+};
+
+/** Branch only, for a message a reader continues in a new conversation. */
+export const Branch: Story = {
+  args: {
+    onBranch: () => {},
   },
 };
