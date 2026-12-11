@@ -2,7 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.13.0] - 2026-12-11
+
+### Features
+
+- **ai:** Add a branch action to message actions (#51)
+
 ## [0.12.0] - 2026-12-10
+
+### Chores
+
+- Release v0.12.0
+
 
 ### Features
 
