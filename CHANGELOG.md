@@ -2,7 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.13.1] - 2026-12-11
+
+### Bug Fixes
+
+- **styles:** Style a plain link outside prose (#52)
+
 ## [0.13.0] - 2026-12-11
+
+### Chores
+
+- Release v0.13.0
+
 
 ### Features
 
