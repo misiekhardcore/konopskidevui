@@ -2,11 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.13.2] - 2026-12-13
+
+### Bug Fixes
+
+- Exclude onCopy from MessageActionsProps to prevent conflicts (#53)
+
 ## [0.13.1] - 2026-12-11
 
 ### Bug Fixes
 
 - **styles:** Style a plain link outside prose (#52)
+
+
+### Chores
+
+- Release v0.13.1
 
 ## [0.13.0] - 2026-12-11
 
