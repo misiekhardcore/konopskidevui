@@ -43,7 +43,7 @@ const CONFIRMATION_MS = 2000;
  * emits without an argument — the row knows which message it sits under, and
  * the app owns the conversation it creates from that point.
  */
-export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children'> & {
+export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children' | 'onCopy'> & {
   /** The message text; the copy action needs it to have something to write. */
   copyValue?: string;
   /** Writes the message text, e.g. to the clipboard. Copy is absent without it. */
