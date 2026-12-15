@@ -39,7 +39,7 @@ const CONFIRMATION_MS = 2000;
  * resolves. Feedback is two separate toggle buttons — helpful and not helpful —
  * whose pressed states both read the single vote the app recorded, so recording
  * the other vote replaces the previous one instead of leaving both pressed.
- * Read aloud is a toggle fed by the app's `readAloud` flag: while the app is
+ * Read aloud is a toggle fed by the app's `isReading` flag: while the app is
  * speaking this message the speaker becomes a stop control, and pressing it
  * reports the next state. The row never speaks anything itself. Regenerate,
  * branch and edit only emit: the row never changes what the message displays.
@@ -56,13 +56,13 @@ export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children' | 'onCo
   /** Reports the vote the reader pressed. Without it, no feedback is rendered. */
   onFeedbackChange?: (vote: MessageFeedbackVote | null) => void;
   /** Whether this message is being read aloud. Controlled by the app, like the vote. */
-  readAloud?: boolean;
+  isReading?: boolean;
   /**
    * Called with the next read-aloud state when the speaker is pressed. Providing
    * it renders the speaker; speaking the message and stopping the speech are
    * the app's job, because only the app owns the voice.
    */
-  onReadAloudChange?: (readAloud: boolean) => void;
+  onReadAloud?: (isReading: boolean) => void;
   onRegenerate?: () => void | Promise<void>;
   /** Starts a new conversation from this message. The branch action is absent without it. */
   onBranch?: () => void | Promise<void>;
@@ -74,8 +74,8 @@ export function MessageActions({
   onCopy,
   feedback,
   onFeedbackChange,
-  readAloud = false,
-  onReadAloudChange,
+  isReading = false,
+  onReadAloud,
   onRegenerate,
   onBranch,
   onEdit,
@@ -96,7 +96,7 @@ export function MessageActions({
 
   // Copy without the text it would write is not an action the app wired up, so
   // it does not count towards rendering the row.
-  if (!copies && !onFeedbackChange && !onReadAloudChange && !onRegenerate && !onBranch && !onEdit)
+  if (!copies && !onFeedbackChange && !onReadAloud && !onRegenerate && !onBranch && !onEdit)
     return null;
 
   async function handleCopy() {
@@ -191,7 +191,7 @@ export function MessageActions({
           </Tooltip>
         )}
 
-        {onReadAloudChange && (
+        {onReadAloud && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -199,18 +199,18 @@ export function MessageActions({
                 variant="ghost"
                 size="icon-xs"
                 data-slot="message-read-aloud"
-                data-read-aloud={readAloud || undefined}
-                aria-label={readAloud ? 'Stop reading aloud' : 'Read aloud'}
-                onClick={() => onReadAloudChange(!readAloud)}
+                data-read-aloud={isReading || undefined}
+                aria-label={isReading ? 'Stop reading aloud' : 'Read aloud'}
+                onClick={() => onReadAloud(!isReading)}
               >
-                {readAloud ? (
+                {isReading ? (
                   <SquareIcon className="h-3.5 w-3.5" />
                 ) : (
                   <Volume2Icon className="h-3.5 w-3.5" />
                 )}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>{readAloud ? 'Stop reading aloud' : 'Read aloud'}</TooltipContent>
+            <TooltipContent>{isReading ? 'Stop reading aloud' : 'Read aloud'}</TooltipContent>
           </Tooltip>
         )}
 

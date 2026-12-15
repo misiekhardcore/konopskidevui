@@ -16,9 +16,9 @@ function VoteRow({ initial = null }: { initial?: MessageFeedbackVote | null }) {
 
 /** The app owns the speech, so the row is mounted with real read-aloud state. */
 function ReadAloudRow({ initial = false }: { initial?: boolean }) {
-  const [readAloud, setReadAloud] = useState(initial);
+  const [isReading, setIsReading] = useState(initial);
 
-  return <MessageActions readAloud={readAloud} onReadAloudChange={setReadAloud} />;
+  return <MessageActions isReading={isReading} onReadAloud={setIsReading} />;
 }
 
 describe('MessageActions', () => {
@@ -151,16 +151,16 @@ describe('MessageActions', () => {
   });
 
   it('reads the message aloud only when the speaker action is wired', async () => {
-    const onReadAloudChange = vi.fn();
+    const onReadAloud = vi.fn();
 
-    render(<MessageActions onReadAloudChange={onReadAloudChange} />);
+    render(<MessageActions onReadAloud={onReadAloud} />);
 
     const speak = screen.getByRole('button', { name: 'Read aloud' });
     expect(screen.getAllByRole('button')).toHaveLength(1);
 
     await userEvent.click(speak);
 
-    expect(onReadAloudChange).toHaveBeenCalledExactlyOnceWith(true);
+    expect(onReadAloud).toHaveBeenCalledExactlyOnceWith(true);
   });
 
   it('shows a stop control while the message is read aloud and stops the reading', async () => {
@@ -183,13 +183,13 @@ describe('MessageActions', () => {
   });
 
   it('reads the read-aloud state from the app', async () => {
-    const onReadAloudChange = vi.fn();
+    const onReadAloud = vi.fn();
 
-    render(<MessageActions readAloud onReadAloudChange={onReadAloudChange} />);
+    render(<MessageActions isReading onReadAloud={onReadAloud} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Stop reading aloud' }));
 
-    expect(onReadAloudChange).toHaveBeenCalledExactlyOnceWith(false);
+    expect(onReadAloud).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('emits regenerate and edit without changing what the message shows', async () => {
@@ -233,7 +233,7 @@ describe('MessageActions', () => {
         copyValue="The answer"
         onCopy={() => {}}
         onFeedbackChange={() => {}}
-        onReadAloudChange={() => {}}
+        onReadAloud={() => {}}
         onRegenerate={() => {}}
         onBranch={() => {}}
         onEdit={() => {}}

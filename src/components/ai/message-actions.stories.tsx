@@ -6,16 +6,16 @@ import type { MessageActionsProps } from './message-actions';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 /** The app owns the speech, so the story harness owns the read-aloud flag. */
-function MessageActionsPlayground({ readAloud, onReadAloudChange, ...args }: MessageActionsProps) {
-  const [reading, setReading] = React.useState(readAloud ?? false);
+function MessageActionsPlayground({ isReading, onReadAloud, ...args }: MessageActionsProps) {
+  const [reading, setReading] = React.useState(isReading ?? false);
 
   return (
     <MessageActions
       {...args}
-      readAloud={reading}
-      onReadAloudChange={(next) => {
+      isReading={reading}
+      onReadAloud={(next) => {
         setReading(next);
-        onReadAloudChange?.(next);
+        onReadAloud?.(next);
       }}
     />
   );
@@ -42,8 +42,8 @@ const meta = {
     },
     onCopy: { control: false, table: { category: 'Handlers' } },
     onFeedbackChange: { control: false, table: { category: 'Handlers' } },
-    readAloud: { control: 'boolean', table: { category: 'Props' } },
-    onReadAloudChange: { control: false, table: { category: 'Handlers' } },
+    isReading: { control: 'boolean', table: { category: 'Props' } },
+    onReadAloud: { control: false, table: { category: 'Handlers' } },
     onRegenerate: { control: false, table: { category: 'Handlers' } },
     onBranch: { control: false, table: { category: 'Handlers' } },
     onEdit: { control: false, table: { category: 'Handlers' } },
@@ -63,7 +63,7 @@ export const Default: Story = {
     onCopy: () => {},
     feedback: null,
     onFeedbackChange: () => {},
-    onReadAloudChange: () => {},
+    onReadAloud: () => {},
     onRegenerate: () => {},
     onBranch: () => {},
     onEdit: () => {},
@@ -93,7 +93,7 @@ export const ReadAloud: Story = {
   args: {
     copyValue: 'The capital of Poland is Kraków.',
     onCopy: () => {},
-    onReadAloudChange: () => {},
+    onReadAloud: () => {},
   },
 };
 
@@ -102,8 +102,8 @@ export const ReadingAloud: Story = {
   args: {
     copyValue: 'The capital of Poland is Kraków.',
     onCopy: () => {},
-    readAloud: true,
-    onReadAloudChange: () => {},
+    isReading: true,
+    onReadAloud: () => {},
   },
 };
 
@@ -115,7 +115,7 @@ export const ReadAloudInteractive: Story = {
   args: {
     copyValue: 'The capital of Poland is Kraków.',
     onCopy: () => {},
-    onReadAloudChange: () => {},
+    onReadAloud: () => {},
   },
   render: (args) => <MessageActionsPlayground {...args} />,
 };
