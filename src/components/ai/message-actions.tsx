@@ -41,7 +41,7 @@ const CONFIRMATION_MS = 2000;
  * the other vote replaces the previous one instead of leaving both pressed.
  * Read aloud is a toggle fed by the app's `isReading` flag: while the app is
  * speaking this message the speaker becomes a stop control, and pressing it
- * reports the next state. The row never speaks anything itself. Regenerate,
+ * asks the app to toggle the reading. The row never speaks anything itself. Regenerate,
  * branch and edit only emit: the row never changes what the message displays.
  * Branch emits without an argument — the row knows which message it sits under,
  * and the app owns the conversation it creates from that point.
@@ -58,11 +58,11 @@ export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children' | 'onCo
   /** Whether this message is being read aloud. Controlled by the app, like the vote. */
   isReading?: boolean;
   /**
-   * Called with the next read-aloud state when the speaker is pressed. Providing
-   * it renders the speaker; speaking the message and stopping the speech are
-   * the app's job, because only the app owns the voice.
+   * Called when the speaker is pressed. Providing it renders the speaker;
+   * speaking the message and stopping the speech are the app's job, because
+   * only the app owns the voice.
    */
-  onReadAloud?: (isReading: boolean) => void;
+  onReadAloud?: () => void | Promise<void>;
   onRegenerate?: () => void | Promise<void>;
   /** Starts a new conversation from this message. The branch action is absent without it. */
   onBranch?: () => void | Promise<void>;
@@ -201,7 +201,7 @@ export function MessageActions({
                 data-slot="message-read-aloud"
                 data-read-aloud={isReading || undefined}
                 aria-label={isReading ? 'Stop reading aloud' : 'Read aloud'}
-                onClick={() => onReadAloud(!isReading)}
+                onClick={() => void onReadAloud()}
               >
                 {isReading ? (
                   <SquareIcon className="h-3.5 w-3.5" />

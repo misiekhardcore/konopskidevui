@@ -18,7 +18,7 @@ function VoteRow({ initial = null }: { initial?: MessageFeedbackVote | null }) {
 function ReadAloudRow({ initial = false }: { initial?: boolean }) {
   const [isReading, setIsReading] = useState(initial);
 
-  return <MessageActions isReading={isReading} onReadAloud={setIsReading} />;
+  return <MessageActions isReading={isReading} onReadAloud={() => setIsReading((on) => !on)} />;
 }
 
 describe('MessageActions', () => {
@@ -160,7 +160,7 @@ describe('MessageActions', () => {
 
     await userEvent.click(speak);
 
-    expect(onReadAloud).toHaveBeenCalledExactlyOnceWith(true);
+    expect(onReadAloud).toHaveBeenCalledExactlyOnceWith();
   });
 
   it('shows a stop control while the message is read aloud and stops the reading', async () => {
@@ -189,7 +189,7 @@ describe('MessageActions', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Stop reading aloud' }));
 
-    expect(onReadAloud).toHaveBeenCalledExactlyOnceWith(false);
+    expect(onReadAloud).toHaveBeenCalledExactlyOnceWith();
   });
 
   it('emits regenerate and edit without changing what the message shows', async () => {

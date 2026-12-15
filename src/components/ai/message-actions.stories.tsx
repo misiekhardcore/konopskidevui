@@ -13,9 +13,9 @@ function MessageActionsPlayground({ isReading, onReadAloud, ...args }: MessageAc
     <MessageActions
       {...args}
       isReading={reading}
-      onReadAloud={(next) => {
-        setReading(next);
-        onReadAloud?.(next);
+      onReadAloud={() => {
+        setReading((on) => !on);
+        onReadAloud?.();
       }}
     />
   );
