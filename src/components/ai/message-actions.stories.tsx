@@ -1,6 +1,25 @@
+import * as React from 'react';
+
 import { MessageActions } from './message-actions';
 
+import type { MessageActionsProps } from './message-actions';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+
+/** The app owns the speech, so the story harness owns the read-aloud flag. */
+function MessageActionsPlayground({ isReading, onReadAloud, ...args }: MessageActionsProps) {
+  const [reading, setReading] = React.useState(isReading ?? false);
+
+  return (
+    <MessageActions
+      {...args}
+      isReading={reading}
+      onReadAloud={() => {
+        setReading((on) => !on);
+        onReadAloud?.();
+      }}
+    />
+  );
+}
 
 const meta = {
   title: 'AI/MessageActions',
@@ -23,6 +42,7 @@ const meta = {
     },
     onCopy: { control: false, table: { category: 'Handlers' } },
     onFeedbackChange: { control: false, table: { category: 'Handlers' } },
+    isReading: { control: 'boolean', table: { category: 'Props' } },
     onReadAloud: { control: false, table: { category: 'Handlers' } },
     onRegenerate: { control: false, table: { category: 'Handlers' } },
     onBranch: { control: false, table: { category: 'Handlers' } },
@@ -75,6 +95,29 @@ export const ReadAloud: Story = {
     onCopy: () => {},
     onReadAloud: () => {},
   },
+};
+
+/** While the message is read aloud the speaker becomes a stop control. */
+export const ReadingAloud: Story = {
+  args: {
+    copyValue: 'The capital of Poland is Kraków.',
+    onCopy: () => {},
+    isReading: true,
+    onReadAloud: () => {},
+  },
+};
+
+/**
+ * Read aloud wired to local state, so pressing the speaker starts and stops the
+ * reading the way an app would. The story speaks nothing; the app owns the voice.
+ */
+export const ReadAloudInteractive: Story = {
+  args: {
+    copyValue: 'The capital of Poland is Kraków.',
+    onCopy: () => {},
+    onReadAloud: () => {},
+  },
+  render: (args) => <MessageActionsPlayground {...args} />,
 };
 
 /** Regenerate and edit, for a message the reader can act on but not rate. */
