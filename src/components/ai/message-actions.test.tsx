@@ -14,6 +14,13 @@ function VoteRow({ initial = null }: { initial?: MessageFeedbackVote | null }) {
   return <MessageActions feedback={vote} onFeedbackChange={setVote} />;
 }
 
+/** The app owns the speech, so the row is mounted with real read-aloud state. */
+function ReadAloudRow({ initial = false }: { initial?: boolean }) {
+  const [readAloud, setReadAloud] = useState(initial);
+
+  return <MessageActions readAloud={readAloud} onReadAloudChange={setReadAloud} />;
+}
+
 describe('MessageActions', () => {
   it('renders nothing when the app wires no action', () => {
     const { container } = render(<MessageActions />);
@@ -144,16 +151,45 @@ describe('MessageActions', () => {
   });
 
   it('reads the message aloud only when the speaker action is wired', async () => {
-    const onReadAloud = vi.fn();
+    const onReadAloudChange = vi.fn();
 
-    render(<MessageActions onReadAloud={onReadAloud} />);
+    render(<MessageActions onReadAloudChange={onReadAloudChange} />);
 
     const speak = screen.getByRole('button', { name: 'Read aloud' });
     expect(screen.getAllByRole('button')).toHaveLength(1);
 
     await userEvent.click(speak);
 
-    expect(onReadAloud).toHaveBeenCalledTimes(1);
+    expect(onReadAloudChange).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  it('shows a stop control while the message is read aloud and stops the reading', async () => {
+    render(<ReadAloudRow />);
+
+    const speak = screen.getByRole('button', { name: 'Read aloud' });
+    expect(speak.querySelector('.lucide-volume-2')).not.toBeNull();
+    expect(speak).not.toHaveAttribute('data-read-aloud');
+
+    await userEvent.click(speak);
+
+    const stop = screen.getByRole('button', { name: 'Stop reading aloud' });
+    expect(stop.querySelector('.lucide-square')).not.toBeNull();
+    expect(stop).toHaveAttribute('data-read-aloud');
+
+    await userEvent.click(stop);
+
+    expect(screen.getByRole('button', { name: 'Read aloud' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Stop reading aloud' })).toBeNull();
+  });
+
+  it('reads the read-aloud state from the app', async () => {
+    const onReadAloudChange = vi.fn();
+
+    render(<MessageActions readAloud onReadAloudChange={onReadAloudChange} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Stop reading aloud' }));
+
+    expect(onReadAloudChange).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('emits regenerate and edit without changing what the message shows', async () => {
@@ -197,7 +233,7 @@ describe('MessageActions', () => {
         copyValue="The answer"
         onCopy={() => {}}
         onFeedbackChange={() => {}}
-        onReadAloud={() => {}}
+        onReadAloudChange={() => {}}
         onRegenerate={() => {}}
         onBranch={() => {}}
         onEdit={() => {}}

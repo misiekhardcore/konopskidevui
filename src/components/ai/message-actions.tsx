@@ -7,6 +7,7 @@ import {
   Pencil,
   GitBranchIcon,
   RefreshCw,
+  SquareIcon,
   ThumbsDownIcon,
   ThumbsUpIcon,
   Volume2Icon,
@@ -38,10 +39,12 @@ const CONFIRMATION_MS = 2000;
  * resolves. Feedback is two separate toggle buttons — helpful and not helpful —
  * whose pressed states both read the single vote the app recorded, so recording
  * the other vote replaces the previous one instead of leaving both pressed.
- * Read aloud, regenerate, branch and edit only emit: the row never changes what
- * the message displays, and the app decides how the message is spoken. Branch
- * emits without an argument — the row knows which message it sits under, and
- * the app owns the conversation it creates from that point.
+ * Read aloud is a toggle fed by the app's `readAloud` flag: while the app is
+ * speaking this message the speaker becomes a stop control, and pressing it
+ * reports the next state. The row never speaks anything itself. Regenerate,
+ * branch and edit only emit: the row never changes what the message displays.
+ * Branch emits without an argument — the row knows which message it sits under,
+ * and the app owns the conversation it creates from that point.
  */
 export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children' | 'onCopy'> & {
   /** The message text; the copy action needs it to have something to write. */
@@ -52,8 +55,14 @@ export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children' | 'onCo
   feedback?: MessageFeedbackVote | null;
   /** Reports the vote the reader pressed. Without it, no feedback is rendered. */
   onFeedbackChange?: (vote: MessageFeedbackVote | null) => void;
-  /** Reads the message aloud. The speaker action is absent without it. */
-  onReadAloud?: () => void | Promise<void>;
+  /** Whether this message is being read aloud. Controlled by the app, like the vote. */
+  readAloud?: boolean;
+  /**
+   * Called with the next read-aloud state when the speaker is pressed. Providing
+   * it renders the speaker; speaking the message and stopping the speech are
+   * the app's job, because only the app owns the voice.
+   */
+  onReadAloudChange?: (readAloud: boolean) => void;
   onRegenerate?: () => void | Promise<void>;
   /** Starts a new conversation from this message. The branch action is absent without it. */
   onBranch?: () => void | Promise<void>;
@@ -65,7 +74,8 @@ export function MessageActions({
   onCopy,
   feedback,
   onFeedbackChange,
-  onReadAloud,
+  readAloud = false,
+  onReadAloudChange,
   onRegenerate,
   onBranch,
   onEdit,
@@ -86,7 +96,7 @@ export function MessageActions({
 
   // Copy without the text it would write is not an action the app wired up, so
   // it does not count towards rendering the row.
-  if (!copies && !onFeedbackChange && !onReadAloud && !onRegenerate && !onBranch && !onEdit)
+  if (!copies && !onFeedbackChange && !onReadAloudChange && !onRegenerate && !onBranch && !onEdit)
     return null;
 
   async function handleCopy() {
@@ -181,7 +191,7 @@ export function MessageActions({
           </Tooltip>
         )}
 
-        {onReadAloud && (
+        {onReadAloudChange && (
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -189,13 +199,18 @@ export function MessageActions({
                 variant="ghost"
                 size="icon-xs"
                 data-slot="message-read-aloud"
-                aria-label="Read aloud"
-                onClick={() => void onReadAloud()}
+                data-read-aloud={readAloud || undefined}
+                aria-label={readAloud ? 'Stop reading aloud' : 'Read aloud'}
+                onClick={() => onReadAloudChange(!readAloud)}
               >
-                <Volume2Icon className="h-3.5 w-3.5" />
+                {readAloud ? (
+                  <SquareIcon className="h-3.5 w-3.5" />
+                ) : (
+                  <Volume2Icon className="h-3.5 w-3.5" />
+                )}
               </Button>
             </TooltipTrigger>
-            <TooltipContent>Read aloud</TooltipContent>
+            <TooltipContent>{readAloud ? 'Stop reading aloud' : 'Read aloud'}</TooltipContent>
           </Tooltip>
         )}
 
