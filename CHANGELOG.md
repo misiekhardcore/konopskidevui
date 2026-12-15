@@ -2,11 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.13.3] - 2026-12-15
+
+### Bug Fixes
+
+- **ai:** Show the read aloud icon for the current state (#54)
+
 ## [0.13.2] - 2026-12-13
 
 ### Bug Fixes
 
 - Exclude onCopy from MessageActionsProps to prevent conflicts (#53)
+
+
+### Chores
+
+- Release v0.13.2
 
 ## [0.13.1] - 2026-12-11
 
