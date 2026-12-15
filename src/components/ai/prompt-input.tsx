@@ -371,7 +371,7 @@ function PromptInput({
               aria-pressed={readAloud}
               onClick={() => onReadAloudChange(!readAloud)}
             >
-              {readAloud ? <VolumeXIcon aria-hidden="true" /> : <Volume2Icon aria-hidden="true" />}
+              {readAloud ? <Volume2Icon aria-hidden="true" /> : <VolumeXIcon aria-hidden="true" />}
             </Button>
           ) : null}
         </div>

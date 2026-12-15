@@ -404,6 +404,35 @@ describe('PromptInput voice toggle', () => {
   });
 });
 
+describe('PromptInput read aloud toggle', () => {
+  it('shows a muted speaker while reading aloud is off and a speaking one while it is on', async () => {
+    const onReadAloudChange = vi.fn();
+    const { rerender } = render(
+      <Composer
+        key="off"
+        onSubmit={vi.fn()}
+        readAloud={false}
+        onReadAloudChange={onReadAloudChange}
+      />,
+    );
+
+    const off = screen.getByRole('button', { name: 'Read responses aloud' });
+    expect(off.querySelector('.lucide-volume-x')).not.toBeNull();
+    expect(off).toHaveAttribute('aria-pressed', 'false');
+
+    rerender(
+      <Composer key="on" onSubmit={vi.fn()} readAloud onReadAloudChange={onReadAloudChange} />,
+    );
+
+    const on = screen.getByRole('button', { name: 'Stop reading responses aloud' });
+    expect(on.querySelector('.lucide-volume-2')).not.toBeNull();
+    expect(on).toHaveAttribute('aria-pressed', 'true');
+
+    await userEvent.click(on);
+    expect(onReadAloudChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+});
+
 describe('PromptInput composition', () => {
   it('renders no form of its own, so the app can put it inside one', () => {
     const { container } = render(
