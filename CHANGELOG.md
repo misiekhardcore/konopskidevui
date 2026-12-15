@@ -2,11 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.14.0] - 2026-12-15
+
+### Features
+
+- **ai:** Add read aloud state to message actions (#55)
+
 ## [0.13.3] - 2026-12-15
 
 ### Bug Fixes
 
 - **ai:** Show the read aloud icon for the current state (#54)
+
+
+### Chores
+
+- Release v0.13.3
 
 ## [0.13.2] - 2026-12-13
 
