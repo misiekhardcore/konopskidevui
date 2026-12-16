@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A chat composer: the draft is the app’s state, Enter submits and Shift+Enter inserts a newline, the send control becomes stop while the answer streams, and files chosen or pasted are previewed as attachments and handed back as browser `File`s. The textarea grows with its content up to a limit and then scrolls.',
+          'A chat composer: the draft is the app’s state, Enter submits and Shift+Enter inserts a newline, the send control becomes stop while the answer streams, and files chosen or pasted are previewed as attachments and handed back as browser `File`s. The textarea grows with its content up to a limit and then scrolls. With `voiceInput`, the microphone toggles the app’s dictation: while `listening`, it shows the listening icon and the textarea is read-only. An optional `hint` renders under the field and describes the textarea and microphone.',
       },
     },
   },
@@ -37,13 +37,13 @@ const meta = {
     voiceInput: {
       control: 'boolean',
       description:
-        'Adds a microphone. The composer never records: the app starts its own recorder from `onListeningChange` and appends the text through `onValueChange`.',
+        'Adds a microphone. The composer never records: the app starts its own recorder from `onListeningChange` and appends the text through `onValueChange`. Leave it out when the browser has no `SpeechRecognition`, so no microphone renders.',
       table: { category: 'Speech', defaultValue: { summary: 'false' } },
     },
     listening: {
       control: 'boolean',
       description:
-        'Whether the app is dictating. Controlled like the draft, so the button follows the recorder rather than guessing.',
+        'Whether the app is dictating. Controlled like the draft, so the button follows the recorder rather than guessing. While true, the textarea is read-only and the microphone shows the listening icon.',
       table: { category: 'Speech', defaultValue: { summary: 'false' } },
     },
     onListeningChange: { control: false, table: { category: 'Handlers' } },
@@ -54,6 +54,12 @@ const meta = {
       table: { category: 'Speech', defaultValue: { summary: 'false' } },
     },
     onReadAloudChange: { control: false, table: { category: 'Handlers' } },
+    hint: {
+      control: 'text',
+      description:
+        'A line under the composer, linked to the textarea and microphone through `aria-describedby`. The app supplies the text, such as an unsupported reason or a dictation error.',
+      table: { category: 'Content' },
+    },
     labels: { control: 'object', table: { category: 'Content' } },
     className: { control: false, table: { category: 'Styling' } },
   },
@@ -64,6 +70,7 @@ const meta = {
     status: 'ready',
     maxHeight: 200,
     voiceInput: false,
+    hint: '',
   },
 } satisfies Meta<typeof PromptInput>;
 
@@ -81,9 +88,10 @@ function ComposerPlayground({
   onStop,
   voiceInput,
   readAloud,
+  hint,
 }: Pick<
   PromptInputProps,
-  'status' | 'maxHeight' | 'labels' | 'onStop' | 'voiceInput' | 'readAloud'
+  'status' | 'maxHeight' | 'labels' | 'onStop' | 'voiceInput' | 'readAloud' | 'hint'
 >) {
   const [value, setValue] = React.useState('');
   const [sent, setSent] = React.useState('');
@@ -110,6 +118,7 @@ function ComposerPlayground({
         status={status}
         maxHeight={maxHeight}
         labels={labels}
+        hint={hint}
         voiceInput={voiceInput}
         {...microphone}
         {...speaker}
@@ -201,6 +210,71 @@ export const VoiceAndReadAloud: Story = {
     await expect(canvas.getByRole('button', { name: 'Stop voice input' })).toHaveAttribute(
       'aria-pressed',
       'true',
+    );
+  },
+};
+
+/**
+ * While dictation listens, the microphone shows `mic-audio-lines` and the
+ * textarea is read-only, so the draft stays intact until the app commits words.
+ */
+export const Listening: Story = {
+  args: { voiceInput: true },
+  render: (args) => <ComposerPlayground {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const textarea = canvas.getByRole('textbox', { name: 'Message' });
+
+    await userEvent.type(textarea, 'Keep this draft');
+    await userEvent.click(canvas.getByRole('button', { name: 'Start voice input' }));
+
+    const stop = canvas.getByRole('button', { name: 'Stop voice input' });
+    await expect(stop).toHaveAttribute('aria-pressed', 'true');
+    await expect(stop.querySelector('.lucide-mic-audio-lines')).not.toBeNull();
+    await expect(textarea).toHaveAttribute('readonly');
+    await expect(textarea).toHaveValue('Keep this draft');
+
+    await userEvent.click(stop);
+
+    const idle = canvas.getByRole('button', { name: 'Start voice input' });
+    await expect(idle.querySelector('.lucide-mic')).not.toBeNull();
+    await expect(textarea).not.toHaveAttribute('readonly');
+  },
+};
+
+/**
+ * Without speech recognition the app leaves out `voiceInput`: no microphone
+ * renders, and the hint gives the reason.
+ */
+export const UnsupportedVoice: Story = {
+  args: { hint: 'Voice input is not supported in this browser.' },
+  render: (args) => <ComposerPlayground {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const hint = canvas.getByText('Voice input is not supported in this browser.');
+
+    await expect(canvas.queryByRole('button', { name: /voice input/i })).toBeNull();
+    await expect(hint).toHaveAttribute('data-slot', 'prompt-input-hint');
+    await expect(canvas.getByRole('textbox', { name: 'Message' })).toHaveAttribute(
+      'aria-describedby',
+      hint.id,
+    );
+  },
+};
+
+/** The app owns a dictation error message from the recognizer. */
+export const DictationError: Story = {
+  args: { voiceInput: true, hint: 'We could not reach the speech service.' },
+  render: (args) => <ComposerPlayground {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const hint = canvas.getByText('We could not reach the speech service.');
+    const microphone = canvas.getByRole('button', { name: 'Start voice input' });
+
+    await expect(microphone).toHaveAttribute('aria-describedby', hint.id);
+    await expect(canvas.getByRole('textbox', { name: 'Message' })).toHaveAttribute(
+      'aria-describedby',
+      hint.id,
     );
   },
 };

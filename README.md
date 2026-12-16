@@ -337,6 +337,33 @@ without syntax highlighting, so the install adds no highlighting engine. While t
 blocks fade and rise, the box eases to its new height where the engine supports `interpolate-size`,
 and `prefers-reduced-motion` leaves the caret still.
 
+### AI composer
+
+`PromptInput` renders the chat composer. The app owns the draft, the chat status and the speech
+state; the component renders them and publishes events.
+
+```tsx
+import { PromptInput } from '@konopskidev/ui/components/ai/prompt-input';
+
+<PromptInput
+  value={draft}
+  onValueChange={setDraft}
+  onSubmit={({ text, files }) => send(text, files)}
+  status={status}
+  voiceInput={speechSupported}
+  listening={listening}
+  onListeningChange={setListening}
+  hint={hint}
+/>;
+```
+
+`voiceInput` adds the microphone. Pass it only when the browser has `SpeechRecognition`: when the
+browser has no speech API (Firefox, for example), leave `voiceInput` out, so no microphone renders,
+and use `hint` for the reason. While `listening` is true, the microphone shows the listening icon
+and the textarea is read-only, so dictation owns the draft without changing its value. `hint`
+renders a line under the field and links the textarea and microphone to it through
+`aria-describedby`; the app supplies the text for an unsupported browser or a dictation error.
+
 ## The style contract
 
 The registry ships its own look (rounded-xl surfaces, ring borders, h-8 controls). Everything in
