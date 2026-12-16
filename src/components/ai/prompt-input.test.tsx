@@ -389,6 +389,76 @@ describe('PromptInput voice toggle', () => {
     );
   });
 
+  it('shows the microphone while idle and the listening icon while listening', () => {
+    const { rerender } = render(
+      <Composer
+        key="idle"
+        onSubmit={vi.fn()}
+        voiceInput
+        listening={false}
+        onListeningChange={() => {}}
+      />,
+    );
+
+    const idle = screen.getByRole('button', { name: 'Start voice input' });
+    expect(idle.querySelector('.lucide-mic')).not.toBeNull();
+    expect(idle.querySelector('.lucide-mic-audio-lines')).toBeNull();
+
+    rerender(
+      <Composer
+        key="listening"
+        onSubmit={vi.fn()}
+        voiceInput
+        listening
+        onListeningChange={() => {}}
+      />,
+    );
+
+    const listening = screen.getByRole('button', { name: 'Stop voice input' });
+    expect(listening.querySelector('.lucide-mic-audio-lines')).not.toBeNull();
+    expect(listening.querySelector('.lucide-mic-off')).toBeNull();
+  });
+
+  it('makes the textarea read-only while listening without changing the draft', async () => {
+    const onValueChange = vi.fn();
+    const { unmount } = render(
+      <Composer
+        key="idle"
+        onSubmit={vi.fn()}
+        voiceInput
+        listening={false}
+        onListeningChange={() => {}}
+        value="Drafting aloud"
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const idle = screen.getByRole('textbox', { name: 'Message' });
+    expect(idle).not.toHaveAttribute('readonly');
+    unmount();
+
+    render(
+      <Composer
+        key="listening"
+        onSubmit={vi.fn()}
+        voiceInput
+        listening
+        onListeningChange={() => {}}
+        value="Drafting aloud"
+        onValueChange={onValueChange}
+      />,
+    );
+
+    const listening = screen.getByRole('textbox', { name: 'Message' });
+    expect(listening).toHaveAttribute('readonly');
+    expect(listening).toHaveValue('Drafting aloud');
+
+    await userEvent.type(listening, ' edited');
+
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(listening).toHaveValue('Drafting aloud');
+  });
+
   it('names the microphone through labels', () => {
     render(
       <Composer
@@ -401,6 +471,53 @@ describe('PromptInput voice toggle', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Zatrzymaj dyktowanie' })).toBeInTheDocument();
+  });
+});
+
+describe('PromptInput hint', () => {
+  it('renders the app’s hint and links the textarea and microphone to it', () => {
+    render(
+      <Composer
+        onSubmit={vi.fn()}
+        voiceInput
+        hint="Voice input is not supported in this browser."
+      />,
+    );
+
+    const hint = screen.getByText('Voice input is not supported in this browser.');
+    expect(hint).toHaveAttribute('data-slot', 'prompt-input-hint');
+
+    const textarea = screen.getByRole('textbox', { name: 'Message' });
+    const microphone = screen.getByRole('button', { name: 'Start voice input' });
+    expect(textarea).toHaveAttribute('aria-describedby', hint.id);
+    expect(microphone).toHaveAttribute('aria-describedby', hint.id);
+    expect(document.getElementById(hint.id)).toBe(hint);
+  });
+
+  it('renders the hint without a microphone when the app leaves out voiceInput', () => {
+    const { container } = render(
+      <Composer onSubmit={vi.fn()} hint="Voice input is not supported in this browser." />,
+    );
+
+    const hint = screen.getByText('Voice input is not supported in this browser.');
+    expect(screen.queryByRole('button', { name: /voice input/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveAttribute(
+      'aria-describedby',
+      hint.id,
+    );
+    expect(container.querySelector('[data-slot="prompt-input"]')).not.toHaveAttribute('hint');
+  });
+
+  it('leaves the textarea and microphone undescribed without a hint', () => {
+    render(<Composer onSubmit={vi.fn()} voiceInput />);
+
+    expect(screen.getByRole('textbox', { name: 'Message' })).not.toHaveAttribute(
+      'aria-describedby',
+    );
+    expect(screen.getByRole('button', { name: 'Start voice input' })).not.toHaveAttribute(
+      'aria-describedby',
+    );
+    expect(document.querySelector('[data-slot="prompt-input-hint"]')).toBeNull();
   });
 });
 

@@ -3,8 +3,8 @@
 import { cn } from 'cn';
 import {
   FileIcon,
+  MicAudioLinesIcon,
   MicIcon,
-  MicOffIcon,
   PaperclipIcon,
   SendIcon,
   SquareIcon,
@@ -147,6 +147,14 @@ export type PromptInputProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'c
    * the app has them.
    */
   onReadAloudChange?: (readAloud: boolean) => void;
+  /**
+   * A line shown under the composer, linked to the textarea and microphone
+   * through `aria-describedby`. The app supplies the text, for example the
+   * reason voice input is unavailable or a dictation error.
+   */
+  hint?: string;
+  /** Whether to allow file attachments. */
+  allowAttachments?: boolean;
   /** Override the strings shown, one at a time. */
   labels?: Partial<PromptInputLabels>;
 };
@@ -159,7 +167,9 @@ export type PromptInputProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'c
  * this component — decides how they become SDK file parts. Opt-in speech
  * controls add a microphone that toggles the app's own dictation through
  * `listening`, and a speaker that toggles whether the app reads its responses
- * aloud; the composer records and speaks nothing itself. It renders a plain
+ * aloud; the composer records and speaks nothing itself. While listening, the
+ * textarea is read-only, and an optional `hint` renders under the field,
+ * linked to the textarea and microphone through `aria-describedby`. It renders a plain
  * container rather than a `<form>`, so it can sit inside the app's own form and
  * submit through `onSubmit`, never through a native form submission. The
  * textarea grows with its content up to a limit and then scrolls.
@@ -176,12 +186,16 @@ function PromptInput({
   onListeningChange,
   readAloud = false,
   onReadAloudChange,
+  allowAttachments = true,
+  hint,
   labels,
   className,
   ...props
 }: PromptInputProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const inputId = React.useId();
+  const hintId = `${inputId}-hint`;
+  const describedBy = hint ? hintId : undefined;
   const pickerRef = React.useRef<HTMLInputElement>(null);
   const nextId = React.useRef(0);
   const createdUrls = React.useRef(new Set<string>());
@@ -281,7 +295,7 @@ function PromptInput({
       className={cn('flex w-full min-w-0 flex-col gap-2', className)}
       {...props}
     >
-      {attachments.length > 0 ? (
+      {attachments.length > 0 && (
         <AttachmentGroup role="group" aria-label={text.attachments}>
           {attachments.map(({ id, file, url }) => {
             const isImage = file.type.startsWith('image/');
@@ -307,7 +321,7 @@ function PromptInput({
             );
           })}
         </AttachmentGroup>
-      ) : null}
+      )}
 
       <label htmlFor={inputId} className="sr-only">
         {text.message}
@@ -316,6 +330,8 @@ function PromptInput({
         id={inputId}
         autoHeight
         value={value}
+        readOnly={listening}
+        aria-describedby={describedBy}
         onChange={(event) => onValueChange(event.target.value)}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
@@ -325,30 +341,34 @@ function PromptInput({
 
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <input
-            ref={pickerRef}
-            type="file"
-            multiple
-            tabIndex={-1}
-            aria-label={text.attach}
-            className="sr-only"
-            onChange={(event) => {
-              addFiles([...(event.target.files ?? [])]);
-              // The same file can be picked again after it was removed.
-              event.target.value = '';
-            }}
-          />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            data-slot="prompt-input-attach"
-            aria-label={text.attach}
-            onClick={() => pickerRef.current?.click()}
-          >
-            <PaperclipIcon aria-hidden="true" />
-          </Button>
-          {voiceInput ? (
+          {allowAttachments && (
+            <>
+              <input
+                ref={pickerRef}
+                type="file"
+                multiple
+                tabIndex={-1}
+                aria-label={text.attach}
+                className="sr-only"
+                onChange={(event) => {
+                  addFiles([...(event.target.files ?? [])]);
+                  // The same file can be picked again after it was removed.
+                  event.target.value = '';
+                }}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                data-slot="prompt-input-attach"
+                aria-label={text.attach}
+                onClick={() => pickerRef.current?.click()}
+              >
+                <PaperclipIcon aria-hidden="true" />
+              </Button>
+            </>
+          )}
+          {voiceInput && (
             <Button
               type="button"
               variant="ghost"
@@ -356,12 +376,17 @@ function PromptInput({
               data-slot="prompt-input-voice"
               aria-label={listening ? text.stopVoice : text.voice}
               aria-pressed={listening}
+              aria-describedby={describedBy}
               onClick={() => requestListening(!listening)}
             >
-              {listening ? <MicOffIcon aria-hidden="true" /> : <MicIcon aria-hidden="true" />}
+              {listening ? (
+                <MicAudioLinesIcon aria-hidden="true" />
+              ) : (
+                <MicIcon aria-hidden="true" />
+              )}
             </Button>
-          ) : null}
-          {onReadAloudChange ? (
+          )}
+          {onReadAloudChange && (
             <Button
               type="button"
               variant="ghost"
@@ -373,7 +398,7 @@ function PromptInput({
             >
               {readAloud ? <Volume2Icon aria-hidden="true" /> : <VolumeXIcon aria-hidden="true" />}
             </Button>
-          ) : null}
+          )}
         </div>
 
         {streaming ? (
@@ -399,6 +424,12 @@ function PromptInput({
           </Button>
         )}
       </div>
+
+      {hint && (
+        <p id={hintId} data-slot="prompt-input-hint" className="text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
