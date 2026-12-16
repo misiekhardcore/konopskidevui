@@ -2,7 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.15.0] - 2026-12-16
+
+### Features
+
+- **ai:** Add listening state and hint line to PromptInput (#57)
+
 ## [0.14.0] - 2026-12-15
+
+### Chores
+
+- Release v0.14.0
+
 
 ### Features
 
