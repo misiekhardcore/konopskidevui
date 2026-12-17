@@ -2,7 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.15.1] - 2026-12-17
+
+### Features
+
+- **ai:** Expose the PromptInput textarea ref (#58)
+
 ## [0.15.0] - 2026-12-16
+
+### Chores
+
+- Release v0.15.0
+
 
 ### Features
 
