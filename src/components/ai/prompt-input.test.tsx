@@ -550,6 +550,20 @@ describe('PromptInput read aloud toggle', () => {
   });
 });
 
+describe('PromptInput textarea ref', () => {
+  it('hands the textarea to the app so it can read the selection and restore the caret', () => {
+    const textareaRef = React.createRef<HTMLTextAreaElement>();
+    render(<Composer onSubmit={vi.fn()} value="Hello" textareaRef={textareaRef} />);
+
+    const textarea = screen.getByRole('textbox', { name: 'Message' });
+    expect(textareaRef.current).toBe(textarea);
+
+    textareaRef.current?.setSelectionRange(1, 2);
+    expect(textareaRef.current?.selectionStart).toBe(1);
+    expect(textareaRef.current?.selectionEnd).toBe(2);
+  });
+});
+
 describe('PromptInput composition', () => {
   it('renders no form of its own, so the app can put it inside one', () => {
     const { container } = render(
