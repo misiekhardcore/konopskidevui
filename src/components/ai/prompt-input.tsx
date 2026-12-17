@@ -113,6 +113,8 @@ export type PromptInputProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'c
   value: string;
   /** Called with the whole next draft on every edit. */
   onValueChange: (value: string) => void;
+  /** A ref to the textarea, for a composer that reads its selection or restores its caret. */
+  textareaRef?: React.Ref<HTMLTextAreaElement>;
   /**
    * Called on Enter or the send control, with the trimmed text and the files.
    * The composer submits no form of its own, so the app is free to hand this
@@ -177,6 +179,7 @@ export type PromptInputProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'c
 function PromptInput({
   value,
   onValueChange,
+  textareaRef,
   onSubmit,
   onStop,
   status = 'ready',
@@ -327,6 +330,7 @@ function PromptInput({
         {text.message}
       </label>
       <Textarea
+        ref={textareaRef}
         id={inputId}
         autoHeight
         value={value}
