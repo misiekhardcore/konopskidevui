@@ -305,6 +305,9 @@ const providerMeta = { component: SidebarProvider } as const satisfies Partial<
 const subButtonMeta = { component: SidebarMenuSubButton } as const satisfies Partial<
   Meta<typeof SidebarMenuSubButton>
 >;
+const triggerMeta = { component: SidebarTrigger } as const satisfies Partial<
+  Meta<typeof SidebarTrigger>
+>;
 
 /** The provider is a shared shell; each `Sidebar` owns its own open state and shortcut. */
 export const Provider: StoryObj<typeof providerMeta> = {
@@ -396,6 +399,66 @@ export const TwoSidebars: Story = {
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Selection</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <SettingsIcon />
+                    <span>Fill</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  ),
+};
+
+/** A trigger toggles the sidebar named by `sidebar`. Without it, the trigger uses the nearest sidebar. */
+export const Trigger: StoryObj<typeof triggerMeta> = {
+  args: { sidebar: 'tools' },
+  argTypes: {
+    sidebar: {
+      control: 'text',
+      description:
+        'Id of the sidebar this trigger toggles. Needed when more than one sidebar is mounted.',
+      table: { category: 'Behaviour' },
+    },
+    className: { control: false, table: { category: 'Styling' } },
+  },
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar id="tools" side="left" shortcut="b">
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <HomeIcon />
+                    <span>Overview</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-14 items-center gap-2 border-b px-4">
+          <SidebarTrigger {...args} />
+          <span className="text-sm font-medium">Canvas</span>
+          <div className="ml-auto">
+            <SidebarTrigger sidebar="properties" />
+          </div>
+        </header>
+        <div className="p-6 text-sm">Each trigger toggles its own sidebar.</div>
+      </SidebarInset>
+      <Sidebar id="properties" side="right" shortcut="p">
+        <SidebarContent>
+          <SidebarGroup>
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
