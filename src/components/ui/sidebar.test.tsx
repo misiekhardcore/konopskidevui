@@ -556,9 +556,115 @@ describe('Sidebar', () => {
       expect(() => render(<SidebarMenuButton>Orphan</SidebarMenuButton>)).toThrow(
         /useSidebar must be used within a SidebarProvider/,
       );
+      expect(() => render(<Sidebar>Orphan</Sidebar>)).toThrow(
+        /Sidebar parts must be used within a SidebarProvider/,
+      );
+      expect(() => render(<SidebarTrigger />)).toThrow(
+        /SidebarTrigger must be used within a SidebarProvider/,
+      );
     } finally {
       console.error = consoleError;
     }
+  });
+
+  it('finds a sidebar by id and falls back to the only mounted one', async () => {
+    function Probe({ id }: { id?: string }) {
+      const { state, setOpen } = useSidebar(id);
+      return (
+        <button type="button" onClick={() => setOpen(false)}>
+          {`${id ?? 'local'}:${state}`}
+        </button>
+      );
+    }
+
+    render(
+      <SidebarProvider>
+        <Probe id="tools" />
+        <Sidebar id="tools" side="left">
+          <SidebarContent>Tools</SidebarContent>
+        </Sidebar>
+        <Sidebar id="properties" side="right">
+          <SidebarContent>Properties</SidebarContent>
+        </Sidebar>
+      </SidebarProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'tools:expanded' }));
+
+    expect(screen.getByRole('button', { name: 'tools:collapsed' })).toBeInTheDocument();
+
+    const { unmount } = render(
+      <SidebarProvider>
+        <Probe />
+        <Sidebar>
+          <SidebarContent>Only</SidebarContent>
+        </Sidebar>
+      </SidebarProvider>,
+    );
+
+    expect(screen.getByRole('button', { name: 'local:expanded' })).toBeInTheDocument();
+    unmount();
+  });
+
+  it('reports a missing id, or an ambiguous lookup, from useSidebar', () => {
+    function Probe({ id }: { id?: string }) {
+      useSidebar(id);
+      return null;
+    }
+
+    const consoleError = console.error;
+    console.error = () => {};
+
+    try {
+      expect(() =>
+        render(
+          <SidebarProvider>
+            <Sidebar id="tools">
+              <SidebarContent>Tools</SidebarContent>
+            </Sidebar>
+            <Probe id="missing" />
+          </SidebarProvider>,
+        ),
+      ).toThrow(/no sidebar with id "missing" is registered/);
+
+      expect(() =>
+        render(
+          <SidebarProvider>
+            <Sidebar id="tools">
+              <SidebarContent>Tools</SidebarContent>
+            </Sidebar>
+            <Sidebar id="properties" side="right">
+              <SidebarContent>Properties</SidebarContent>
+            </Sidebar>
+            <Probe />
+          </SidebarProvider>,
+        ),
+      ).toThrow(/needs a sidebar id/);
+    } finally {
+      console.error = consoleError;
+    }
+  });
+
+  it('opens a tooltip on the left for a right-sidebar', async () => {
+    render(
+      <TooltipProvider>
+        <SidebarProvider>
+          <Sidebar side="right" defaultOpen={false}>
+            <SidebarContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton tooltip="Fill">Fill</SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarContent>
+          </Sidebar>
+        </SidebarProvider>
+      </TooltipProvider>,
+    );
+
+    await userEvent.hover(screen.getByRole('button', { name: 'Fill' }));
+
+    expect(await screen.findByRole('tooltip')).toHaveAttribute('data-side', 'left');
   });
 
   it('exposes the context the parts read', () => {

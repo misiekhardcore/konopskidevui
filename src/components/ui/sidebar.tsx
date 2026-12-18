@@ -43,28 +43,40 @@ type SidebarRegistryContextProps = {
 const SidebarContext = React.createContext<SidebarContextProps | null>(null);
 const SidebarRegistryContext = React.createContext<SidebarRegistryContextProps | null>(null);
 
+const noop = () => {};
+
 function useSidebar(id?: string): SidebarContextProps {
   const registry = React.useContext(SidebarRegistryContext);
   const local = React.useContext(SidebarContext);
   if (!registry) {
     throw new Error('useSidebar must be used within a SidebarProvider.');
   }
-  if (id !== undefined) {
-    const entry = registry.sidebars[id];
-    if (!entry) {
-      throw new Error(`useSidebar: no sidebar with id "${id}" is registered.`);
-    }
-    return entry;
-  }
-  if (local) {
+  if (local && (id === undefined || id === local.id)) {
     return local;
   }
   const entries = Object.values(registry.sidebars);
-  if (entries.length === 1) {
-    return entries[0];
+  const entry =
+    id !== undefined ? registry.sidebars[id] : entries.length === 1 ? entries[0] : undefined;
+  if (entry) {
+    return entry;
   }
   if (entries.length === 0) {
-    throw new Error('useSidebar must be used within a SidebarProvider.');
+    // The sidebars register in a layout effect, so the first render sees an empty
+    // list. Return a placeholder until that effect re-renders the provider.
+    return {
+      id: id ?? '',
+      side: 'left',
+      state: 'expanded',
+      open: true,
+      setOpen: noop,
+      openMobile: false,
+      setOpenMobile: noop as React.Dispatch<React.SetStateAction<boolean>>,
+      isMobile: registry.isMobile,
+      toggleSidebar: noop,
+    };
+  }
+  if (id !== undefined) {
+    throw new Error(`useSidebar: no sidebar with id "${id}" is registered.`);
   }
   throw new Error('useSidebar needs a sidebar id when more than one Sidebar is mounted.');
 }
@@ -84,29 +96,11 @@ function SidebarProvider({ className, style, children, ...props }: React.Compone
   const [sidebars, setSidebars] = React.useState<Record<string, SidebarContextProps>>({});
 
   const registerSidebar = React.useCallback((sidebar: SidebarContextProps) => {
-    setSidebars((prev) => {
-      const current = prev[sidebar.id];
-      if (
-        current &&
-        current.side === sidebar.side &&
-        current.open === sidebar.open &&
-        current.state === sidebar.state &&
-        current.openMobile === sidebar.openMobile &&
-        current.isMobile === sidebar.isMobile &&
-        current.setOpen === sidebar.setOpen &&
-        current.toggleSidebar === sidebar.toggleSidebar
-      ) {
-        return prev;
-      }
-      return { ...prev, [sidebar.id]: sidebar };
-    });
+    setSidebars((prev) => ({ ...prev, [sidebar.id]: sidebar }));
   }, []);
 
   const unregisterSidebar = React.useCallback((id: string) => {
     setSidebars((prev) => {
-      if (!(id in prev)) {
-        return prev;
-      }
       const next = { ...prev };
       delete next[id];
       return next;
