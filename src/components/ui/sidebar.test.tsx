@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -33,7 +34,7 @@ import { TooltipProvider } from './tooltip';
 function renderSidebar() {
   return render(
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar shortcut="b">
         <SidebarContent>
           <SidebarMenu>
             <SidebarMenuItem>
@@ -111,8 +112,8 @@ describe('Sidebar', () => {
     const onOpenChange = vi.fn();
 
     const { container } = render(
-      <SidebarProvider open={false} onOpenChange={onOpenChange}>
-        <Sidebar>
+      <SidebarProvider>
+        <Sidebar open={false} onOpenChange={onOpenChange}>
           <SidebarContent>
             <SidebarMenu>
               <SidebarMenuItem>
@@ -138,8 +139,8 @@ describe('Sidebar', () => {
 
   it('starts collapsed when asked, and records the way it collapses', () => {
     const { container } = render(
-      <SidebarProvider defaultOpen={false}>
-        <Sidebar collapsible="icon">
+      <SidebarProvider>
+        <Sidebar collapsible="icon" defaultOpen={false}>
           <SidebarContent>
             <SidebarMenu>
               <SidebarMenuItem>
@@ -235,8 +236,8 @@ describe('Sidebar', () => {
   it('shows a collapsed menu row’s tooltip, as a string or a full content config', async () => {
     render(
       <TooltipProvider>
-        <SidebarProvider defaultOpen={false}>
-          <Sidebar>
+        <SidebarProvider>
+          <Sidebar defaultOpen={false}>
             <SidebarContent>
               <SidebarMenu>
                 <SidebarMenuItem>
@@ -404,6 +405,147 @@ describe('Sidebar', () => {
 
     expect(screen.getByRole('link', { name: 'Drafts' })).toHaveAttribute('data-size', 'sm');
     expect(screen.getByRole('link', { name: 'Drafts' })).toHaveAttribute('data-active', 'true');
+  });
+
+  it('mounts two sidebars on both edges and closes each one on its own', async () => {
+    const { container } = render(
+      <SidebarProvider>
+        <Sidebar id="tools" side="left">
+          <SidebarContent>Tools</SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+          <SidebarTrigger sidebar="tools" />
+          <SidebarTrigger sidebar="properties" />
+        </SidebarInset>
+        <Sidebar id="properties" side="right">
+          <SidebarContent>Properties</SidebarContent>
+        </Sidebar>
+      </SidebarProvider>,
+    );
+
+    const tools = container.querySelector('[data-side="left"]') as HTMLElement;
+    const properties = container.querySelector('[data-side="right"]') as HTMLElement;
+    expect(tools).toHaveAttribute('data-state', 'expanded');
+    expect(properties).toHaveAttribute('data-state', 'expanded');
+
+    const triggers = container.querySelectorAll<HTMLElement>('[data-slot="sidebar-trigger"]');
+
+    await userEvent.click(triggers[0]);
+
+    expect(container.querySelector('[data-side="left"]')).toHaveAttribute(
+      'data-state',
+      'collapsed',
+    );
+    expect(container.querySelector('[data-side="right"]')).toHaveAttribute(
+      'data-state',
+      'expanded',
+    );
+
+    await userEvent.click(triggers[1]);
+
+    expect(container.querySelector('[data-side="left"]')).toHaveAttribute(
+      'data-state',
+      'collapsed',
+    );
+    expect(container.querySelector('[data-side="right"]')).toHaveAttribute(
+      'data-state',
+      'collapsed',
+    );
+  });
+
+  it('keeps two sidebars under separate control when the caller owns their state', async () => {
+    function Harness() {
+      const [tools, setTools] = React.useState(true);
+      const [properties, setProperties] = React.useState(true);
+      return (
+        <SidebarProvider>
+          <Sidebar id="tools" side="left" open={tools} onOpenChange={setTools}>
+            <SidebarContent>Tools</SidebarContent>
+          </Sidebar>
+          <SidebarInset>
+            <SidebarTrigger sidebar="tools" />
+            <SidebarTrigger sidebar="properties" />
+          </SidebarInset>
+          <Sidebar id="properties" side="right" open={properties} onOpenChange={setProperties}>
+            <SidebarContent>Properties</SidebarContent>
+          </Sidebar>
+        </SidebarProvider>
+      );
+    }
+
+    const { container } = render(<Harness />);
+    const triggers = container.querySelectorAll<HTMLElement>('[data-slot="sidebar-trigger"]');
+
+    await userEvent.click(triggers[1]);
+
+    expect(container.querySelector('[data-side="left"]')).toHaveAttribute('data-state', 'expanded');
+    expect(container.querySelector('[data-side="right"]')).toHaveAttribute(
+      'data-state',
+      'collapsed',
+    );
+  });
+
+  it('shows the right-edge icon on the trigger for a right sidebar', () => {
+    const { container } = render(
+      <SidebarProvider>
+        <Sidebar id="properties" side="right">
+          <SidebarContent>Properties</SidebarContent>
+        </Sidebar>
+        <SidebarInset>
+          <SidebarTrigger sidebar="properties" />
+        </SidebarInset>
+      </SidebarProvider>,
+    );
+
+    const triggerEl = container.querySelector('[data-slot="sidebar-trigger"]') as HTMLElement;
+    expect(triggerEl).toHaveAttribute('data-target', 'properties');
+    expect(triggerEl.querySelector('svg')).toHaveClass('lucide-panel-right');
+  });
+
+  it('gives each sidebar its own keyboard shortcut', async () => {
+    const { container } = render(
+      <SidebarProvider>
+        <Sidebar id="tools" side="left" shortcut="b">
+          <SidebarContent>Tools</SidebarContent>
+        </Sidebar>
+        <Sidebar id="properties" side="right" shortcut="p">
+          <SidebarContent>Properties</SidebarContent>
+        </Sidebar>
+      </SidebarProvider>,
+    );
+
+    await userEvent.keyboard('{Meta>}p{/Meta}');
+
+    expect(container.querySelector('[data-side="left"]')).toHaveAttribute('data-state', 'expanded');
+    expect(container.querySelector('[data-side="right"]')).toHaveAttribute(
+      'data-state',
+      'collapsed',
+    );
+  });
+
+  it('asks a trigger for an id when two sidebars are mounted', () => {
+    const consoleError = console.error;
+    console.error = () => {};
+
+    try {
+      expect(() =>
+        render(
+          <SidebarProvider>
+            <Sidebar id="tools">
+              <SidebarContent>Tools</SidebarContent>
+            </Sidebar>
+            <SidebarInset>
+              <SidebarTrigger />
+            </SidebarInset>
+            <Sidebar id="properties" side="right">
+              <SidebarContent>Properties</SidebarContent>
+            </Sidebar>
+          </SidebarProvider>,
+        ),
+      ).toThrow(/needs a sidebar id/);
+    } finally {
+      console.error = consoleError;
+    }
   });
 
   it('refuses to render a part outside the provider', () => {
