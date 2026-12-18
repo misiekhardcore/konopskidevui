@@ -238,8 +238,8 @@ pnpm test src/client-directive.test.ts
 ### AI components
 
 The AI family renders the AI SDK's message parts: a tool call and its approval, reasoning, a streamed
-answer with citations, the source list, files, app-defined data, message actions, the composer, an
-error and a waiting indicator. A component takes the part itself — `<Tool part={part} />` — so it
+answer with citations, the source list, files, app-defined data, message actions, the composer, the
+prompt queue, an error and a waiting indicator. A component takes the part itself — `<Tool part={part} />` — so it
 receives exactly what `useChat` hands over, and the published types follow the SDK's part shape
 rather than a wrapper this package maintains.
 
@@ -269,7 +269,7 @@ import { Tool } from '@konopskidev/ui/components/ai/tool';
 | `file-part`                     | `pnpm add @videojs/react` (ESM only)            |
 
 Every other module — `chat-error`, `citations`, `data-part`, `message-actions`, `prompt-input`,
-`reasoning`, `tool`, `tool-approval`, `typing-indicator` — needs only `ai@^6`, for its types.
+`prompt-queue`, `reasoning`, `tool`, `tool-approval`, `typing-indicator` — needs only `ai@^6`, for its types.
 
 The family is presentational: no `useChat`, no transport and no message state, so the app owns the
 conversation and this package owns how a part looks
