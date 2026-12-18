@@ -45,7 +45,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Application navigation. It needs `SidebarProvider` at the top (it owns the open state and the ⌘B shortcut), and the whole thing renders inside whatever container you give it — it is not a portal.',
+          'Application navigation. It needs `SidebarProvider` at the top (shared shell: mobile breakpoint and the list of mounted sidebars), and the whole thing renders inside whatever container you give it — it is not a portal. Each `Sidebar` owns its own open state, so you can mount one on each side and close them independently.',
       },
     },
     layout: 'fullscreen',
@@ -69,8 +69,24 @@ const meta = {
       description: 'How it collapses: slide away, shrink to icons, or not at all.',
       table: { category: 'Behaviour', defaultValue: { summary: 'offcanvas' } },
     },
+    id: {
+      control: 'text',
+      description: 'Identifies this sidebar for `SidebarTrigger sidebar` and `useSidebar(id)`.',
+      table: { category: 'Behaviour' },
+    },
+    shortcut: {
+      control: 'text',
+      description:
+        'Key that toggles this sidebar with Ctrl or Cmd, for example `b`. Off when omitted.',
+      table: { category: 'Behaviour' },
+    },
+    defaultOpen: {
+      control: 'boolean',
+      description: 'Whether this sidebar starts expanded. Ignored once `open` is set.',
+      table: { category: 'State', defaultValue: { summary: 'true' } },
+    },
   },
-  args: { side: 'left', variant: 'sidebar', collapsible: 'offcanvas' },
+  args: { side: 'left', variant: 'sidebar', collapsible: 'offcanvas', shortcut: 'b' },
 } satisfies Meta<typeof Sidebar>;
 
 export default meta;
@@ -289,21 +305,19 @@ const providerMeta = { component: SidebarProvider } as const satisfies Partial<
 const subButtonMeta = { component: SidebarMenuSubButton } as const satisfies Partial<
   Meta<typeof SidebarMenuSubButton>
 >;
+const triggerMeta = { component: SidebarTrigger } as const satisfies Partial<
+  Meta<typeof SidebarTrigger>
+>;
 
-/** `defaultOpen` decides the state a rail starts in; the trigger flips it from there. */
+/** The provider is a shared shell; each `Sidebar` owns its own open state and shortcut. */
 export const Provider: StoryObj<typeof providerMeta> = {
-  args: { defaultOpen: true },
+  args: {},
   argTypes: {
-    defaultOpen: {
-      control: 'boolean',
-      description: 'Whether the rail starts expanded. Ignored once `open` is set.',
-      table: { category: 'State', defaultValue: { summary: 'true' } },
-    },
     className: { control: false, table: { category: 'Styling' } },
   },
   render: (args) => (
     <SidebarProvider {...args}>
-      <Sidebar>
+      <Sidebar shortcut="b">
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupContent>
@@ -325,6 +339,139 @@ export const Provider: StoryObj<typeof providerMeta> = {
           <span className="text-sm font-medium">Overview</span>
         </header>
       </SidebarInset>
+    </SidebarProvider>
+  ),
+};
+
+/** Two sidebars, one per edge. Each trigger closes only its own sidebar, and the canvas grows in the freed space. */
+export const TwoSidebars: Story = {
+  args: { side: 'left' },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Tools on the left, properties on the right. `SidebarTrigger sidebar` picks the sidebar to toggle. Without it, a trigger is ambiguous when two sidebars are mounted.',
+      },
+    },
+  },
+  render: () => (
+    <SidebarProvider>
+      <Sidebar id="tools" side="left" shortcut="b">
+        <SidebarHeader className="p-3">
+          <span className="font-display text-h4 font-semibold">Tools</span>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Tools</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton isActive>
+                    <HomeIcon />
+                    <span>Move</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <FileTextIcon />
+                    <span>Frame</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-14 items-center gap-2 border-b px-4">
+          <SidebarTrigger sidebar="tools" />
+          <span className="text-sm font-medium">Canvas</span>
+          <div className="ml-auto">
+            <SidebarTrigger sidebar="properties" />
+          </div>
+        </header>
+        <div className="p-6 text-sm">The canvas takes the space between the sidebars.</div>
+      </SidebarInset>
+      <Sidebar id="properties" side="right" shortcut="p">
+        <SidebarHeader className="p-3">
+          <span className="font-display text-h4 font-semibold">Properties</span>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Selection</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <SettingsIcon />
+                    <span>Fill</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </SidebarProvider>
+  ),
+};
+
+/** A trigger toggles the sidebar named by `sidebar`. Without it, the trigger uses the nearest sidebar. */
+export const Trigger: StoryObj<typeof triggerMeta> = {
+  args: { sidebar: 'tools' },
+  argTypes: {
+    sidebar: {
+      control: 'text',
+      description:
+        'Id of the sidebar this trigger toggles. Needed when more than one sidebar is mounted.',
+      table: { category: 'Behaviour' },
+    },
+    className: { control: false, table: { category: 'Styling' } },
+  },
+  render: (args) => (
+    <SidebarProvider>
+      <Sidebar id="tools" side="left" shortcut="b">
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <HomeIcon />
+                    <span>Overview</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-14 items-center gap-2 border-b px-4">
+          <SidebarTrigger {...args} />
+          <span className="text-sm font-medium">Canvas</span>
+          <div className="ml-auto">
+            <SidebarTrigger sidebar="properties" />
+          </div>
+        </header>
+        <div className="p-6 text-sm">Each trigger toggles its own sidebar.</div>
+      </SidebarInset>
+      <Sidebar id="properties" side="right" shortcut="p">
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton>
+                    <SettingsIcon />
+                    <span>Fill</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
     </SidebarProvider>
   ),
 };
