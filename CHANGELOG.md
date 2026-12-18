@@ -2,7 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.16.0] - 2026-12-18
+
+### Features
+
+- **sidebar:** Let a provider host more than one sidebar (#59)
+
 ## [0.15.1] - 2026-12-17
+
+### Chores
+
+- Release v0.15.1
+
 
 ### Features
 
