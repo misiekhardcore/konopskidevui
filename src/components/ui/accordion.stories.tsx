@@ -31,6 +31,11 @@ const meta = preview.meta({
         'How many sections can be open at once. A discriminated prop: `collapsible` and a string `defaultValue` only apply to `single`.',
       table: { category: 'Behaviour' },
     },
+    collapsible: {
+      control: 'boolean',
+      description: 'Only with `type="single"`: allow closing the open section.',
+      table: { category: 'Behaviour', defaultValue: { summary: 'false' } },
+    },
     value: {
       control: 'text',
       description: 'Controlled open section(s): a string for `single`, an array for `multiple`.',
@@ -44,7 +49,7 @@ const meta = preview.meta({
     },
     dir: { control: 'inline-radio', options: ['ltr', 'rtl'], table: { category: 'Accessibility' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-  },
+  } as never,
   args: { type: 'single', disabled: false },
   render: (args) => (
     <Accordion

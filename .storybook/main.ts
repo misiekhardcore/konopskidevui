@@ -13,6 +13,8 @@ export default defineMain({
     name: '@storybook/react-vite',
     options: {},
   },
+  // Storybook 11 runs server-side docgen by default. This replaces
+  // `typescript.reactDocgen` and its builder-only options.
   // A dedicated Vite config, so the builder does not inherit the library-mode
   // `build.lib` settings from vite.config.ts.
   core: {

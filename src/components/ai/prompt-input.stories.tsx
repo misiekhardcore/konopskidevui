@@ -193,7 +193,7 @@ export const Streaming = meta.story({
  * With queue mode on while idle, send behaves as it does today: the send control
  * is enabled only for a non-space draft, and the queue label appears only while busy.
  */
-export const QueueIdle: Story = {
+export const QueueIdle = meta.story({
   args: { queue: true },
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ canvasElement }) => {
@@ -212,13 +212,13 @@ export const QueueIdle: Story = {
 
     await expect(canvas.getByText('Sent: Queue mode idle')).toBeInTheDocument();
   },
-};
+});
 
 /**
  * While busy in queue mode, stop and send both render: send is named by the
  * queue label, calls `onSubmit`, and leaves stopping to the stop control.
  */
-export const QueueBusy: Story = {
+export const QueueBusy = meta.story({
   args: { queue: true, status: 'streaming', onStop: fn() },
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ args, canvasElement }) => {
@@ -237,10 +237,10 @@ export const QueueBusy: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Stop generating' }));
     await expect(args.onStop).toHaveBeenCalledOnce();
   },
-};
+});
 
 /** With an empty or whitespace draft, the queue send stays disabled while busy. */
-export const QueueEmptyDraft: Story = {
+export const QueueEmptyDraft = meta.story({
   args: { queue: true, status: 'streaming', onStop: fn() },
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ canvasElement }) => {
@@ -254,7 +254,7 @@ export const QueueEmptyDraft: Story = {
 
     await expect(canvas.getByRole('button', { name: 'Queue prompt' })).toBeDisabled();
   },
-};
+});
 
 /**
  * Opt-in speech controls: a microphone that toggles the app's dictation and a
