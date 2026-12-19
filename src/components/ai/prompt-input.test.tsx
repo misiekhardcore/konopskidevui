@@ -124,7 +124,10 @@ describe('PromptInput', () => {
 
     expect(screen.queryByRole('button', { name: 'Send message' })).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Stop generating' }));
+    const stop = screen.getByRole('button', { name: 'Stop generating' });
+    expect(stop.className).toContain('bg-destructive');
+
+    await userEvent.click(stop);
 
     expect(onStop).toHaveBeenCalledOnce();
 
@@ -578,7 +581,9 @@ describe('PromptInput queue mode', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Stop generating' })).toBeInTheDocument();
+    const stop = screen.getByRole('button', { name: 'Stop generating' });
+    expect(stop).toBeInTheDocument();
+    expect(stop.className).toContain('bg-destructive');
     expect(screen.queryByRole('button', { name: 'Send message' })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Queue prompt' }));

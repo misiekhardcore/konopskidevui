@@ -418,29 +418,32 @@ function PromptInput({
           )}
         </div>
 
-        {(streaming || queueing) && (
-          <Button
-            type="button"
-            size="icon"
-            data-slot="prompt-input-stop"
-            aria-label={text.stop}
-            onClick={onStop}
-          >
-            <SquareIcon aria-hidden="true" />
-          </Button>
-        )}
-        {(!streaming || queueing) && (
-          <Button
-            type="button"
-            size="icon"
-            data-slot="prompt-input-send"
-            aria-label={queueing ? text.queue : text.send}
-            onClick={submit}
-            disabled={!canSubmit}
-          >
-            <SendIcon aria-hidden="true" />
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {(streaming || queueing) && (
+            <Button
+              type="button"
+              variant="destructive"
+              size="icon"
+              data-slot="prompt-input-stop"
+              aria-label={text.stop}
+              onClick={onStop}
+            >
+              <SquareIcon aria-hidden="true" />
+            </Button>
+          )}
+          {(!streaming || queueing) && (
+            <Button
+              type="button"
+              size="icon"
+              data-slot="prompt-input-send"
+              aria-label={queueing ? text.queue : text.send}
+              onClick={submit}
+              disabled={!canSubmit}
+            >
+              <SendIcon aria-hidden="true" />
+            </Button>
+          )}
+        </div>
       </div>
 
       {hint && (
