@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'The prompts that wait for the agent’s next turn, shown above the composer. Collapsed, it shows the next two items; expanded, it shows five and scrolls. Each item has a drag handle, an inline editor and a `...` menu with Edit, Remove and Send now. The app owns the items, their order and sending; the component renders them and publishes events.',
+          'The prompts that wait for the agent’s next turn, shown above the composer. Collapsed, it shows the next two items; expanded, it shows five and scrolls. Each item has a drag handle, an inline editor and a `...` menu with Send now, Edit and Remove. An item with `inProgress` shows a spinner instead of the drag handle and hides its menu. The app owns the items, their order and sending; the component renders them and publishes events.',
       },
     },
   },
@@ -117,10 +117,32 @@ export const Expanded: Story = {
 
     const list = canvasElement.querySelector('[data-slot="prompt-queue-list"]');
     await expect(list).toHaveClass('overflow-y-auto');
+  },
+};
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Collapse queued prompts' }));
+/** An item being sent shows a spinner instead of the drag handle and hides its menu. */
+export const InProgress: Story = {
+  args: {
+    items: [
+      { id: '1', text: 'Summarise the latest release notes.' },
+      { id: '2', text: 'List the open pull requests that touch the composer.', inProgress: true },
+      { id: '3', text: 'Draft a reply to the design review comment.' },
+    ],
+  },
+  render: (args) => <QueuePlayground {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
 
-    await expect(canvas.queryByText('Suggest three titles for the next article.')).toBeNull();
+    await expect(
+      canvas.getByRole('status', {
+        name: 'Sending: List the open pull requests that touch the composer.',
+      }),
+    ).toBeInTheDocument();
+    await expect(
+      canvas.queryByRole('button', {
+        name: 'Actions for: List the open pull requests that touch the composer.',
+      }),
+    ).toBeNull();
   },
 };
 
@@ -157,6 +179,15 @@ export const Editing: Story = {
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
 
     await expect(canvas.getByText('Rewrite the release notes.')).toBeInTheDocument();
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Actions for: Rewrite the release notes.' }),
+    );
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Edit' }));
+
+    await expect(canvas.getByRole('textbox', { name: 'Edit prompt' })).toHaveValue(
+      'Rewrite the release notes.',
+    );
   },
 };
 

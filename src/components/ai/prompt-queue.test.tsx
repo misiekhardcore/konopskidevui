@@ -76,15 +76,18 @@ describe('PromptQueue', () => {
     expect(screen.queryByText('Queue is paused')).not.toBeInTheDocument();
   });
 
-  it('offers Edit, Remove and Send now in the item menu', async () => {
+  it('offers Send now, Edit and Remove in that order in the item menu', async () => {
     const onRemove = vi.fn();
     const onSendNow = vi.fn();
     render(<PromptQueue items={items} {...handlers} onRemove={onRemove} onSendNow={onSendNow} />);
 
     await userEvent.click(screen.getByRole('button', { name: 'Actions for: First prompt' }));
     expect(await screen.findByRole('menuitem', { name: 'Edit' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Remove' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Send now' })).toBeInTheDocument();
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
+      'Send now',
+      'Edit',
+      'Remove',
+    ]);
     await userEvent.click(screen.getByRole('menuitem', { name: 'Remove' }));
     expect(onRemove).toHaveBeenCalledExactlyOnceWith('a');
 
@@ -176,6 +179,19 @@ describe('PromptQueue', () => {
     fireEvent.drop(target!);
 
     expect(onReorder).toHaveBeenCalledExactlyOnceWith(['b', 'a', 'c', 'd', 'e', 'f']);
+  });
+
+  it('shows a spinner and hides the handle and menu for an item in progress', () => {
+    render(<PromptQueue items={[items[0], { ...items[1], inProgress: true }]} {...handlers} />);
+
+    expect(screen.getByRole('status', { name: 'Sending: Second prompt' })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Reorder: Second prompt' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Actions for: Second prompt' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reorder: First prompt' })).toBeInTheDocument();
   });
 
   it('gives every control an accessible name and translates labels', () => {
