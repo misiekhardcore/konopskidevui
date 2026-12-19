@@ -1,6 +1,6 @@
-import type { StorybookConfig } from '@storybook/react-vite';
+import { defineMain } from '@storybook/react-vite/node';
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ['../src/**/*.stories.@(ts|tsx)'],
   staticDirs: ['../assets'],
   addons: [
@@ -13,6 +13,8 @@ const config: StorybookConfig = {
     name: '@storybook/react-vite',
     options: {},
   },
+  // Storybook 11 runs server-side docgen by default. This replaces
+  // `typescript.reactDocgen` and its builder-only options.
   // A dedicated Vite config, so the builder does not inherit the library-mode
   // `build.lib` settings from vite.config.ts.
   core: {
@@ -21,18 +23,5 @@ const config: StorybookConfig = {
       options: { viteConfigPath: '.storybook/vite.config.ts' },
     },
   },
-  typescript: {
-    // react-docgen cannot see through class-variance-authority, so the variant
-    // unions would degrade to `string`. The TypeScript-based docgen reads the
-    // real prop types, which is what makes the Controls panel accurate.
-    reactDocgen: 'react-docgen-typescript',
-    reactDocgenTypescriptOptions: {
-      shouldExtractLiteralValuesFromEnum: true,
-      shouldRemoveUndefinedFromOptional: true,
-      savePropValueAsString: true,
-      propFilter: (prop) => (prop.parent ? !/node_modules/.test(prop.parent.fileName) : true),
-    },
-  },
-};
-
-export default config;
+  storySorts: [{ order: ['Foundations', 'Components', 'Recipes'] }],
+});

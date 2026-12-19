@@ -18,10 +18,12 @@ import {
   DropdownMenuTrigger,
 } from './dropdown-menu';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Dropdown Menu',
   component: DropdownMenu,
   subcomponents: {
@@ -63,10 +65,7 @@ const meta = {
     onOpenChange: { action: 'open changed', table: { category: 'Events' } },
   },
   args: { defaultOpen: false, modal: true, dir: 'ltr' },
-} satisfies Meta<typeof DropdownMenu>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * Radix's modal layer marks the rest of the page `aria-hidden` while a menu is
@@ -77,7 +76,7 @@ const openMenuA11y = {
   a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { ...openMenuA11y, chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -118,17 +117,19 @@ export const Default: Story = {
 
     await expect(await screen.findByRole('menuitem', { name: /Profile/ })).toBeInTheDocument();
   },
+});
+
+const contentMeta = { component: DropdownMenuContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
+const itemMeta = { component: DropdownMenuItem } as const;
+const itemStory = {
+  story: (input: StoryObj<typeof itemMeta>) => meta.story(input as never),
 };
 
-const contentMeta = { component: DropdownMenuContent } as const satisfies Partial<
-  Meta<typeof DropdownMenuContent>
->;
-const itemMeta = { component: DropdownMenuItem } as const satisfies Partial<
-  Meta<typeof DropdownMenuItem>
->;
-
 /** Where the menu opens, and how far from its trigger. */
-export const Content: StoryObj<typeof contentMeta> = {
+export const Content = contentStory.story({
   args: { align: 'start', sideOffset: 4 },
   parameters: openMenuA11y,
   argTypes: {
@@ -157,10 +158,10 @@ export const Content: StoryObj<typeof contentMeta> = {
       </DropdownMenuContent>
     </DropdownMenu>
   ),
-};
+});
 
 /** `inset` lines an item up with the labelled ones; `destructive` is the tinted treatment. */
-export const Item: StoryObj<typeof itemMeta> = {
+export const Item = itemStory.story({
   args: { inset: true, variant: 'default', children: 'Archive' },
   parameters: openMenuA11y,
   argTypes: {
@@ -190,26 +191,30 @@ export const Item: StoryObj<typeof itemMeta> = {
       </DropdownMenuContent>
     </DropdownMenu>
   ),
-};
+});
 
-export const OpenByDefault: Story = {
+export const OpenByDefault = meta.story({
   args: { defaultOpen: true },
-  render: Default.render,
+  render: Default.input.render,
   parameters: openMenuA11y,
-};
+});
 
-const checkboxMeta = { component: DropdownMenuCheckboxItem } as const satisfies Partial<
-  Meta<typeof DropdownMenuCheckboxItem>
->;
-const radioMeta = { component: DropdownMenuRadioItem } as const satisfies Partial<
-  Meta<typeof DropdownMenuRadioItem>
->;
-const labelMeta = { component: DropdownMenuLabel } as const satisfies Partial<
-  Meta<typeof DropdownMenuLabel>
->;
-const subTriggerMeta = { component: DropdownMenuSubTrigger } as const satisfies Partial<
-  Meta<typeof DropdownMenuSubTrigger>
->;
+const checkboxMeta = { component: DropdownMenuCheckboxItem } as const;
+const checkboxStory = {
+  story: (input: StoryObj<typeof checkboxMeta>) => meta.story(input as never),
+};
+const radioMeta = { component: DropdownMenuRadioItem } as const;
+const radioStory = {
+  story: (input: StoryObj<typeof radioMeta>) => meta.story(input as never),
+};
+const labelMeta = { component: DropdownMenuLabel } as const;
+const labelStory = {
+  story: (input: StoryObj<typeof labelMeta>) => meta.story(input as never),
+};
+const subTriggerMeta = { component: DropdownMenuSubTrigger } as const;
+const subTriggerStory = {
+  story: (input: StoryObj<typeof subTriggerMeta>) => meta.story(input as never),
+};
 
 function OpenMenuFrame({ children }: { children: ReactNode }) {
   return (
@@ -223,7 +228,7 @@ function OpenMenuFrame({ children }: { children: ReactNode }) {
 }
 
 /** A checkbox row toggles in place and keeps the menu open. */
-export const CheckboxItem: StoryObj<typeof checkboxMeta> = {
+export const CheckboxItem = checkboxStory.story({
   args: { inset: false, defaultChecked: true, children: 'Show grid' },
   parameters: openMenuA11y,
   argTypes: {
@@ -240,10 +245,10 @@ export const CheckboxItem: StoryObj<typeof checkboxMeta> = {
       <DropdownMenuCheckboxItem {...args}>{children}</DropdownMenuCheckboxItem>
     </OpenMenuFrame>
   ),
-};
+});
 
 /** A radio row needs the group that owns the value. */
-export const RadioItem: StoryObj<typeof radioMeta> = {
+export const RadioItem = radioStory.story({
   args: { inset: false, value: 'weekly', children: 'Weekly' },
   parameters: openMenuA11y,
   argTypes: {
@@ -262,10 +267,10 @@ export const RadioItem: StoryObj<typeof radioMeta> = {
       </DropdownMenuRadioGroup>
     </OpenMenuFrame>
   ),
-};
+});
 
 /** The label is a heading, not a disabled row: it takes `inset` and nothing else. */
-export const Label: StoryObj<typeof labelMeta> = {
+export const Label = labelStory.story({
   args: { inset: false, children: 'Frequency' },
   parameters: openMenuA11y,
   argTypes: {
@@ -284,10 +289,10 @@ export const Label: StoryObj<typeof labelMeta> = {
       <DropdownMenuItem>Weekly</DropdownMenuItem>
     </OpenMenuFrame>
   ),
-};
+});
 
 /** `inset` keeps a nested tree aligned with the rows above it. */
-export const SubTrigger: StoryObj<typeof subTriggerMeta> = {
+export const SubTrigger = subTriggerStory.story({
   args: { inset: false, children: 'Share' },
   parameters: openMenuA11y,
   argTypes: {
@@ -309,4 +314,4 @@ export const SubTrigger: StoryObj<typeof subTriggerMeta> = {
       </DropdownMenuSub>
     </OpenMenuFrame>
   ),
-};
+});

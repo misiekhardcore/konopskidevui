@@ -1,3 +1,4 @@
+import storybook from 'eslint-plugin-storybook';
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import importX from 'eslint-plugin-import-x';
@@ -85,4 +86,5 @@ export default defineConfig([
   },
 
   prettierRecommended,
+  ...storybook.configs['flat/recommended'],
 ]);

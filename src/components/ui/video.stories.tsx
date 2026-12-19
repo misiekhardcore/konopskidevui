@@ -4,7 +4,7 @@ import captionsUrl from '../../stories/assets/captions.vtt?url';
 import videoSample from '../../stories/assets/video-sample.mp4?url';
 import { Video } from './video';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
 const poster =
   'data:image/svg+xml;utf8,' +
@@ -29,7 +29,7 @@ const captionTrack = {
   language: 'en',
 };
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Video',
   component: Video,
   tags: ['autodocs'],
@@ -69,12 +69,9 @@ const meta = {
     chapters,
     captionTrack,
   },
-} satisfies Meta<typeof Video>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -141,12 +138,12 @@ export const Default: Story = {
 
     await waitFor(() => expect(captions?.mode).toBe('showing'));
   },
-};
+});
 
 /** A single rendition has no quality choice, but speed and captions remain. */
-export const SingleRendition: Story = {
+export const SingleRendition = meta.story({
   args: { renditions: [{ src: videoSample, height: 720 }] },
-  render: Default.render,
+  render: Default.input.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -159,19 +156,19 @@ export const SingleRendition: Story = {
     expect(settings.queryByRole('menuitem', { name: /quality/i })).toBeNull();
     expect(settings.getByRole('menuitem', { name: /speed/i })).toBeInTheDocument();
   },
-};
+});
 
 /** Without chapters the player keeps its timeline and drops the chapter button. */
-export const WithoutChapters: Story = {
+export const WithoutChapters = meta.story({
   args: { chapters: undefined },
-  render: Default.render,
+  render: Default.input.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await canvas.findByRole('button', { name: 'Settings' });
     expect(canvas.queryByRole('button', { name: 'Chapters' })).toBeNull();
   },
-};
+});
 
 // The sample runs 30 s, so one chapter per second keeps every row inside the media.
 const manyChapters = Array.from({ length: 24 }, (_, index) => ({
@@ -180,9 +177,9 @@ const manyChapters = Array.from({ length: 24 }, (_, index) => ({
 }));
 
 /** A long chapter list scrolls inside the popup instead of growing it. */
-export const ManyChapters: Story = {
+export const ManyChapters = meta.story({
   args: { chapters: manyChapters },
-  render: Default.render,
+  render: Default.input.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const video = canvasElement.querySelector('video') as HTMLVideoElement;
@@ -200,12 +197,12 @@ export const ManyChapters: Story = {
     await userEvent.click(within(menu).getByRole('menuitem', { name: /Chapter 20/ }));
     await waitFor(() => expect(video.currentTime).toBeGreaterThanOrEqual(19));
   },
-};
+});
 
 /** Without a caption descriptor the bar draws no captions button. */
-export const WithoutCaptions: Story = {
+export const WithoutCaptions = meta.story({
   args: { captionTrack: undefined },
-  render: Default.render,
+  render: Default.input.render,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
@@ -216,4 +213,4 @@ export const WithoutCaptions: Story = {
     const settings = within(await screen.findByRole('menu'));
     expect(settings.queryByRole('menuitem', { name: /captions/i })).toBeNull();
   },
-};
+});

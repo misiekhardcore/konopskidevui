@@ -1,9 +1,11 @@
 import { Button } from './button';
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-group';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/ButtonGroup',
   component: ButtonGroup,
   tags: ['autodocs'],
@@ -26,19 +28,18 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: { orientation: 'horizontal' },
-} satisfies Meta<typeof ButtonGroup>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+const textMeta = { component: ButtonGroupText } as const;
+const textStory = {
+  story: (input: StoryObj<typeof textMeta>) => meta.story(input as never),
+};
+const separatorMeta = { component: ButtonGroupSeparator } as const;
+const separatorStory = {
+  story: (input: StoryObj<typeof separatorMeta>) => meta.story(input as never),
+};
 
-const textMeta = { component: ButtonGroupText } as const satisfies Partial<
-  Meta<typeof ButtonGroupText>
->;
-const separatorMeta = { component: ButtonGroupSeparator } as const satisfies Partial<
-  Meta<typeof ButtonGroupSeparator>
->;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -48,16 +49,16 @@ export const Default: Story = {
       <Button variant="outline">Month</Button>
     </ButtonGroup>
   ),
-};
+});
 
 /** Vertical groups stack and collapse the top and bottom radii instead of the sides. */
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** `ButtonGroupText` is the label half of a split control: a value next to its actions. */
-export const Text: StoryObj<typeof textMeta> = {
+export const Text = textStory.story({
   args: { children: 'https://konopski.dev' },
   argTypes: {
     children: { control: 'text', table: { category: 'Content' } },
@@ -74,10 +75,10 @@ export const Text: StoryObj<typeof textMeta> = {
       <Button variant="outline">Copy</Button>
     </ButtonGroup>
   ),
-};
+});
 
 /** `ButtonGroupText` can be the link itself, so the whole label is clickable. */
-export const TextAsLink: Story = {
+export const TextAsLink = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <ButtonGroup>
@@ -87,10 +88,10 @@ export const TextAsLink: Story = {
       <Button variant="outline">Copy</Button>
     </ButtonGroup>
   ),
-};
+});
 
 /** A separator divides two actions that are related but not the same choice. */
-export const Separator: StoryObj<typeof separatorMeta> = {
+export const Separator = separatorStory.story({
   args: { orientation: 'vertical' },
   argTypes: {
     orientation: {
@@ -108,4 +109,4 @@ export const Separator: StoryObj<typeof separatorMeta> = {
       <Button variant="outline">Publish</Button>
     </ButtonGroup>
   ),
-};
+});

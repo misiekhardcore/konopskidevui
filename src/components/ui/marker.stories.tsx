@@ -1,8 +1,8 @@
 import { Marker, MarkerIcon, MarkerContent } from './marker';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Marker',
   component: Marker,
   tags: ['autodocs'],
@@ -29,12 +29,9 @@ const meta = {
     variant: 'default',
     asChild: false,
   },
-} satisfies Meta<typeof Marker>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -48,10 +45,10 @@ export const Default: Story = {
       </Marker>
     </div>
   ),
-};
+});
 
 /** All three treatments against the same copy. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: { controls: { include: ['asChild'] } },
   render: (args) => (
     <div className="flex flex-col gap-2 text-sm">
@@ -62,10 +59,10 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-};
+});
 
 /** `asChild` makes the marker the interactive element, for a jump to a tool result. */
-export const AsLink: Story = {
+export const AsLink = meta.story({
   args: { asChild: true },
   parameters: { controls: { include: ['variant', 'asChild'] } },
   render: (args) => (
@@ -76,4 +73,4 @@ export const AsLink: Story = {
       </a>
     </Marker>
   ),
-};
+});

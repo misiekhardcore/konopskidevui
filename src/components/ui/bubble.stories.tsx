@@ -1,8 +1,10 @@
 import { BubbleGroup, Bubble, BubbleContent, BubbleReactions } from './bubble';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Bubble',
   component: Bubble,
   tags: ['autodocs'],
@@ -34,16 +36,14 @@ const meta = {
     variant: 'default',
     align: 'start',
   },
-} satisfies Meta<typeof Bubble>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+const reactionsMeta = { component: BubbleReactions } as const;
+const reactionsStory = {
+  story: (input: StoryObj<typeof reactionsMeta>) => meta.story(input as never),
+};
 
-const reactionsMeta = { component: BubbleReactions } as const satisfies Partial<
-  Meta<typeof BubbleReactions>
->;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -56,10 +56,10 @@ export const Default: Story = {
       </Bubble>
     </BubbleGroup>
   ),
-};
+});
 
 /** All seven surfaces, so the thread palette is visible in one place. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: { controls: { include: ['align'] } },
   render: (args) => (
     <BubbleGroup className="w-96">
@@ -72,10 +72,10 @@ export const Variants: Story = {
       ))}
     </BubbleGroup>
   ),
-};
+});
 
 /** Reactions hang off an edge of the bubble; `top` sits over the copy. */
-export const Reactions: StoryObj<typeof reactionsMeta> = {
+export const Reactions = reactionsStory.story({
   args: { side: 'bottom', align: 'end' },
   argTypes: {
     side: {
@@ -100,10 +100,10 @@ export const Reactions: StoryObj<typeof reactionsMeta> = {
       </Bubble>
     </BubbleGroup>
   ),
-};
+});
 
 /** `asChild` makes the whole bubble the link, which is what a reply preview needs. */
-export const AsLink: Story = {
+export const AsLink = meta.story({
   parameters: { controls: { include: ['variant'] } },
   render: (args) => (
     <BubbleGroup className="w-96">
@@ -114,4 +114,4 @@ export const AsLink: Story = {
       </Bubble>
     </BubbleGroup>
   ),
-};
+});

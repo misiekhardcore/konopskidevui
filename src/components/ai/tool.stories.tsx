@@ -3,9 +3,9 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { dynamicToolParts, toolParts } from '../../testing/ai-parts';
 import { Tool } from './tool';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'AI/Tool',
   component: Tool,
   tags: ['autodocs'],
@@ -63,13 +63,10 @@ const meta = {
     onApprove: fn(),
     onDeny: fn(),
   },
-} satisfies Meta<typeof Tool>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** While the input streams the row is already named, and the partial JSON is safe to open. */
-export const Running: Story = {
+export const Running = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ canvasElement }) => {
@@ -82,10 +79,10 @@ export const Running: Story = {
 
     await expect(canvas.getByText('{"location":"Kra')).toBeInTheDocument();
   },
-};
+});
 
 /** A call whose input is complete: the row carries the name, the arguments are one click away. */
-export const Available: Story = {
+export const Available = meta.story({
   args: { part: toolParts['input-available'] },
   // The row inside a shrink-wrapped message bubble, which is where its own
   // width is decided by its contents rather than by a column.
@@ -111,10 +108,10 @@ export const Available: Story = {
     // The bubble grows to the right, so the name stays where it was.
     await expect(trigger.getBoundingClientRect().left).toBeCloseTo(nameLeft, 1);
   },
-};
+});
 
 /** A pending approval is the one row that opens itself and will not collapse. */
-export const AwaitingApproval: Story = {
+export const AwaitingApproval = meta.story({
   args: { part: toolParts['approval-requested'] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -127,15 +124,15 @@ export const AwaitingApproval: Story = {
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
   },
-};
+});
 
 /** A recorded decision collapses again, and the summary says what was decided. */
-export const Answered: Story = {
+export const Answered = meta.story({
   args: { part: toolParts['approval-responded'] },
-};
+});
 
 /** A finished call: structured output reads as JSON in the code block chrome. */
-export const Completed: Story = {
+export const Completed = meta.story({
   args: { part: toolParts['output-available'] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -144,20 +141,20 @@ export const Completed: Story = {
 
     await expect(canvas.getByText(/"temperatureC": 21/)).toBeInTheDocument();
   },
-};
+});
 
 /** A failed call keeps the tool's name and puts the error in the destructive body. */
-export const Failed: Story = {
+export const Failed = meta.story({
   args: { part: toolParts['output-error'] },
-};
+});
 
 /** A provider-executed call is marked apart from one the client ran. */
-export const ProviderExecuted: Story = {
+export const ProviderExecuted = meta.story({
   args: { part: dynamicToolParts['output-available'] },
-};
+});
 
 /** A tool the app did not type is still named, by its runtime-provided name. */
-export const DynamicTool: Story = {
+export const DynamicTool = meta.story({
   args: { part: dynamicToolParts['input-available'] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -167,4 +164,4 @@ export const DynamicTool: Story = {
     // A dynamic tool's arguments are as readable as a typed tool's.
     await expect(canvas.getByText(/"orderId"/)).toBeInTheDocument();
   },
-};
+});

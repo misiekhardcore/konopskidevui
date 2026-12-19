@@ -3,9 +3,9 @@ import { expect, userEvent } from 'storybook/test';
 import { Label } from './label';
 import { Switch } from './switch';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Switch',
   component: Switch,
   tags: ['autodocs'],
@@ -35,12 +35,9 @@ const meta = {
     defaultChecked: true,
     disabled: false,
   },
-} satisfies Meta<typeof Switch>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -57,10 +54,10 @@ export const Default: Story = {
 
     await expect(control).not.toBeChecked();
   },
-};
+});
 
 /** Both track sizes on and off, against a 40px row. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: { controls: { include: ['disabled'] } },
   render: (args) => (
     <div className="flex flex-col gap-4">
@@ -72,9 +69,9 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

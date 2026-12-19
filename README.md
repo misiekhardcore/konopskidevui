@@ -47,11 +47,11 @@ for a copied component.
 | `video`                                         | `pnpm add @videojs/react` (ESM only)            |
 | `lib/highlighter`, `hooks/use-highlighted-code` | `pnpm add shiki` (ESM only)                     |
 | `components/ai/response`                        | `pnpm add react-markdown remark-gfm` (ESM only) |
-| `components/ai/*`                               | `pnpm add ai@^6` (types only)                   |
+| `components/ai/*`                               | `pnpm add ai@^7` (types only)                   |
 
 Those twelve components, and the AI family, are **not** in the root barrel: a barrel that re-exported
 them would make every consumer resolve `recharts` on `import { Button } from '@konopskidev/ui'`, and
-the AI family types against `ai@^6`, a peer a `Button` consumer should never resolve. Import them from
+the AI family types against `ai@^7`, a peer a `Button` consumer should never resolve. Import them from
 their subpath:
 
 ```tsx
@@ -244,12 +244,12 @@ receives exactly what `useChat` hands over, and the published types follow the S
 rather than a wrapper this package maintains.
 
 ```bash
-pnpm add @konopskidev/ui ai@^6
+pnpm add @konopskidev/ui ai@^7
 ```
 
-`ai` is required by every module in the family, and only its current major is supported: the approval
-states this family renders exist in the `^6` part union, not in `5.x`
-([ADR 0003](docs/adr/0003-one-sdk-major.md)). It is a **type-only** peer — the family imports
+`ai` is required by every module in the family, and only its current major (`^7`) is supported
+([ADR 0003](docs/adr/0003-one-sdk-major.md), amended by [ADR 0016](docs/adr/0016-ai-sdk-7.md)).
+It is a **type-only** peer — the family imports
 `import type` and nothing else, so no SDK code is loaded at runtime — and like the components in the
 peer table above it is deep-import only, never part of the root barrel
 ([ADRs 0001](docs/adr/0001-ai-component-family.md) and
@@ -269,7 +269,7 @@ import { Tool } from '@konopskidev/ui/components/ai/tool';
 | `file-part`                     | `pnpm add @videojs/react` (ESM only)            |
 
 Every other module — `chat-error`, `citations`, `data-part`, `message-actions`, `prompt-input`,
-`prompt-queue`, `reasoning`, `tool`, `tool-approval`, `typing-indicator` — needs only `ai@^6`, for its types.
+`prompt-queue`, `reasoning`, `tool`, `tool-approval`, `typing-indicator` — needs only `ai@^7`, for its types.
 
 The family is presentational: no `useChat`, no transport and no message state, so the app owns the
 conversation and this package owns how a part looks

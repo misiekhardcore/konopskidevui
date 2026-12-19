@@ -1,9 +1,9 @@
 import { Label } from './label';
 import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from './native-select';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/NativeSelect',
   component: NativeSelect,
   tags: ['autodocs'],
@@ -33,12 +33,9 @@ const meta = {
     size: 'default',
     disabled: false,
   },
-} satisfies Meta<typeof NativeSelect>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -54,10 +51,10 @@ export const Default: Story = {
       </NativeSelect>
     </div>
   ),
-};
+});
 
 /** The two heights, side by side, against an `Input` of the same height. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: { controls: { include: ['disabled'] } },
   render: (args) => (
     <div className="flex w-64 flex-col gap-4">
@@ -72,15 +69,15 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** `aria-invalid` is the only invalid signal — the native control paints its own border. */
-export const Invalid: Story = {
+export const Invalid = meta.story({
   args: { 'aria-invalid': true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

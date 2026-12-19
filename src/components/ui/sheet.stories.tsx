@@ -10,9 +10,11 @@ import {
   SheetDescription,
 } from './sheet';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Sheet',
   component: Sheet,
   tags: ['autodocs'],
@@ -50,16 +52,14 @@ const meta = {
   args: {
     defaultOpen: false,
   },
-} satisfies Meta<typeof Sheet>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+const contentMeta = { component: SheetContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
 
-const contentMeta = { component: SheetContent } as const satisfies Partial<
-  Meta<typeof SheetContent>
->;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -83,13 +83,13 @@ export const Default: Story = {
       </SheetContent>
     </Sheet>
   ),
-};
+});
 
 /**
  * The four edges. `right` is the default because reading order starts there;
  * `bottom` is the touch-first one.
  */
-export const Side: StoryObj<typeof contentMeta> = {
+export const Side = contentStory.story({
   args: { side: 'right', showCloseButton: true },
   argTypes: {
     side: {
@@ -120,10 +120,10 @@ export const Side: StoryObj<typeof contentMeta> = {
       </SheetContent>
     </Sheet>
   ),
-};
+});
 
 /** Without the corner button the sheet still closes on Escape and on the overlay. */
-export const WithoutCloseButton: Story = {
+export const WithoutCloseButton = meta.story({
   parameters: { controls: { include: ['defaultOpen', 'modal'] } },
   render: (args) => (
     <Sheet {...args}>
@@ -143,4 +143,4 @@ export const WithoutCloseButton: Story = {
       </SheetContent>
     </Sheet>
   ),
-};
+});

@@ -1,6 +1,6 @@
 import { ThemeProvider, useTheme } from './theme-provider';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
 function ThemeReadout() {
   const { theme, resolvedTheme, forcedTheme } = useTheme();
@@ -17,7 +17,7 @@ function ThemeReadout() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/ThemeProvider',
   component: ThemeProvider,
   tags: ['autodocs'],
@@ -68,16 +68,13 @@ const meta = {
     enableSystem: true,
     disableTransitionOnChange: true,
   },
-} satisfies Meta<typeof ThemeProvider>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
-    <ThemeProvider {...args}>
+    <ThemeProvider {...args} scriptProps={{ type: 'text/plain' }}>
       <div className="w-80 rounded-sm border border-input bg-card p-4 text-card-foreground">
         <p className="font-sans text-sm font-medium">Article published</p>
         <p className="mt-1 text-xs text-muted-foreground">
@@ -89,19 +86,19 @@ export const Default: Story = {
       </div>
     </ThemeProvider>
   ),
-};
+});
 
 /** `forcedTheme` pins what the page renders, for a preview iframe or an embed. */
-export const ForcedTheme: Story = {
+export const ForcedTheme = meta.story({
   args: { forcedTheme: 'dark' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /**
  * `attribute` is forwarded: `data-theme` writes an attribute instead of a
  * class, which is what a stylesheet keyed on `[data-theme]` expects.
  */
-export const DataAttribute: Story = {
+export const DataAttribute = meta.story({
   args: { attribute: 'data-theme', defaultTheme: 'dark' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

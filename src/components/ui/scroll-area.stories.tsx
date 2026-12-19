@@ -1,8 +1,10 @@
 import { ScrollArea, ScrollBar } from './scroll-area';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/ScrollArea',
   component: ScrollArea,
   tags: ['autodocs'],
@@ -26,14 +28,14 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: {},
-} satisfies Meta<typeof ScrollArea>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+const barMeta = { component: ScrollBar } as const;
+const barStory = {
+  story: (input: StoryObj<typeof barMeta>) => meta.story(input as never),
+};
 
-const barMeta = { component: ScrollBar } as const satisfies Partial<Meta<typeof ScrollBar>>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -47,10 +49,10 @@ export const Default: Story = {
       </div>
     </ScrollArea>
   ),
-};
+});
 
 /** `ScrollBar` has to be rendered by hand for the horizontal axis. */
-export const Horizontal: StoryObj<typeof barMeta> = {
+export const Horizontal = barStory.story({
   args: { orientation: 'horizontal' },
   argTypes: {
     orientation: {
@@ -76,10 +78,10 @@ export const Horizontal: StoryObj<typeof barMeta> = {
       <ScrollBar orientation={orientation} />
     </ScrollArea>
   ),
-};
+});
 
 /** `always` keeps the rail visible, which is what a long inspector panel wants. */
-export const AlwaysVisible: Story = {
+export const AlwaysVisible = meta.story({
   args: { type: 'always' },
   render: (args) => (
     <ScrollArea {...args} className="h-40 w-80 rounded-sm border border-border p-4">
@@ -92,4 +94,4 @@ export const AlwaysVisible: Story = {
       </div>
     </ScrollArea>
   ),
-};
+});

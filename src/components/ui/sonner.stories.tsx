@@ -3,9 +3,9 @@ import { expect, within } from 'storybook/test';
 import { Button } from './button';
 import { Toaster, toast } from './sonner';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Sonner',
   component: Toaster,
   tags: ['autodocs'],
@@ -45,12 +45,9 @@ const meta = {
     richColors: { control: 'boolean', table: { category: 'Appearance' } },
   },
   args: { position: 'bottom-right', closeButton: false, richColors: false },
-} satisfies Meta<typeof Toaster>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -79,32 +76,32 @@ export const Default: Story = {
       </div>
     </>
   ),
-};
+});
 
-export const WithCloseButton: Story = {
+export const WithCloseButton = meta.story({
   args: { closeButton: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** `theme` opts this toaster out of the page tokens and into sonner's palette. */
-export const OwnPalette: Story = {
+export const OwnPalette = meta.story({
   args: { theme: 'dark' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** `richColors` tints success and error toasts with sonner's own palette. */
-export const RichColors: Story = {
+export const RichColors = meta.story({
   args: { richColors: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /**
  * The page skin on a dark page: the surface, the description and the close
  * button all come from the dark tokens, with no provider and no `theme` prop.
  */
-export const PageTheme: Story = {
+export const PageTheme = meta.story({
   globals: { theme: 'dark' },
-  render: Default.render,
+  render: Default.input.render,
   play: async () => {
     toast('Draft saved', { description: 'Synced to the server' });
 
@@ -121,4 +118,4 @@ export const PageTheme: Story = {
     expect(getComputedStyle(toastEl!).backgroundColor).toBe('rgb(23, 28, 33)');
     expect(getComputedStyle(description!).color).toBe('rgb(152, 162, 172)');
   },
-};
+});

@@ -3,9 +3,9 @@ import { expect, userEvent } from 'storybook/test';
 import { Button } from './button';
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from './collapsible';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Collapsible',
   component: Collapsible,
   tags: ['autodocs'],
@@ -37,12 +37,9 @@ const meta = {
     defaultOpen: true,
     disabled: false,
   },
-} satisfies Meta<typeof Collapsible>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -63,16 +60,16 @@ export const Default: Story = {
 
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
 /** Closed is the default state; the trigger carries `aria-expanded` for both. */
-export const Closed: Story = {
+export const Closed = meta.story({
   args: { defaultOpen: false },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** A disabled collapsible keeps its trigger focusable but inert. */
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

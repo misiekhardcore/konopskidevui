@@ -21,9 +21,11 @@ import {
   SidebarTrigger,
 } from './sidebar';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Sidebar',
   component: Sidebar,
   subcomponents: {
@@ -87,12 +89,9 @@ const meta = {
     },
   },
   args: { side: 'left', variant: 'sidebar', collapsible: 'offcanvas', shortcut: 'b' },
-} satisfies Meta<typeof Sidebar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -142,30 +141,33 @@ export const Default: Story = {
       </SidebarInset>
     </SidebarProvider>
   ),
-};
+});
 
-export const IconCollapsible: Story = {
+export const IconCollapsible = meta.story({
   args: { collapsible: 'icon' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
-export const Floating: Story = {
+export const Floating = meta.story({
   args: { variant: 'floating' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
-const menuButtonMeta = { component: SidebarMenuButton } as const satisfies Partial<
-  Meta<typeof SidebarMenuButton>
->;
-const skeletonMeta = { component: SidebarMenuSkeleton } as const satisfies Partial<
-  Meta<typeof SidebarMenuSkeleton>
->;
-const actionMeta = { component: SidebarMenuAction } as const satisfies Partial<
-  Meta<typeof SidebarMenuAction>
->;
+const menuButtonMeta = { component: SidebarMenuButton } as const;
+const menuButtonStory = {
+  story: (input: StoryObj<typeof menuButtonMeta>) => meta.story(input as never),
+};
+const skeletonMeta = { component: SidebarMenuSkeleton } as const;
+const skeletonStory = {
+  story: (input: StoryObj<typeof skeletonMeta>) => meta.story(input as never),
+};
+const actionMeta = { component: SidebarMenuAction } as const;
+const actionStory = {
+  story: (input: StoryObj<typeof actionMeta>) => meta.story(input as never),
+};
 
 /** A menu row: `isActive` marks the current page, `variant` outlines a nested one. */
-export const MenuButton: StoryObj<typeof menuButtonMeta> = {
+export const MenuButton = menuButtonStory.story({
   args: { isActive: true, variant: 'default', size: 'default' },
   argTypes: {
     isActive: {
@@ -222,10 +224,10 @@ export const MenuButton: StoryObj<typeof menuButtonMeta> = {
       </SidebarInset>
     </SidebarProvider>
   ),
-};
+});
 
 /** The loading placeholder keeps the menu's rhythm while the data arrives. */
-export const Skeleton: StoryObj<typeof skeletonMeta> = {
+export const Skeleton = skeletonStory.story({
   args: { showIcon: true },
   argTypes: {
     showIcon: {
@@ -258,10 +260,10 @@ export const Skeleton: StoryObj<typeof skeletonMeta> = {
       </SidebarInset>
     </SidebarProvider>
   ),
-};
+});
 
 /** `showOnHover` keeps the row quiet until the pointer or focus arrives. */
-export const MenuAction: StoryObj<typeof actionMeta> = {
+export const MenuAction = actionStory.story({
   args: { showOnHover: true },
   argTypes: {
     showOnHover: {
@@ -297,20 +299,23 @@ export const MenuAction: StoryObj<typeof actionMeta> = {
       </SidebarInset>
     </SidebarProvider>
   ),
+});
+
+const providerMeta = { component: SidebarProvider } as const;
+const providerStory = {
+  story: (input: StoryObj<typeof providerMeta>) => meta.story(input as never),
+};
+const subButtonMeta = { component: SidebarMenuSubButton } as const;
+const subButtonStory = {
+  story: (input: StoryObj<typeof subButtonMeta>) => meta.story(input as never),
+};
+const triggerMeta = { component: SidebarTrigger } as const;
+const triggerStory = {
+  story: (input: StoryObj<typeof triggerMeta>) => meta.story(input as never),
 };
 
-const providerMeta = { component: SidebarProvider } as const satisfies Partial<
-  Meta<typeof SidebarProvider>
->;
-const subButtonMeta = { component: SidebarMenuSubButton } as const satisfies Partial<
-  Meta<typeof SidebarMenuSubButton>
->;
-const triggerMeta = { component: SidebarTrigger } as const satisfies Partial<
-  Meta<typeof SidebarTrigger>
->;
-
 /** The provider is a shared shell; each `Sidebar` owns its own open state and shortcut. */
-export const Provider: StoryObj<typeof providerMeta> = {
+export const Provider = providerStory.story({
   args: {},
   argTypes: {
     className: { control: false, table: { category: 'Styling' } },
@@ -341,10 +346,10 @@ export const Provider: StoryObj<typeof providerMeta> = {
       </SidebarInset>
     </SidebarProvider>
   ),
-};
+});
 
 /** Two sidebars, one per edge. Each trigger closes only its own sidebar, and the canvas grows in the freed space. */
-export const TwoSidebars: Story = {
+export const TwoSidebars = meta.story({
   args: { side: 'left' },
   parameters: {
     docs: {
@@ -414,10 +419,10 @@ export const TwoSidebars: Story = {
       </Sidebar>
     </SidebarProvider>
   ),
-};
+});
 
 /** A trigger toggles the sidebar named by `sidebar`. Without it, the trigger uses the nearest sidebar. */
-export const Trigger: StoryObj<typeof triggerMeta> = {
+export const Trigger = triggerStory.story({
   args: { sidebar: 'tools' },
   argTypes: {
     sidebar: {
@@ -474,10 +479,10 @@ export const Trigger: StoryObj<typeof triggerMeta> = {
       </Sidebar>
     </SidebarProvider>
   ),
-};
+});
 
 /** A sub-row: `isActive` marks the page, `size="sm"` tightens it under its parent. */
-export const SubButton: StoryObj<typeof subButtonMeta> = {
+export const SubButton = subButtonStory.story({
   args: { isActive: true, size: 'sm', children: 'Getting started' },
   argTypes: {
     isActive: {
@@ -525,4 +530,4 @@ export const SubButton: StoryObj<typeof subButtonMeta> = {
       </SidebarInset>
     </SidebarProvider>
   ),
-};
+});

@@ -1,8 +1,8 @@
 import { Separator } from './separator';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Separator',
   component: Separator,
   tags: ['autodocs'],
@@ -32,12 +32,9 @@ const meta = {
     orientation: 'horizontal',
     decorative: false,
   },
-} satisfies Meta<typeof Separator>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -47,10 +44,10 @@ export const Default: Story = {
       <p className="text-sm">Billing</p>
     </div>
   ),
-};
+});
 
 /** Vertical rules separate items in a row; the parent has to give them height. */
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => (
     <div className="flex h-6 items-center gap-4 text-sm">
@@ -61,10 +58,10 @@ export const Vertical: Story = {
       <span>Archived</span>
     </div>
   ),
-};
+});
 
 /** `decorative` removes the role, so it is skipped by the accessibility tree. */
-export const Decorative: Story = {
+export const Decorative = meta.story({
   args: { decorative: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

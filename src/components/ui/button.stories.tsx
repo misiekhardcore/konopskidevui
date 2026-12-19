@@ -3,9 +3,9 @@ import { fn } from 'storybook/test';
 
 import { Button } from './button';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Button',
   component: Button,
   tags: ['autodocs'],
@@ -61,14 +61,11 @@ const meta = {
     asChild: false,
     onClick: fn(),
   },
-} satisfies Meta<typeof Button>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const Variants: Story = {
+export const Variants = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: {
     controls: { include: ['disabled', 'onClick'] },
@@ -97,9 +94,9 @@ export const Variants: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: { controls: { include: ['variant', 'disabled', 'onClick'] } },
   render: (args) => (
     <div className="flex flex-wrap items-center gap-3">
@@ -110,9 +107,9 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
+});
 
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
   args: { children: 'Continue' },
   render: (args) => (
     <div className="flex flex-wrap items-center gap-3">
@@ -129,9 +126,9 @@ export const WithIcon: Story = {
       </Button>
     </div>
   ),
-};
+});
 
-export const AsLink: Story = {
+export const AsLink = meta.story({
   args: { asChild: true, children: undefined },
   parameters: { controls: { include: ['variant', 'size', 'asChild'] } },
   render: (args) => (
@@ -139,8 +136,8 @@ export const AsLink: Story = {
       <a href="#read-more">Read the article</a>
     </Button>
   ),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-};
+});

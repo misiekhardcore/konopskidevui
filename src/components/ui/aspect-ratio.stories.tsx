@@ -1,8 +1,8 @@
 import { AspectRatio } from './aspect-ratio';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/AspectRatio',
   component: AspectRatio,
   tags: ['autodocs'],
@@ -25,12 +25,9 @@ const meta = {
   args: {
     ratio: 16 / 9,
   },
-} satisfies Meta<typeof AspectRatio>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -42,10 +39,10 @@ export const Default: Story = {
       </AspectRatio>
     </div>
   ),
-};
+});
 
 /** The ratios the library's own surfaces use: video, square, and portrait. */
-export const CommonRatios: Story = {
+export const CommonRatios = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex items-end gap-4">
@@ -64,10 +61,10 @@ export const CommonRatios: Story = {
       ))}
     </div>
   ),
-};
+});
 
 /** In a row of cards, the ratio is what keeps the row from jumping as each image lands. */
-export const InGrid: Story = {
+export const InGrid = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="grid w-96 grid-cols-3 gap-3">
@@ -80,4 +77,4 @@ export const InGrid: Story = {
       ))}
     </div>
   ),
-};
+});

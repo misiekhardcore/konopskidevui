@@ -1,5 +1,4 @@
-import type { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '#.storybook/preview';
 import { useTheme } from '@/components/ui/theme-provider';
 import { ThemeSwitcher } from '@/components/ui/theme-switcher';
 
@@ -13,7 +12,7 @@ function ThemeState() {
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'Foundations/Theming',
   parameters: {
     docs: {
@@ -38,13 +37,10 @@ const meta = {
       },
     },
   },
-} satisfies Meta;
-
-export default meta;
-type Story = StoryObj;
+});
 
 /** The switcher in the header it lives in, with the state it just wrote. */
-export const Setup: Story = {
+export const Setup = meta.story({
   render: () => (
     <div className="w-[36rem] overflow-hidden rounded-sm border border-input bg-background">
       <div className="flex items-center justify-between gap-4 border-b px-4 py-3">
@@ -66,10 +62,10 @@ export const Setup: Story = {
       </div>
     </div>
   ),
-};
+});
 
 /** Both token sets side by side. The wrapper owns the variables `.dark` sets. */
-export const LightAndDark: Story = {
+export const LightAndDark = meta.story({
   render: () => (
     <div className="grid w-[36rem] grid-cols-2 gap-4">
       <div className="rounded-sm border border-input bg-background p-4 text-foreground">
@@ -92,14 +88,14 @@ export const LightAndDark: Story = {
       </div>
     </div>
   ),
-};
+});
 
 /** `labels` translates the tooltip and the accessible name together. */
-export const CustomLabels: Story = {
+export const CustomLabels = meta.story({
   render: () => (
     <div className="flex flex-col items-start gap-3">
       <ThemeSwitcher labels={{ light: 'Jasny', system: 'Systemowy', dark: 'Ciemny' }} />
       <ThemeState />
     </div>
   ),
-};
+});

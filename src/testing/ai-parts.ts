@@ -3,9 +3,12 @@ import chartSample from '../stories/assets/forecast-chart.png?url';
 import videoSample from '../stories/assets/forecast-loop.mp4?url';
 
 import type {
+  CustomContentUIPart,
   DataUIPart,
   DynamicToolUIPart,
+  Experimental_SteeringMessageUIPart,
   FileUIPart,
+  ReasoningFileUIPart,
   ReasoningUIPart,
   SourceDocumentUIPart,
   SourceUrlUIPart,
@@ -159,6 +162,29 @@ export const dataPart = {
 
 export const stepStartPart = { type: 'step-start' } as const satisfies StepStartUIPart;
 
+/**
+ * A provider-specific custom part. The v1 inventory deliberately has no renderer
+ * for it (ADR 0005), but it belongs to the SDK union the inventory guard covers.
+ */
+export const customPart = {
+  type: 'custom',
+  kind: 'forecast.badge',
+} as const satisfies CustomContentUIPart;
+
+/** A reasoning file; `FilePart` renders it like a `file` part, named by media type. */
+export const reasoningFilePart = {
+  type: 'reasoning-file',
+  mediaType: 'image/png',
+  url: chartSample,
+} as const satisfies ReasoningFileUIPart;
+
+/** An experimental steering message, also part of the union guard but not rendered in v1. */
+export const steeringMessagePart = {
+  type: 'steering-message',
+  id: 'steering_forecast',
+  parts: [{ type: 'text', text: 'Also check Sunday, please.', state: 'done' }],
+} as const satisfies Experimental_SteeringMessageUIPart;
+
 const toolCallId = 'call_getWeather';
 const approvalId = 'approval_getWeather';
 const weatherInput = { location: 'Kraków' };
@@ -292,7 +318,10 @@ export const aiParts = [
   sourceParts.url,
   sourceParts.document,
   filePart,
+  reasoningFilePart,
+  customPart,
   dataPart,
+  steeringMessagePart,
   stepStartPart,
   ...Object.values(toolParts),
   ...Object.values(dynamicToolParts),

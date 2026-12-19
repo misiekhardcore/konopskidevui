@@ -7,9 +7,9 @@ import {
   AvatarBadge,
 } from './avatar';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Avatar',
   component: Avatar,
   tags: ['autodocs'],
@@ -34,12 +34,9 @@ const meta = {
   args: {
     size: 'default',
   },
-} satisfies Meta<typeof Avatar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -65,10 +62,10 @@ export const Default: Story = {
       </AvatarGroup>
     </div>
   ),
-};
+});
 
 /** The three diameters, with and without an image. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: { controls: { include: ['size'] } },
   render: () => (
     <div className="flex items-center gap-4">
@@ -80,10 +77,10 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
+});
 
 /** A broken image falls back to the initials, which is why the fallback is required. */
-export const FallbackOnly: Story = {
+export const FallbackOnly = meta.story({
   parameters: { controls: { include: ['size'] } },
   render: (args) => (
     <Avatar {...args}>
@@ -91,4 +88,4 @@ export const FallbackOnly: Story = {
       <AvatarFallback>AL</AvatarFallback>
     </Avatar>
   ),
-};
+});

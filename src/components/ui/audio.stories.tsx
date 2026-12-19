@@ -3,9 +3,9 @@ import { expect, waitFor, within } from 'storybook/test';
 import audioSample from '../../stories/assets/forecast-briefing.mp3?url';
 import { Audio } from './audio';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Audio',
   component: Audio,
   tags: ['autodocs'],
@@ -32,13 +32,10 @@ const meta = {
     title: 'forecast-briefing.mp3',
     src: audioSample,
   },
-} satisfies Meta<typeof Audio>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The whole bar: play, seek, clock and mute, drawn from the design tokens. */
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ canvasElement }) => {
@@ -60,10 +57,10 @@ export const Default: Story = {
       canvas.getByRole('button', { name: 'Mute forecast-briefing.mp3' }),
     ).toBeInTheDocument();
   },
-};
+});
 
 /** In a narrow column the bar keeps every control and never overflows. */
-export const Narrow: Story = {
+export const Narrow = meta.story({
   render: (args) => (
     <div className="w-80">
       <Audio {...args} />
@@ -79,10 +76,10 @@ export const Narrow: Story = {
     expect(bar.scrollWidth).toBeLessThanOrEqual(bar.clientWidth);
     await expect(canvas.getByRole('slider', { name: 'Seek forecast-briefing.mp3' })).toBeEnabled();
   },
-};
+});
 
 /** Every control name is a label, so an app can reword the bar. */
-export const CustomLabels: Story = {
+export const CustomLabels = meta.story({
   args: {
     labels: {
       play: 'Listen to forecast-briefing.mp3',
@@ -105,4 +102,4 @@ export const CustomLabels: Story = {
       canvas.getByRole('button', { name: 'Silence forecast-briefing.mp3' }),
     ).toBeInTheDocument();
   },
-};
+});

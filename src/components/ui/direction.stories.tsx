@@ -1,9 +1,9 @@
 import { DirectionProvider } from './direction';
 import { Switch } from './switch';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Direction',
   component: DirectionProvider,
   tags: ['autodocs'],
@@ -25,12 +25,9 @@ const meta = {
   args: {
     dir: 'ltr',
   },
-} satisfies Meta<typeof DirectionProvider>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -41,13 +38,13 @@ export const Default: Story = {
       </div>
     </DirectionProvider>
   ),
-};
+});
 
 /**
  * Primitives read the direction from the provider, so the same markup mirrors:
  * the slider fills from the other edge and the menu opens to the other side.
  */
-export const RightToLeft: Story = {
+export const RightToLeft = meta.story({
   args: { dir: 'rtl' },
   render: (args) => (
     <DirectionProvider {...args}>
@@ -62,10 +59,10 @@ export const RightToLeft: Story = {
       </div>
     </DirectionProvider>
   ),
-};
+});
 
 /** Direction nests: an LTR island inside an RTL page keeps the islands' own order. */
-export const NestedFlip: Story = {
+export const NestedFlip = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <DirectionProvider dir="rtl">
@@ -80,4 +77,4 @@ export const NestedFlip: Story = {
       </div>
     </DirectionProvider>
   ),
-};
+});

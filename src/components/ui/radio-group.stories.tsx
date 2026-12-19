@@ -3,9 +3,9 @@ import { expect, userEvent } from 'storybook/test';
 import { Label } from './label';
 import { RadioGroup, RadioGroupItem } from './radio-group';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/RadioGroup',
   component: RadioGroup,
   tags: ['autodocs'],
@@ -47,12 +47,9 @@ const meta = {
     disabled: false,
     orientation: 'vertical',
   },
-} satisfies Meta<typeof RadioGroup>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -72,10 +69,10 @@ export const Default: Story = {
 
     await expect(canvas.getByLabelText('Yearly · €90')).toBeChecked();
   },
-};
+});
 
 /** The orientation is the arrow-key axis: horizontal groups move with ← and →. */
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: { orientation: 'horizontal', defaultValue: 'grid' },
   render: (args) => (
     <RadioGroup {...args} className="flex flex-row gap-6">
@@ -89,10 +86,10 @@ export const Horizontal: Story = {
       </div>
     </RadioGroup>
   ),
-};
+});
 
 /** A disabled group disables every item, which is what keeps it out of the tab order. */
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

@@ -2,9 +2,9 @@ import { Button } from './button';
 import { Kbd, KbdGroup } from './kbd';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Kbd',
   component: Kbd,
   tags: ['autodocs'],
@@ -23,12 +23,9 @@ const meta = {
   args: {
     children: '⌘',
   },
-} satisfies Meta<typeof Kbd>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -40,10 +37,10 @@ export const Default: Story = {
       </KbdGroup>
     </div>
   ),
-};
+});
 
 /** A single key, for a shortlist in a menu row. */
-export const Single: Story = {
+export const Single = meta.story({
   args: { children: 'Esc' },
   render: (args) => (
     <div className="flex items-center gap-2 text-sm">
@@ -51,13 +48,13 @@ export const Single: Story = {
       <Kbd {...args} />
     </div>
   ),
-};
+});
 
 /**
  * Inside a tooltip the key inverts: the tooltip's own surface is the contrast
  * pair, so `Kbd` switches to `bg-background/20` and the tooltip's text colour.
  */
-export const InTooltip: Story = {
+export const InTooltip = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <TooltipProvider>
@@ -77,4 +74,4 @@ export const InTooltip: Story = {
       </Tooltip>
     </TooltipProvider>
   ),
-};
+});

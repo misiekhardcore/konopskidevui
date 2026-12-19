@@ -71,6 +71,14 @@ beforeAll(() => {
       y: 0,
       toJSON: () => ({}),
     }) as DOMRect;
+  Object.defineProperty(Element.prototype, 'clientWidth', {
+    configurable: true,
+    get: () => 320,
+  });
+  Object.defineProperty(Element.prototype, 'clientHeight', {
+    configurable: true,
+    get: () => 200,
+  });
 });
 
 describe('ChartStyle', () => {

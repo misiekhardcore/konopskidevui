@@ -2,9 +2,9 @@ import { Checkbox } from './checkbox';
 import { Input } from './input';
 import { Label } from './label';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Label',
   component: Label,
   tags: ['autodocs'],
@@ -29,12 +29,9 @@ const meta = {
     children: 'Article title',
     htmlFor: 'title',
   },
-} satisfies Meta<typeof Label>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -43,10 +40,10 @@ export const Default: Story = {
       <Input id="title" placeholder="On design systems" />
     </div>
   ),
-};
+});
 
 /** A required field says so in the label; the asterisk is decoration, `required` is the contract. */
-export const Required: Story = {
+export const Required = meta.story({
   args: { children: 'Article title', htmlFor: 'title-required' },
   render: (args) => (
     <div className="flex flex-col gap-2">
@@ -59,10 +56,10 @@ export const Required: Story = {
       <Input id="title-required" placeholder="On design systems" required />
     </div>
   ),
-};
+});
 
 /** Next to a checkbox the label is clickable, so the whole row toggles. */
-export const WithCheckbox: Story = {
+export const WithCheckbox = meta.story({
   parameters: { controls: { include: ['children'] } },
   args: { children: 'Email me about releases', htmlFor: 'label-checkbox' },
   render: (args) => (
@@ -71,4 +68,4 @@ export const WithCheckbox: Story = {
       <Label {...args}>{args.children}</Label>
     </div>
   ),
-};
+});

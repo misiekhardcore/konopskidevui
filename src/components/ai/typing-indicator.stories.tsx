@@ -2,9 +2,9 @@ import { expect, within } from 'storybook/test';
 
 import { TypingIndicator } from './typing-indicator';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'AI/TypingIndicator',
   component: TypingIndicator,
   tags: ['autodocs'],
@@ -34,13 +34,10 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: { status: 'submitted', hasContent: false },
-} satisfies Meta<typeof TypingIndicator>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The wait a submitted turn shows before its first token arrives. */
-export const Waiting: Story = {
+export const Waiting = meta.story({
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const indicator = canvasElement.querySelector('[data-slot="typing-indicator"]');
@@ -55,22 +52,22 @@ export const Waiting: Story = {
 
     await expect(height).toBeCloseTo(lineHeight, 1);
   },
-};
+});
 
 /** A stream that has started but not produced a part yet is still a wait. */
-export const Streaming: Story = {
+export const Streaming = meta.story({
   args: { status: 'streaming' },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('status')).toBeInTheDocument();
   },
-};
+});
 
 /**
  * The same three dots, still, for a reader who prefers reduced motion. This is
  * also the one composition Chromatic snapshots for this component: a static
  * frame is what a visual diff can judge, where a bouncing one would flake.
  */
-export const ReducedMotion: Story = {
+export const ReducedMotion = meta.story({
   parameters: {
     chromatic: { disableSnapshot: false, prefersReducedMotion: 'reduce' },
   },
@@ -91,14 +88,14 @@ export const ReducedMotion: Story = {
       3,
     );
   },
-};
+});
 
 /** Every string is a label, so the announcement can be replaced or translated. */
-export const Translated: Story = {
+export const Translated = meta.story({
   args: { labels: { waiting: 'Waiting for the first token' } },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).getByRole('status')).toHaveTextContent(
       'Waiting for the first token',
     );
   },
-};
+});

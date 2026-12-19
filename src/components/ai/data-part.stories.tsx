@@ -4,9 +4,10 @@ import { dataPart } from '../../testing/ai-parts';
 import { DataPart } from './data-part';
 
 import type { DataPartData } from './data-part';
-import type { Meta, StoryObj } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'AI/DataPart',
   component: DataPart,
   tags: ['autodocs'],
@@ -43,13 +44,10 @@ const meta = {
   args: {
     part: dataPart,
   },
-} satisfies Meta<typeof DataPart>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The name comes from the part type; the payload is the data, as JSON. */
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ canvasElement }) => {
@@ -60,14 +58,14 @@ export const Default: Story = {
       '"location": "Kraków"',
     );
   },
-};
+});
 
 const report = Object.fromEntries(
   Array.from({ length: 40 }, (_, index) => [`region${index}`, `value ${index}`]),
 );
 
 /** A long payload stays inside the message and scrolls instead of growing it. */
-export const LargePayload: Story = {
+export const LargePayload = meta.story({
   args: { part: { type: 'data-forecastReport', data: report } as DataPartData },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -78,24 +76,24 @@ export const LargePayload: Story = {
     await expect(scroller).toHaveAttribute('tabindex', '0');
     await expect(scroller).toHaveTextContent('"region39": "value 39"');
   },
-};
+});
 
 const circular: Record<string, unknown> = { location: 'Kraków' };
 
 circular.self = circular;
 
 /** A payload with no JSON form is summarised, not thrown. */
-export const NonJsonPayload: Story = {
+export const NonJsonPayload = meta.story({
   args: { part: { type: 'data-weather', data: circular } as DataPartData },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('[data-slot="code-block-code"]')).toHaveTextContent(
       '"self": "[Circular]"',
     );
   },
-};
+});
 
 /** An app that has its own presentation replaces the whole default rendering. */
-export const CustomRender: Story = {
+export const CustomRender = meta.story({
   args: {
     part: dataPart,
     render: (part) => (
@@ -111,10 +109,10 @@ export const CustomRender: Story = {
     await expect(canvasElement.querySelector('[data-slot="code-block"]')).toBeNull();
     await expect(canvasElement.querySelector('[data-slot="data-part"]')).toBeNull();
   },
-};
+});
 
 /** Every string the part shows is a label, so an app can reword it. */
-export const CustomLabels: Story = {
+export const CustomLabels = meta.story({
   args: {
     part: { type: 'data-', data: { ok: true } } as DataPartData,
     labels: { data: 'Payload', unreadable: 'No readable form' },
@@ -125,4 +123,4 @@ export const CustomLabels: Story = {
     await expect(canvas.getByText('Payload')).toBeInTheDocument();
     await expect(canvas.getByText(/"ok": true/)).toBeInTheDocument();
   },
-};
+});

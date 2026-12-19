@@ -17,10 +17,12 @@ import {
   MenubarSubContent,
 } from './menubar';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Menubar',
   component: Menubar,
   tags: ['autodocs'],
@@ -60,22 +62,23 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: {},
-} satisfies Meta<typeof Menubar>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-const contentMeta = { component: MenubarContent } as const satisfies Partial<
-  Meta<typeof MenubarContent>
->;
-const itemMeta = { component: MenubarItem } as const satisfies Partial<Meta<typeof MenubarItem>>;
+const contentMeta = { component: MenubarContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
+const itemMeta = { component: MenubarItem } as const;
+const itemStory = {
+  story: (input: StoryObj<typeof itemMeta>) => meta.story(input as never),
+};
 
 /** Radix restores `aria-hidden` and tabindex when the menu closes; open menus trip axe. */
 const openMenuA11y = {
   a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
 };
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -106,10 +109,10 @@ export const Default: Story = {
       </Menubar>
     </>
   ),
-};
+});
 
 /** Where a menu drops, and how far from its trigger. */
-export const Content: StoryObj<typeof contentMeta> = {
+export const Content = contentStory.story({
   args: { align: 'start', alignOffset: -4, sideOffset: 8 },
   parameters: openMenuA11y,
   argTypes: {
@@ -142,10 +145,10 @@ export const Content: StoryObj<typeof contentMeta> = {
       </MenubarMenu>
     </Menubar>
   ),
-};
+});
 
 /** `inset` aligns an item under a label; `destructive` tints the row. */
-export const Item: StoryObj<typeof itemMeta> = {
+export const Item = itemStory.story({
   args: { inset: true, variant: 'default', children: 'Duplicate' },
   parameters: openMenuA11y,
   argTypes: {
@@ -175,18 +178,24 @@ export const Item: StoryObj<typeof itemMeta> = {
       </MenubarMenu>
     </Menubar>
   ),
-};
+});
 
-const checkboxMeta = { component: MenubarCheckboxItem } as const satisfies Partial<
-  Meta<typeof MenubarCheckboxItem>
->;
-const radioMeta = { component: MenubarRadioItem } as const satisfies Partial<
-  Meta<typeof MenubarRadioItem>
->;
-const labelMeta = { component: MenubarLabel } as const satisfies Partial<Meta<typeof MenubarLabel>>;
-const subTriggerMeta = { component: MenubarSubTrigger } as const satisfies Partial<
-  Meta<typeof MenubarSubTrigger>
->;
+const checkboxMeta = { component: MenubarCheckboxItem } as const;
+const checkboxStory = {
+  story: (input: StoryObj<typeof checkboxMeta>) => meta.story(input as never),
+};
+const radioMeta = { component: MenubarRadioItem } as const;
+const radioStory = {
+  story: (input: StoryObj<typeof radioMeta>) => meta.story(input as never),
+};
+const labelMeta = { component: MenubarLabel } as const;
+const labelStory = {
+  story: (input: StoryObj<typeof labelMeta>) => meta.story(input as never),
+};
+const subTriggerMeta = { component: MenubarSubTrigger } as const;
+const subTriggerStory = {
+  story: (input: StoryObj<typeof subTriggerMeta>) => meta.story(input as never),
+};
 
 /** `value` opens the menu without a click, which is what the controls need. */
 function OpenMenuFrame({ children }: { children: ReactNode }) {
@@ -201,7 +210,7 @@ function OpenMenuFrame({ children }: { children: ReactNode }) {
 }
 
 /** A checkbox row toggles in place and keeps the menu open. */
-export const CheckboxItem: StoryObj<typeof checkboxMeta> = {
+export const CheckboxItem = checkboxStory.story({
   args: { inset: false, defaultChecked: true, children: 'Show grid' },
   parameters: openMenuA11y,
   argTypes: {
@@ -218,10 +227,10 @@ export const CheckboxItem: StoryObj<typeof checkboxMeta> = {
       <MenubarCheckboxItem {...args}>{children}</MenubarCheckboxItem>
     </OpenMenuFrame>
   ),
-};
+});
 
 /** A radio row needs the group that owns the value. */
-export const RadioItem: StoryObj<typeof radioMeta> = {
+export const RadioItem = radioStory.story({
   args: { inset: false, value: 'left', children: 'Align left' },
   parameters: openMenuA11y,
   argTypes: {
@@ -240,10 +249,10 @@ export const RadioItem: StoryObj<typeof radioMeta> = {
       </MenubarRadioGroup>
     </OpenMenuFrame>
   ),
-};
+});
 
 /** The label is a heading, not a disabled row: it takes `inset` and nothing else. */
-export const Label: StoryObj<typeof labelMeta> = {
+export const Label = labelStory.story({
   args: { inset: false, children: 'Alignment' },
   parameters: openMenuA11y,
   argTypes: {
@@ -262,10 +271,10 @@ export const Label: StoryObj<typeof labelMeta> = {
       <MenubarItem>Weekly</MenubarItem>
     </OpenMenuFrame>
   ),
-};
+});
 
 /** `inset` keeps a nested tree aligned with the rows above it. */
-export const SubTrigger: StoryObj<typeof subTriggerMeta> = {
+export const SubTrigger = subTriggerStory.story({
   args: { inset: false, children: 'Share' },
   parameters: openMenuA11y,
   argTypes: {
@@ -287,4 +296,4 @@ export const SubTrigger: StoryObj<typeof subTriggerMeta> = {
       </MenubarSub>
     </OpenMenuFrame>
   ),
-};
+});

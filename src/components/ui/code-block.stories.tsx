@@ -9,9 +9,11 @@ import {
   CodeBlockFooter,
 } from './code-block';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/CodeBlock',
   component: CodeBlock,
   tags: ['autodocs'],
@@ -48,26 +50,26 @@ const meta = {
     variant: 'default',
     size: 'default',
   },
-} satisfies Meta<typeof CodeBlock>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-const contentMeta = { component: CodeBlockContent } as const satisfies Partial<
-  Meta<typeof CodeBlockContent>
->;
-const copyMeta = { component: CodeBlockCopyButton } as const satisfies Partial<
-  Meta<typeof CodeBlockCopyButton>
->;
-const lineMeta = { component: CodeBlockLine } as const satisfies Partial<
-  Meta<typeof CodeBlockLine>
->;
+const contentMeta = { component: CodeBlockContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
+const copyMeta = { component: CodeBlockCopyButton } as const;
+const copyStory = {
+  story: (input: StoryObj<typeof copyMeta>) => meta.story(input as never),
+};
+const lineMeta = { component: CodeBlockLine } as const;
+const lineStory = {
+  story: (input: StoryObj<typeof lineMeta>) => meta.story(input as never),
+};
 
 const snippet = `export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }`;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -81,10 +83,10 @@ export const Default: Story = {
       <CodeBlockContent lineNumbers>{snippet}</CodeBlockContent>
     </CodeBlock>
   ),
-};
+});
 
 /** `lineNumbers` and `wrap` are the two layout decisions; `startLine` numbers a fragment. */
-export const Content: StoryObj<typeof contentMeta> = {
+export const Content = contentStory.story({
   args: { lineNumbers: true, wrap: false, startLine: 1 },
   argTypes: {
     lineNumbers: {
@@ -112,10 +114,10 @@ export const Content: StoryObj<typeof contentMeta> = {
       <CodeBlockContent {...args}>{snippet}</CodeBlockContent>
     </CodeBlock>
   ),
-};
+});
 
 /** The copy button reports its own state, so the story can show both weights. */
-export const CopyButton: StoryObj<typeof copyMeta> = {
+export const CopyButton = copyStory.story({
   args: { value: snippet, variant: 'ghost', size: 'icon-xs' },
   argTypes: {
     value: {
@@ -146,10 +148,10 @@ export const CopyButton: StoryObj<typeof copyMeta> = {
       <CodeBlockContent>{snippet}</CodeBlockContent>
     </CodeBlock>
   ),
-};
+});
 
 /** The diff variants tint a line; they are line decorations, not a diff engine. */
-export const DiffLines: StoryObj<typeof lineMeta> = {
+export const DiffLines = lineStory.story({
   args: { variant: 'default', children: 'unchanged line' },
   argTypes: {
     variant: {
@@ -170,10 +172,10 @@ export const DiffLines: StoryObj<typeof lineMeta> = {
       </CodeBlockContent>
     </CodeBlock>
   ),
-};
+});
 
 /** The destructive framing is for output that failed, not for red code. */
-export const Destructive: Story = {
+export const Destructive = meta.story({
   args: { variant: 'destructive' },
   render: (args) => (
     <CodeBlock {...args} className="w-[32rem]">
@@ -184,4 +186,4 @@ export const Destructive: Story = {
       <CodeBlockFooter>1 error</CodeBlockFooter>
     </CodeBlock>
   ),
-};
+});

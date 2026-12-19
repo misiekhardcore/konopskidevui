@@ -12,9 +12,11 @@ import {
   SelectValue,
 } from './select';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Select',
   component: Select,
   subcomponents: {
@@ -62,18 +64,17 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Select>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The trigger's own `size`, plus where the popup is anchored. */
-const triggerMeta = { component: SelectTrigger } as const satisfies Partial<
-  Meta<typeof SelectTrigger>
->;
-const contentMeta = { component: SelectContent } as const satisfies Partial<
-  Meta<typeof SelectContent>
->;
+const triggerMeta = { component: SelectTrigger } as const;
+const triggerStory = {
+  story: (input: StoryObj<typeof triggerMeta>) => meta.story(input as never),
+};
+const contentMeta = { component: SelectContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
 
 const options = (
   <>
@@ -82,7 +83,7 @@ const options = (
   </>
 );
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -113,9 +114,9 @@ export const Default: Story = {
       'Oldest first',
     );
   },
-};
+});
 
-export const WithPlaceholder: Story = {
+export const WithPlaceholder = meta.story({
   args: { defaultValue: undefined },
   render: (args) => (
     <Select {...args}>
@@ -125,15 +126,15 @@ export const WithPlaceholder: Story = {
       <SelectContent>{options}</SelectContent>
     </Select>
   ),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** `sm` matches a 28px row; the default is the same height as `Input`. */
-export const TriggerSize: StoryObj<typeof triggerMeta> = {
+export const TriggerSize = triggerStory.story({
   args: { size: 'default' },
   argTypes: {
     size: {
@@ -154,10 +155,10 @@ export const TriggerSize: StoryObj<typeof triggerMeta> = {
       </Select>
     </div>
   ),
-};
+});
 
 /** `item-aligned` overlays the trigger; `popper` drops below it and can be aligned. */
-export const ContentPosition: StoryObj<typeof contentMeta> = {
+export const ContentPosition = contentStory.story({
   args: { position: 'item-aligned', align: 'center' },
   argTypes: {
     position: {
@@ -183,4 +184,4 @@ export const ContentPosition: StoryObj<typeof contentMeta> = {
       <SelectContent {...args}>{options}</SelectContent>
     </Select>
   ),
-};
+});

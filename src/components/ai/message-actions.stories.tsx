@@ -3,7 +3,8 @@ import * as React from 'react';
 import { MessageActions } from './message-actions';
 
 import type { MessageActionsProps } from './message-actions';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import preview from '#.storybook/preview';
 
 /** The app owns the speech, so the story harness owns the read-aloud flag. */
 function MessageActionsPlayground({ isReading, onReadAloud, ...args }: MessageActionsProps) {
@@ -21,7 +22,7 @@ function MessageActionsPlayground({ isReading, onReadAloud, ...args }: MessageAc
   );
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'AI/MessageActions',
   component: MessageActions,
   tags: ['autodocs'],
@@ -50,13 +51,10 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: {},
-} satisfies Meta<typeof MessageActions>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Every action wired at once, the row at its fullest. */
-export const Default: Story = {
+export const Default = meta.story({
   parameters: { chromatic: { disableSnapshot: false } },
   args: {
     copyValue: 'The capital of Poland is Kraków.',
@@ -68,69 +66,69 @@ export const Default: Story = {
     onBranch: () => {},
     onEdit: () => {},
   },
-};
+});
 
 /** The vote the app recorded is the pressed state of the matching button. */
-export const Voted: Story = {
+export const Voted = meta.story({
   args: {
     copyValue: 'The capital of Poland is Kraków.',
     onCopy: () => {},
     feedback: 'up',
     onFeedbackChange: () => {},
   },
-};
+});
 
 /** Only the copy control, when the app wants nothing else on this message. */
-export const CopyOnly: Story = {
+export const CopyOnly = meta.story({
   args: {
     copyValue: 'The capital of Poland is Kraków.',
     onCopy: () => {},
   },
-};
+});
 
 /** Copy and read aloud, for an answer the reader may want to listen to. */
-export const ReadAloud: Story = {
+export const ReadAloud = meta.story({
   args: {
     copyValue: 'The capital of Poland is Kraków.',
     onCopy: () => {},
     onReadAloud: () => {},
   },
-};
+});
 
 /** While the message is read aloud the speaker becomes a stop control. */
-export const ReadingAloud: Story = {
+export const ReadingAloud = meta.story({
   args: {
     copyValue: 'The capital of Poland is Kraków.',
     onCopy: () => {},
     isReading: true,
     onReadAloud: () => {},
   },
-};
+});
 
 /**
  * Read aloud wired to local state, so pressing the speaker starts and stops the
  * reading the way an app would. The story speaks nothing; the app owns the voice.
  */
-export const ReadAloudInteractive: Story = {
+export const ReadAloudInteractive = meta.story({
   args: {
     copyValue: 'The capital of Poland is Kraków.',
     onCopy: () => {},
     onReadAloud: () => {},
   },
   render: (args) => <MessageActionsPlayground {...args} />,
-};
+});
 
 /** Regenerate and edit, for a message the reader can act on but not rate. */
-export const RegenerateAndEdit: Story = {
+export const RegenerateAndEdit = meta.story({
   args: {
     onRegenerate: () => {},
     onEdit: () => {},
   },
-};
+});
 
 /** Branch only, for a message a reader continues in a new conversation. */
-export const Branch: Story = {
+export const Branch = meta.story({
   args: {
     onBranch: () => {},
   },
-};
+});

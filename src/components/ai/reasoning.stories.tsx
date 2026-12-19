@@ -3,9 +3,9 @@ import { expect, userEvent, within } from 'storybook/test';
 import { reasoningParts } from '../../testing/ai-parts';
 import { Reasoning } from './reasoning';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'AI/Reasoning',
   component: Reasoning,
   tags: ['autodocs'],
@@ -52,13 +52,10 @@ const meta = {
   args: {
     part: reasoningParts.streaming,
   },
-} satisfies Meta<typeof Reasoning>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** While the model thinks the part is open, and its title shimmers with activity. */
-export const Thinking: Story = {
+export const Thinking = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ canvasElement }) => {
@@ -68,10 +65,10 @@ export const Thinking: Story = {
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByText(/so I need the forecast/)).toBeInTheDocument();
   },
-};
+});
 
 /** A finished thought folds to one line and reports how long it took. */
-export const Timed: Story = {
+export const Timed = meta.story({
   args: { part: reasoningParts.done, durationMs: 4200 },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -84,10 +81,10 @@ export const Timed: Story = {
     // Multi-paragraph reasoning keeps its blank line.
     await expect(canvas.getByText(/A single lookup is enough/)).toBeInTheDocument();
   },
-};
+});
 
 /** An app that did not measure the thought shows no figure rather than a guess. */
-export const UnknownDuration: Story = {
+export const UnknownDuration = meta.story({
   args: { part: reasoningParts.done },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -95,10 +92,10 @@ export const UnknownDuration: Story = {
     await expect(canvas.getByRole('button', { name: 'Thought' })).toBeInTheDocument();
     await expect(canvas.queryByText(/4\.2s/)).toBeNull();
   },
-};
+});
 
 /** A stored conversation can be read with the thought already expanded. */
-export const Expanded: Story = {
+export const Expanded = meta.story({
   args: { part: reasoningParts.done, durationMs: 83_400, open: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -109,4 +106,4 @@ export const Expanded: Story = {
     );
     await expect(canvas.getByText(/no follow-up call is needed/)).toBeInTheDocument();
   },
-};
+});

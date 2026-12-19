@@ -1,8 +1,8 @@
 import { Progress } from './progress';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Progress',
   component: Progress,
   tags: ['autodocs'],
@@ -30,12 +30,9 @@ const meta = {
   args: {
     value: 40,
   },
-} satisfies Meta<typeof Progress>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -44,16 +41,16 @@ export const Default: Story = {
       <span className="text-sm text-muted-foreground">{args.value}% uploaded</span>
     </div>
   ),
-};
+});
 
 /** A `null` value is indeterminate: no fill width, and no `aria-valuenow` to announce. */
-export const Indeterminate: Story = {
+export const Indeterminate = meta.story({
   args: { value: null },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** `max` changes what the value means, not how full the bar looks at 50. */
-export const CustomRange: Story = {
+export const CustomRange = meta.story({
   args: { value: 3, max: 12 },
   render: (args) => (
     <div className="flex w-80 flex-col gap-2">
@@ -63,4 +60,4 @@ export const CustomRange: Story = {
       </span>
     </div>
   ),
-};
+});

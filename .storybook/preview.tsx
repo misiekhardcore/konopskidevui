@@ -1,3 +1,6 @@
+import addonA11y from '@storybook/addon-a11y';
+import addonDocs from '@storybook/addon-docs';
+import { definePreview } from '@storybook/react-vite';
 import { useEffect, useRef } from 'react';
 
 import { ThemeProvider, useTheme } from '../src/components/ui/theme-provider';
@@ -19,8 +22,7 @@ import './preview.css';
 const isEmptyMember = (value: unknown) => value === null || value === undefined;
 
 // `VariantProps` from class-variance-authority types every variant as
-// `… | null`, and `shouldRemoveUndefinedFromOptional` only drops the
-// `undefined`. Docgen therefore reports a `null` union member, which surfaces
+// `… | null`, and docgen can report that `null` union member. It would surface
 // as an empty choice in each control and as `null` in the type column of the
 // props table. Strip it before `inferControls` builds `options` from
 // `type.value`, so the component's type stays the single source of truth.
@@ -80,8 +82,9 @@ function ThemeSync({ theme }: { theme: string }) {
   return null;
 }
 
-const preview: Preview = {
+export default definePreview({
   argTypesEnhancers: [withoutEmptyEnumValues],
+
   globalTypes: {
     theme: {
       description: 'Token set for the preview; the same next-themes store the components read',
@@ -96,6 +99,7 @@ const preview: Preview = {
       },
     },
   },
+
   decorators: [
     // `@custom-variant dark (&:is(.dark *))` needs the class on an ancestor, so
     // the library provider puts it on <html>, exactly as an app does. Using the
@@ -114,6 +118,10 @@ const preview: Preview = {
           defaultTheme={theme}
           enableSystem
           storageKey={`storybook-theme-${context.id}`}
+          // Storybook renders only on the client, so the inline no-flash script
+          // never runs. A non-JS type marks it as an inert data block, which
+          // keeps React 19 from warning about a script tag in a component.
+          scriptProps={{ type: 'text/plain' }}
         >
           <ThemeSync theme={theme} />
           <div className="bg-background font-sans text-base text-foreground">
@@ -123,9 +131,11 @@ const preview: Preview = {
       );
     },
   ],
+
   initialGlobals: {
     theme: 'light',
   },
+
   parameters: {
     layout: 'centered',
     backgrounds: { disable: true },
@@ -144,12 +154,7 @@ const preview: Preview = {
     // `src/story-coverage.test.ts` keeps every component to at least one).
     chromatic: { disableSnapshot: true },
     docs: { toc: true },
-    options: {
-      storySort: {
-        order: ['Foundations', 'Components', 'Recipes'],
-      },
-    },
   },
-};
 
-export default preview;
+  addons: [addonDocs(), addonA11y()],
+});

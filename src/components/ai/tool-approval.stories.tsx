@@ -3,9 +3,9 @@ import { expect, fn, userEvent, within } from 'storybook/test';
 import { dynamicToolParts, toolParts } from '../../testing/ai-parts';
 import { ToolApproval } from './tool-approval';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'AI/ToolApproval',
   component: ToolApproval,
   tags: ['autodocs'],
@@ -45,13 +45,10 @@ const meta = {
     onApprove: fn(),
     onDeny: fn(),
   },
-} satisfies Meta<typeof ToolApproval>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** The request: the tool, its arguments and the answer buttons. */
-export const Request: Story = {
+export const Request = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ args, canvasElement }) => {
@@ -61,25 +58,25 @@ export const Request: Story = {
 
     await expect(args.onApprove).toHaveBeenCalledWith({ id: 'approval_getWeather' });
   },
-};
+});
 
 /** A decision the app has already recorded arrives approved, with no buttons. */
-export const Approved: Story = {
+export const Approved = meta.story({
   args: { part: toolParts['approval-responded'] },
-};
+});
 
 /** A denial, read back with the reason the person gave. */
-export const Declined: Story = {
+export const Declined = meta.story({
   args: { part: toolParts['output-denied'] },
-};
+});
 
 /** A tool the app did not type is still named, by its runtime name. */
-export const DynamicTool: Story = {
+export const DynamicTool = meta.story({
   args: { part: dynamicToolParts['approval-requested'] },
-};
+});
 
 /** While the app's answer is unsettled the buttons stay disabled. */
-export const Pending: Story = {
+export const Pending = meta.story({
   args: { onApprove: fn(() => new Promise<void>(() => {})) },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -89,4 +86,4 @@ export const Pending: Story = {
     await expect(canvas.getByRole('button', { name: 'Approve' })).toBeDisabled();
     await expect(canvas.getByRole('button', { name: 'Decline' })).toBeDisabled();
   },
-};
+});

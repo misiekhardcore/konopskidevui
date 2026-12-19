@@ -2,9 +2,15 @@ import { expect, userEvent } from 'storybook/test';
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 
-const meta: Meta = {
+import preview from '#.storybook/preview';
+
+type AccordionSingleArgs = Extract<ComponentProps<typeof Accordion>, { type: 'single' }>;
+type AccordionMultipleArgs = Extract<ComponentProps<typeof Accordion>, { type: 'multiple' }>;
+
+const meta = preview.meta({
   title: 'Components/Accordion',
   component: Accordion,
   subcomponents: { AccordionItem, AccordionTrigger, AccordionContent },
@@ -43,10 +49,15 @@ const meta: Meta = {
     },
     dir: { control: 'inline-radio', options: ['ltr', 'rtl'], table: { category: 'Accessibility' } },
     disabled: { control: 'boolean', table: { category: 'State' } },
-  },
-  args: { collapsible: 'true', disabled: false },
+  } as never,
+  args: { type: 'single', disabled: false },
   render: (args) => (
-    <Accordion {...args} type="single" defaultValue="shipping" className="w-96">
+    <Accordion
+      {...(args as AccordionSingleArgs)}
+      type="single"
+      defaultValue="shipping"
+      className="w-96"
+    >
       <AccordionItem value="shipping">
         <AccordionTrigger>How long does shipping take?</AccordionTrigger>
         <AccordionContent>Two to four working days within the EU.</AccordionContent>
@@ -61,13 +72,11 @@ const meta: Meta = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Single: Story = {
+export const Single = meta.story({
   // The one composition Chromatic snapshots for this component.
+  args: { collapsible: true },
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ canvas }) => {
     const trigger = canvas.getByRole('button', { name: 'How long does shipping take?' });
@@ -77,12 +86,18 @@ export const Single: Story = {
 
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
+  args: { type: 'multiple' },
   parameters: { controls: { include: ['disabled'] } },
   render: (args) => (
-    <Accordion {...args} type="multiple" defaultValue={['shipping', 'returns']} className="w-96">
+    <Accordion
+      {...(args as AccordionMultipleArgs)}
+      type="multiple"
+      defaultValue={['shipping', 'returns']}
+      className="w-96"
+    >
       <AccordionItem value="shipping">
         <AccordionTrigger>Shipping</AccordionTrigger>
         <AccordionContent>Two to four working days.</AccordionContent>
@@ -93,18 +108,19 @@ export const Multiple: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
-export const Disabled: Story = {
-  args: { disabled: true },
-};
+export const Disabled = meta.story({
+  args: { collapsible: true, disabled: true },
+});
 
-const itemMeta = { component: AccordionItem } as const satisfies Partial<
-  Meta<typeof AccordionItem>
->;
+const itemMeta = { component: AccordionItem } as const;
+const itemStory = {
+  story: (input: StoryObj<typeof itemMeta>) => meta.story(input as never),
+};
 
 /** `disabled` on one item leaves the rest usable, which is how a locked section works. */
-export const DisabledItem: StoryObj<typeof itemMeta> = {
+export const DisabledItem = itemStory.story({
   args: { value: 'billing', disabled: true },
   argTypes: {
     value: {
@@ -131,13 +147,19 @@ export const DisabledItem: StoryObj<typeof itemMeta> = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
 /** A trigger takes any content; the chevron rotates from the item's open state. */
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
+  args: { collapsible: true },
   parameters: { controls: { include: ['collapsible', 'disabled'] } },
   render: (args) => (
-    <Accordion {...args} type="single" defaultValue="shipping" className="w-96">
+    <Accordion
+      {...(args as AccordionSingleArgs)}
+      type="single"
+      defaultValue="shipping"
+      className="w-96"
+    >
       <AccordionItem value="shipping">
         <AccordionTrigger>
           <span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs">Shipping</span>
@@ -147,4 +169,4 @@ export const WithIcon: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
