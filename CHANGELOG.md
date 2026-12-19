@@ -2,7 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.17.0] - 2026-12-19
+
+### Features
+
+- **ai:** Add a queued prompt list component (#62)
+- **ai:** Add queue mode to PromptInput (#64)
+
 ## [0.16.0] - 2026-12-18
+
+### Chores
+
+- Release v0.16.0
+
 
 ### Features
 
