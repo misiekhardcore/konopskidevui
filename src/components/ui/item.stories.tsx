@@ -12,9 +12,11 @@ import {
   ItemFooter,
 } from './item';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Item',
   component: Item,
   tags: ['autodocs'],
@@ -62,14 +64,11 @@ const meta = {
     size: 'default',
     asChild: false,
   },
-} satisfies Meta<typeof Item>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const mediaMeta = { component: ItemMedia } as const satisfies Partial<Meta<typeof ItemMedia>>;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -97,10 +96,10 @@ export const Default: Story = {
       </ItemGroup>
     </>
   ),
-};
+});
 
 /** All three surfaces side by side; `outline` and `muted` read as clickable rows. */
-export const Variant: Story = {
+export const Variant = meta.story({
   parameters: { controls: { include: ['variant', 'size'] } },
   render: (args) => (
     <ItemGroup className="w-96">
@@ -114,10 +113,10 @@ export const Variant: Story = {
       ))}
     </ItemGroup>
   ),
-};
+});
 
 /** The three densities, against the same copy. */
-export const Size: Story = {
+export const Size = meta.story({
   parameters: { controls: { include: ['variant'] } },
   render: (args) => (
     <ItemGroup className="w-96">
@@ -131,10 +130,10 @@ export const Size: Story = {
       ))}
     </ItemGroup>
   ),
-};
+});
 
 /** `icon` and `image` media get their own box; the default one hugs whatever you put in it. */
-export const Media: StoryObj<typeof mediaMeta> = {
+export const Media = meta.story({
   args: { variant: 'icon' },
   argTypes: {
     variant: {
@@ -157,10 +156,10 @@ export const Media: StoryObj<typeof mediaMeta> = {
       </Item>
     </ItemGroup>
   ),
-};
+});
 
 /** `asChild` turns the row itself into the interactive element, so the whole row is the link. */
-export const AsLink: Story = {
+export const AsLink = meta.story({
   args: { asChild: true },
   parameters: { controls: { include: ['variant', 'size', 'asChild'] } },
   render: (args) => (
@@ -178,4 +177,4 @@ export const AsLink: Story = {
       </Item>
     </ItemGroup>
   ),
-};
+});

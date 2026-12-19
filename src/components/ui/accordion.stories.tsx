@@ -2,9 +2,11 @@ import { expect, userEvent } from 'storybook/test';
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './accordion';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta: Meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Accordion',
   component: Accordion,
   subcomponents: { AccordionItem, AccordionTrigger, AccordionContent },
@@ -61,12 +63,9 @@ const meta: Meta = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Single: Story = {
+export const Single = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ canvas }) => {
@@ -77,9 +76,9 @@ export const Single: Story = {
 
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   },
-};
+});
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   parameters: { controls: { include: ['disabled'] } },
   render: (args) => (
     <Accordion {...args} type="multiple" defaultValue={['shipping', 'returns']} className="w-96">
@@ -93,18 +92,18 @@ export const Multiple: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-};
+});
 
 const itemMeta = { component: AccordionItem } as const satisfies Partial<
   Meta<typeof AccordionItem>
 >;
 
 /** `disabled` on one item leaves the rest usable, which is how a locked section works. */
-export const DisabledItem: StoryObj<typeof itemMeta> = {
+export const DisabledItem = meta.story({
   args: { value: 'billing', disabled: true },
   argTypes: {
     value: {
@@ -131,10 +130,10 @@ export const DisabledItem: StoryObj<typeof itemMeta> = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});
 
 /** A trigger takes any content; the chevron rotates from the item's open state. */
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
   parameters: { controls: { include: ['collapsible', 'disabled'] } },
   render: (args) => (
     <Accordion {...args} type="single" defaultValue="shipping" className="w-96">
@@ -147,4 +146,4 @@ export const WithIcon: Story = {
       </AccordionItem>
     </Accordion>
   ),
-};
+});

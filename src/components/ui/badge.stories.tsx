@@ -1,8 +1,8 @@
 import { Badge } from './badge';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Badge',
   component: Badge,
   tags: ['autodocs'],
@@ -34,12 +34,9 @@ const meta = {
     asChild: false,
     children: 'Published',
   },
-} satisfies Meta<typeof Badge>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -51,10 +48,10 @@ export const Default: Story = {
       <Badge variant="tag">TypeScript</Badge>
     </div>
   ),
-};
+});
 
 /** Every variant, including `ghost` and `link`, which the row above leaves out. */
-export const Variants: Story = {
+export const Variants = meta.story({
   parameters: { controls: { include: ['asChild'] } },
   render: (args) => (
     <div className="flex flex-wrap items-center gap-2">
@@ -67,10 +64,10 @@ export const Variants: Story = {
       )}
     </div>
   ),
-};
+});
 
 /** `asChild` lets the badge be the link itself, which is what a tag list needs. */
-export const AsLink: Story = {
+export const AsLink = meta.story({
   args: { asChild: true, variant: 'tag' },
   parameters: { controls: { include: ['variant', 'asChild'] } },
   render: (args) => (
@@ -78,4 +75,4 @@ export const AsLink: Story = {
       <a href="#typescript">TypeScript</a>
     </Badge>
   ),
-};
+});

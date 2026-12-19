@@ -12,9 +12,11 @@ import {
   CardTitle,
 } from './card';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Card',
   component: Card,
   subcomponents: {
@@ -44,12 +46,9 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: { interactive: false },
-} satisfies Meta<typeof Card>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -73,9 +72,9 @@ export const Default: Story = {
       </CardFooter>
     </Card>
   ),
-};
+});
 
-export const WithImage: Story = {
+export const WithImage = meta.story({
   parameters: { controls: { include: ['interactive'] } },
   render: (args) => (
     <Card {...args} className="w-96 overflow-hidden p-0">
@@ -96,9 +95,9 @@ export const WithImage: Story = {
       </CardFooter>
     </Card>
   ),
-};
+});
 
-export const WithAction: Story = {
+export const WithAction = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Card className="w-96">
@@ -118,9 +117,9 @@ export const WithAction: Story = {
       </CardContent>
     </Card>
   ),
-};
+});
 
-export const Interactive: Story = {
+export const Interactive = meta.story({
   args: { interactive: true },
   render: (args) => (
     <Card {...args} className="w-96">
@@ -130,13 +129,13 @@ export const Interactive: Story = {
       </CardHeader>
     </Card>
   ),
-};
+});
 
 const imageMeta = { component: CardImage } as const satisfies Partial<Meta<typeof CardImage>>;
 const titleMeta = { component: CardTitle } as const satisfies Partial<Meta<typeof CardTitle>>;
 
 /** The aspect box is what reserves the media's space before it loads. */
-export const ImageAspect: StoryObj<typeof imageMeta> = {
+export const ImageAspect = meta.story({
   args: { aspect: 'aspect-video', children: null },
   argTypes: {
     children: { control: false, table: { category: 'Content' } },
@@ -163,10 +162,10 @@ export const ImageAspect: StoryObj<typeof imageMeta> = {
       </CardHeader>
     </Card>
   ),
-};
+});
 
 /** `asChild` lets the title be the heading level the page outline needs. */
-export const TitleAsChild: StoryObj<typeof titleMeta> = {
+export const TitleAsChild = meta.story({
   args: { asChild: true, children: 'Designing with tokens' },
   argTypes: {
     asChild: {
@@ -186,4 +185,4 @@ export const TitleAsChild: StoryObj<typeof titleMeta> = {
       </CardHeader>
     </Card>
   ),
-};
+});

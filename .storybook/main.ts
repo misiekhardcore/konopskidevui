@@ -1,6 +1,6 @@
-import type { StorybookConfig } from '@storybook/react-vite';
+import { defineMain } from '@storybook/react-vite/node';
 
-const config: StorybookConfig = {
+export default defineMain({
   stories: ['../src/**/*.stories.@(ts|tsx)'],
   staticDirs: ['../assets'],
   addons: [
@@ -27,12 +27,15 @@ const config: StorybookConfig = {
     // real prop types, which is what makes the Controls panel accurate.
     reactDocgen: 'react-docgen-typescript',
     reactDocgenTypescriptOptions: {
+      tsconfigPath: './tsconfig.json',
+      // The default include glob (`**/*.tsx`) does not match dot-folders, so
+      // `.storybook/preview.tsx` would be skipped as outside the TS project.
+      include: ['**/*.tsx', '.storybook/**/*.tsx'],
       shouldExtractLiteralValuesFromEnum: true,
       shouldRemoveUndefinedFromOptional: true,
       savePropValueAsString: true,
       propFilter: (prop) => (prop.parent ? !/node_modules/.test(prop.parent.fileName) : true),
     },
   },
-};
-
-export default config;
+  storySorts: [{ order: ['Foundations', 'Components', 'Recipes'] }],
+});

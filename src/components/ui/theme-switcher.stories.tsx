@@ -2,9 +2,9 @@ import { expect, userEvent } from 'storybook/test';
 
 import { ThemeSwitcher } from './theme-switcher';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/ThemeSwitcher',
   component: ThemeSwitcher,
   tags: ['autodocs'],
@@ -62,37 +62,34 @@ const meta = {
     showLabels: false,
     disabled: false,
   },
-} satisfies Meta<typeof ThemeSwitcher>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   globals: { theme: 'system' },
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => <ThemeSwitcher {...args} />,
-};
+});
 
 /** The same control with the dark tokens applied, as a dark page shows it. */
-export const DarkSelected: Story = {
+export const DarkSelected = meta.story({
   globals: { theme: 'dark' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** `labels` translates the tooltip, the accessible name and the visible text together. */
-export const CustomLabels: Story = {
+export const CustomLabels = meta.story({
   args: { labels: { light: 'Jasny', system: 'Systemowy', dark: 'Ciemny' } },
   render: (args) => <ThemeSwitcher {...args} aria-label="Motyw" />,
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** `showLabels` puts the names on the surface, so touch does not need a tooltip. */
-export const Labelled: Story = {
+export const Labelled = meta.story({
   args: { showLabels: true },
   render: (args) => (
     <div className="flex w-fit flex-col gap-2">
@@ -100,11 +97,11 @@ export const Labelled: Story = {
       <ThemeSwitcher {...args} />
     </div>
   ),
-};
+});
 
 /** Clicking a pressed option keeps it pressed instead of clearing the group. */
-export const Interaction: Story = {
-  render: Default.render,
+export const Interaction = meta.story({
+  render: Default.input.render,
   play: async ({ canvas }) => {
     const light = canvas.getByRole('radio', { name: 'Light' });
     const dark = canvas.getByRole('radio', { name: 'Dark' });
@@ -118,4 +115,4 @@ export const Interaction: Story = {
     await userEvent.click(dark);
     await expect(dark).toHaveAttribute('aria-checked', 'true');
   },
-};
+});

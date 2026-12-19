@@ -7,9 +7,9 @@ import {
   MessageHeader,
 } from './message';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Message',
   component: Message,
   tags: ['autodocs'],
@@ -34,12 +34,9 @@ const meta = {
   args: {
     align: 'start',
   },
-} satisfies Meta<typeof Message>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -57,10 +54,10 @@ export const Default: Story = {
       </Message>
     </MessageGroup>
   ),
-};
+});
 
 /** Both sides at once, which is what makes the alignment readable. */
-export const Conversation: Story = {
+export const Conversation = meta.story({
   parameters: { controls: { include: ['align'] } },
   render: (args) => (
     <MessageGroup className="w-96">
@@ -81,10 +78,10 @@ export const Conversation: Story = {
       </Message>
     </MessageGroup>
   ),
-};
+});
 
 /** A reply can be just the body: no avatar, no header, aligned to the other side. */
-export const BareReply: Story = {
+export const BareReply = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <MessageGroup className="w-96">
@@ -100,4 +97,4 @@ export const BareReply: Story = {
       </Message>
     </MessageGroup>
   ),
-};
+});

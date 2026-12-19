@@ -6,9 +6,11 @@ import {
   CarouselNext,
 } from './carousel';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Carousel',
   component: Carousel,
   tags: ['autodocs'],
@@ -33,10 +35,7 @@ const meta = {
   args: {
     orientation: 'horizontal',
   },
-} satisfies Meta<typeof Carousel>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const prevMeta = { component: CarouselPrevious } as const satisfies Partial<
   Meta<typeof CarouselPrevious>
@@ -52,7 +51,7 @@ const slides = (count: number, basis: string) =>
     </CarouselItem>
   ));
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -62,10 +61,10 @@ export const Default: Story = {
       <CarouselNext />
     </Carousel>
   ),
-};
+});
 
 /** One slide at a time is the reading layout; the arrows are the only control. */
-export const SingleSlide: Story = {
+export const SingleSlide = meta.story({
   parameters: { controls: { include: ['orientation'] } },
   render: (args) => (
     <Carousel {...args} className="w-72">
@@ -74,10 +73,10 @@ export const SingleSlide: Story = {
       <CarouselNext />
     </Carousel>
   ),
-};
+});
 
 /** The arrows are `Button`s; the vertical axis rotates them. */
-export const PreviousButton: StoryObj<typeof prevMeta> = {
+export const PreviousButton = meta.story({
   args: { variant: 'outline', size: 'icon-sm' },
   argTypes: {
     variant: {
@@ -99,11 +98,11 @@ export const PreviousButton: StoryObj<typeof prevMeta> = {
       <CarouselNext />
     </Carousel>
   ),
-};
+});
 
-export const NextButton: StoryObj<typeof nextMeta> = {
+export const NextButton = meta.story({
   args: { variant: 'outline', size: 'icon-sm' },
-  argTypes: PreviousButton.argTypes,
+  argTypes: PreviousButton.input.argTypes,
   render: (args) => (
     <Carousel className="w-80">
       <CarouselContent>{slides(4, 'basis-1/2')}</CarouselContent>
@@ -111,10 +110,10 @@ export const NextButton: StoryObj<typeof nextMeta> = {
       <CarouselNext {...args} />
     </Carousel>
   ),
-};
+});
 
 /** `orientation="vertical"` needs a height, and the arrows move to the bottom. */
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => (
     <Carousel {...args} className="h-64 w-72">
@@ -123,4 +122,4 @@ export const Vertical: Story = {
       <CarouselNext />
     </Carousel>
   ),
-};
+});

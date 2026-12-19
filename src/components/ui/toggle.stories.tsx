@@ -2,9 +2,9 @@ import { expect, userEvent } from 'storybook/test';
 
 import { Toggle } from './toggle';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Toggle',
   component: Toggle,
   tags: ['autodocs'],
@@ -41,12 +41,9 @@ const meta = {
     defaultPressed: false,
     disabled: false,
   },
-} satisfies Meta<typeof Toggle>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -61,10 +58,10 @@ export const Default: Story = {
 
     await expect(button).toHaveAttribute('aria-pressed', 'true');
   },
-};
+});
 
 /** Both variants and all three sizes, pressed and unpressed. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: { controls: { include: ['variant', 'disabled'] } },
   render: (args) => (
     <div className="flex items-center gap-3">
@@ -75,10 +72,10 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
+});
 
 /** `pressed` is the controlled form; the button exposes it as `aria-pressed`. */
-export const Pressed: Story = {
+export const Pressed = meta.story({
   args: { defaultPressed: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

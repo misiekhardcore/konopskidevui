@@ -16,9 +16,11 @@ import {
 } from './alert-dialog';
 import { Button } from './button';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/AlertDialog',
   component: AlertDialog,
   tags: ['autodocs'],
@@ -59,10 +61,7 @@ const meta = {
   args: {
     defaultOpen: false,
   },
-} satisfies Meta<typeof AlertDialog>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const contentMeta = { component: AlertDialogContent } as const satisfies Partial<
   Meta<typeof AlertDialogContent>
@@ -71,7 +70,7 @@ const actionMeta = { component: AlertDialogAction } as const satisfies Partial<
   Meta<typeof AlertDialogAction>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -103,10 +102,10 @@ export const Default: Story = {
 
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   },
-};
+});
 
 /** `sm` narrows the card and stacks the footer buttons into two columns. */
-export const Size: StoryObj<typeof contentMeta> = {
+export const Size = meta.story({
   args: { size: 'default' },
   argTypes: {
     size: {
@@ -131,10 +130,10 @@ export const Size: StoryObj<typeof contentMeta> = {
       </AlertDialogContent>
     </AlertDialog>
   ),
-};
+});
 
 /** The confirm button is a `Button`, so it takes the same variants and sizes. */
-export const Action: StoryObj<typeof actionMeta> = {
+export const Action = meta.story({
   args: { variant: 'destructive', size: 'default', children: 'Delete' },
   argTypes: {
     variant: {
@@ -164,10 +163,10 @@ export const Action: StoryObj<typeof actionMeta> = {
       </AlertDialogContent>
     </AlertDialog>
   ),
-};
+});
 
 /** `AlertDialogMedia` puts an icon above the copy and widens the grid with a default size. */
-export const WithMedia: Story = {
+export const WithMedia = meta.story({
   parameters: { controls: { include: ['defaultOpen'] } },
   render: (args) => (
     <AlertDialog {...args} defaultOpen>
@@ -186,4 +185,4 @@ export const WithMedia: Story = {
       </AlertDialogContent>
     </AlertDialog>
   ),
-};
+});

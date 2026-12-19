@@ -10,9 +10,11 @@ import {
 } from './input-group';
 import { Kbd } from './kbd';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/InputGroup',
   component: InputGroup,
   tags: ['autodocs'],
@@ -35,10 +37,7 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: {},
-} satisfies Meta<typeof InputGroup>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * Storybook builds the Controls panel from the `meta` component's args only:
@@ -55,7 +54,7 @@ const buttonMeta = { component: InputGroupButton } as const satisfies Partial<
   Meta<typeof InputGroupButton>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -69,10 +68,10 @@ export const Default: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
-};
+});
 
 /** Where an addon sits: before the control, after it, or on a row of its own. */
-export const Addon: StoryObj<typeof addonMeta> = {
+export const Addon = meta.story({
   args: { align: 'inline-start' },
   argTypes: {
     align: {
@@ -109,10 +108,10 @@ export const Addon: StoryObj<typeof addonMeta> = {
       ) : null}
     </InputGroup>
   ),
-};
+});
 
 /** The trailing affordance. `xs` and `icon-xs` keep the group at its 40px height. */
-export const AddonButton: StoryObj<typeof buttonMeta> = {
+export const AddonButton = meta.story({
   args: { variant: 'ghost', size: 'xs' },
   argTypes: {
     variant: {
@@ -138,14 +137,14 @@ export const AddonButton: StoryObj<typeof buttonMeta> = {
       </InputGroupAddon>
     </InputGroup>
   ),
-};
+});
 
 /**
  * `InputGroupText` has no props of its own, so there is nothing to control. What
  * matters is how it composes: plain text, a keyboard hint, and an icon, all on
  * the muted addon colour with the icon at 1rem.
  */
-export const Text: Story = {
+export const Text = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex w-80 flex-col gap-3">
@@ -177,10 +176,10 @@ export const Text: Story = {
       </InputGroup>
     </div>
   ),
-};
+});
 
 /** A textarea addon makes the group grow instead of stretching a single row. */
-export const Textarea: Story = {
+export const Textarea = meta.story({
   render: () => (
     <InputGroup className="w-80">
       <InputGroupAddon align="block-start">
@@ -196,14 +195,14 @@ export const Textarea: Story = {
       </InputGroupAddon>
     </InputGroup>
   ),
-};
+});
 
 /**
  * The three states the group has to render without a wrapper: disabled, invalid
  * (`aria-invalid` on the control paints the group's border), and required (the
  * placeholder stops announcing itself as optional).
  */
-export const States: Story = {
+export const States = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex w-80 flex-col gap-6">
@@ -237,4 +236,4 @@ export const States: Story = {
       </InputGroup>
     </div>
   ),
-};
+});

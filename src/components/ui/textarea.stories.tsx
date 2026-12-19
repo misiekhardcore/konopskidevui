@@ -1,8 +1,8 @@
 import { Textarea } from './textarea';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Textarea',
   component: Textarea,
   tags: ['autodocs'],
@@ -38,23 +38,20 @@ const meta = {
     disabled: false,
     rows: 4,
   },
-} satisfies Meta<typeof Textarea>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const AutoHeight: Story = {
+export const AutoHeight = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   args: { autoHeight: true, rows: 2 },
-};
+});
 
-export const WithError: Story = {
+export const WithError = meta.story({
   args: { error: 'Say a little more — at least 20 characters.', defaultValue: 'Too short' },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true, defaultValue: 'You cannot edit this' },
-};
+});

@@ -9,9 +9,11 @@ import {
   NavigationMenuViewport,
 } from './navigation-menu';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/NavigationMenu',
   component: NavigationMenu,
   tags: ['autodocs'],
@@ -60,10 +62,7 @@ const meta = {
   args: {
     viewport: true,
   },
-} satisfies Meta<typeof NavigationMenu>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const triggerMeta = { component: NavigationMenuTrigger } as const satisfies Partial<
   Meta<typeof NavigationMenuTrigger>
@@ -94,23 +93,23 @@ const menu = (viewport: boolean) => (
   </NavigationMenu>
 );
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => menu(args.viewport ?? true),
-};
+});
 
 /**
  * With `viewport={false}` each panel is its own popup, which is what a menu that
  * needs different widths per entry wants.
  */
-export const WithoutViewport: Story = {
+export const WithoutViewport = meta.story({
   args: { viewport: false },
   render: () => menu(false),
-};
+});
 
 /** The trigger is a button with a disclosure chevron; the label is its only content. */
-export const Trigger: StoryObj<typeof triggerMeta> = {
+export const Trigger = meta.story({
   args: { children: 'Articles' },
   parameters: {
     a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
@@ -136,4 +135,4 @@ export const Trigger: StoryObj<typeof triggerMeta> = {
       <NavigationMenuViewport />
     </NavigationMenu>
   ),
-};
+});

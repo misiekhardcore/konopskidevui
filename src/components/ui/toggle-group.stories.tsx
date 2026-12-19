@@ -1,8 +1,10 @@
 import { ToggleGroup, ToggleGroupItem } from './toggle-group';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta: Meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/ToggleGroup',
   component: ToggleGroup,
   subcomponents: { ToggleGroupItem },
@@ -54,12 +56,9 @@ const meta: Meta = {
     orientation: 'horizontal',
     disabled: false,
   },
-};
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Single: Story = {
+export const Single = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -75,9 +74,9 @@ export const Single: Story = {
       </ToggleGroupItem>
     </ToggleGroup>
   ),
-};
+});
 
-export const Multiple: Story = {
+export const Multiple = meta.story({
   render: (args) => (
     <ToggleGroup
       {...args}
@@ -93,15 +92,15 @@ export const Multiple: Story = {
       </ToggleGroupItem>
     </ToggleGroup>
   ),
-};
+});
 
-export const Outline: Story = {
+export const Outline = meta.story({
   args: { variant: 'outline' },
-  render: Single.render,
-};
+  render: Single.input.render,
+});
 
 /** `spacing` is the gap: 0 joins the items into one segmented control. */
-export const Spacing: Story = {
+export const Spacing = meta.story({
   parameters: { controls: { include: ['spacing', 'variant', 'size'] } },
   render: (args) => (
     <div className="flex flex-col gap-6">
@@ -127,20 +126,20 @@ export const Spacing: Story = {
       ))}
     </div>
   ),
-};
+});
 
 /** The orientation changes the stacking and the arrow-key axis, not the type. */
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
-  render: Single.render,
-};
+  render: Single.input.render,
+});
 
 const itemMeta = { component: ToggleGroupItem } as const satisfies Partial<
   Meta<typeof ToggleGroupItem>
 >;
 
 /** An item inherits the group's variant and size unless it sets its own. */
-export const Item: StoryObj<typeof itemMeta> = {
+export const Item = meta.story({
   args: { variant: 'default', size: 'default', value: 'left' },
   argTypes: {
     variant: {
@@ -169,4 +168,4 @@ export const Item: StoryObj<typeof itemMeta> = {
       </ToggleGroupItem>
     </ToggleGroup>
   ),
-};
+});

@@ -18,10 +18,12 @@ import {
   ContextMenuRadioGroup,
 } from './context-menu';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/ContextMenu',
   component: ContextMenu,
   tags: ['autodocs'],
@@ -59,10 +61,7 @@ const meta = {
     onOpenChange: { action: 'open changed', table: { category: 'Events' } },
   },
   args: {},
-} satisfies Meta<typeof ContextMenu>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Same Radix modal-layer exemption the dropdown menu documents. */
 const openMenuA11y = {
@@ -76,7 +75,7 @@ const subTriggerMeta = { component: ContextMenuSubTrigger } as const satisfies P
   Meta<typeof ContextMenuSubTrigger>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -105,10 +104,10 @@ export const Default: Story = {
       </ContextMenu>
     </>
   ),
-};
+});
 
 /** `inset` aligns an item with its labelled siblings; `destructive` tints it. */
-export const Item: StoryObj<typeof itemMeta> = {
+export const Item = meta.story({
   args: { inset: false, variant: 'default', children: 'Open' },
   parameters: openMenuA11y,
   argTypes: {
@@ -144,10 +143,10 @@ export const Item: StoryObj<typeof itemMeta> = {
     fireEvent.contextMenu(canvas.getByText('Right click here'));
     await expect(await screen.findByRole('menu')).toHaveAttribute('data-state', 'open');
   },
-};
+});
 
 /** The submenu trigger carries the inset too, so a nested tree keeps its left edge. */
-export const SubTrigger: StoryObj<typeof subTriggerMeta> = {
+export const SubTrigger = meta.story({
   args: { inset: false, children: 'Share' },
   parameters: openMenuA11y,
   argTypes: {
@@ -179,7 +178,7 @@ export const SubTrigger: StoryObj<typeof subTriggerMeta> = {
     fireEvent.contextMenu(canvas.getByText('Right click here'));
     await expect(await screen.findByRole('menuitem', { name: 'Share' })).toBeInTheDocument();
   },
-};
+});
 
 const contentMeta = { component: ContextMenuContent } as const satisfies Partial<
   Meta<typeof ContextMenuContent>
@@ -206,7 +205,7 @@ function RightClickFrame({ children }: { children: ReactNode }) {
 }
 
 /** Which side of the pointer the menu prefers. */
-export const Content: StoryObj<typeof contentMeta> = {
+export const Content = meta.story({
   args: { side: 'bottom' },
   parameters: openMenuA11y,
   argTypes: {
@@ -232,10 +231,10 @@ export const Content: StoryObj<typeof contentMeta> = {
     fireEvent.contextMenu(canvas.getByText('Right click here'));
     await expect(await screen.findByRole('menu')).toBeInTheDocument();
   },
-};
+});
 
 /** A checkbox row toggles in place and keeps the menu open. */
-export const CheckboxItem: StoryObj<typeof checkboxMeta> = {
+export const CheckboxItem = meta.story({
   args: { inset: false, defaultChecked: true, children: 'Show grid' },
   parameters: openMenuA11y,
   argTypes: {
@@ -256,10 +255,10 @@ export const CheckboxItem: StoryObj<typeof checkboxMeta> = {
     fireEvent.contextMenu(canvas.getByText('Right click here'));
     await expect(await screen.findByRole('menu')).toBeInTheDocument();
   },
-};
+});
 
 /** A radio row needs the group that owns the value. */
-export const RadioItem: StoryObj<typeof radioMeta> = {
+export const RadioItem = meta.story({
   args: { inset: false, value: 'grid', children: 'Grid' },
   parameters: openMenuA11y,
   argTypes: {
@@ -282,10 +281,10 @@ export const RadioItem: StoryObj<typeof radioMeta> = {
     fireEvent.contextMenu(canvas.getByText('Right click here'));
     await expect(await screen.findByRole('menu')).toBeInTheDocument();
   },
-};
+});
 
 /** The label is a heading, not a disabled row: it takes `inset` and nothing else. */
-export const Label: StoryObj<typeof labelMeta> = {
+export const Label = meta.story({
   args: { inset: false, children: 'Layout' },
   parameters: openMenuA11y,
   argTypes: {
@@ -308,4 +307,4 @@ export const Label: StoryObj<typeof labelMeta> = {
     fireEvent.contextMenu(canvas.getByText('Right click here'));
     await expect(await screen.findByRole('menu')).toBeInTheDocument();
   },
-};
+});

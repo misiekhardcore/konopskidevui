@@ -3,9 +3,9 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { PromptInput, type PromptInputProps } from './prompt-input';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'AI/PromptInput',
   component: PromptInput,
   tags: ['autodocs'],
@@ -79,10 +79,7 @@ const meta = {
     voiceInput: false,
     hint: '',
   },
-} satisfies Meta<typeof PromptInput>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * The draft, the send result and the stop request live in the app, so each
@@ -142,7 +139,7 @@ function ComposerPlayground({
 }
 
 /** Enter submits the draft, and the app clears it. */
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => <ComposerPlayground {...args} />,
@@ -158,10 +155,10 @@ export const Default: Story = {
     await expect(canvas.getByText('Sent: Forecast for Kraków?')).toBeInTheDocument();
     await expect(textarea).toHaveValue('');
   },
-};
+});
 
 /** Shift+Enter is a newline, so a prompt can be more than one line. */
-export const Multiline: Story = {
+export const Multiline = meta.story({
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -174,10 +171,10 @@ export const Multiline: Story = {
     await expect(textarea).toHaveValue('First line\nSecond line');
     await expect(canvas.queryByText(/^Sent:/)).toBeNull();
   },
-};
+});
 
 /** While the answer streams, the send control is a stop control instead. */
-export const Streaming: Story = {
+export const Streaming = meta.story({
   args: { status: 'streaming', onStop: fn() },
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ args, canvasElement }) => {
@@ -190,7 +187,7 @@ export const Streaming: Story = {
 
     await expect(args.onStop).toHaveBeenCalledOnce();
   },
-};
+});
 
 /**
  * With queue mode on while idle, send behaves as it does today: the send control
@@ -265,7 +262,7 @@ export const QueueEmptyDraft: Story = {
  * here because the story owns their state; recording and speaking belong to the
  * app, which is free to use any recognizer or voice it likes.
  */
-export const VoiceAndReadAloud: Story = {
+export const VoiceAndReadAloud = meta.story({
   args: { voiceInput: true, readAloud: false },
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ canvasElement }) => {
@@ -288,13 +285,13 @@ export const VoiceAndReadAloud: Story = {
       'true',
     );
   },
-};
+});
 
 /**
  * While dictation listens, the microphone shows `mic-audio-lines` and the
  * textarea is read-only, so the draft stays intact until the app commits words.
  */
-export const Listening: Story = {
+export const Listening = meta.story({
   args: { voiceInput: true },
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ canvasElement }) => {
@@ -316,13 +313,13 @@ export const Listening: Story = {
     await expect(idle.querySelector('.lucide-mic')).not.toBeNull();
     await expect(textarea).not.toHaveAttribute('readonly');
   },
-};
+});
 
 /**
  * Without speech recognition the app leaves out `voiceInput`: no microphone
  * renders, and the hint gives the reason.
  */
-export const UnsupportedVoice: Story = {
+export const UnsupportedVoice = meta.story({
   args: { hint: 'Voice input is not supported in this browser.' },
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ canvasElement }) => {
@@ -336,10 +333,10 @@ export const UnsupportedVoice: Story = {
       hint.id,
     );
   },
-};
+});
 
 /** The app owns a dictation error message from the recognizer. */
-export const DictationError: Story = {
+export const DictationError = meta.story({
   args: { voiceInput: true, hint: 'We could not reach the speech service.' },
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ canvasElement }) => {
@@ -353,10 +350,10 @@ export const DictationError: Story = {
       hint.id,
     );
   },
-};
+});
 
 /** Files chosen from the picker preview through `Attachment` and can be removed. */
-export const Attachments: Story = {
+export const Attachments = meta.story({
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -377,10 +374,10 @@ export const Attachments: Story = {
 
     await expect(canvas.queryByText('cover.png')).toBeNull();
   },
-};
+});
 
 /** The textarea grows with the draft, then stops at `maxHeight` and scrolls. */
-export const GrowsThenScrolls: Story = {
+export const GrowsThenScrolls = meta.story({
   args: { maxHeight: 120 },
   render: (args) => <ComposerPlayground {...args} />,
   play: async ({ canvasElement }) => {
@@ -397,10 +394,10 @@ export const GrowsThenScrolls: Story = {
     await expect(textarea.clientHeight).toBeGreaterThan(100);
     await expect(textarea.scrollHeight).toBeGreaterThan(textarea.clientHeight);
   },
-};
+});
 
 /** Every string is a label, so the composer can be translated. */
-export const CustomLabels: Story = {
+export const CustomLabels = meta.story({
   args: {
     labels: {
       message: 'Wiadomość',
@@ -423,4 +420,4 @@ export const CustomLabels: Story = {
     await expect(canvas.getByRole('textbox', { name: 'Wiadomość' })).toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Dołącz pliki' })).toBeInTheDocument();
   },
-};
+});

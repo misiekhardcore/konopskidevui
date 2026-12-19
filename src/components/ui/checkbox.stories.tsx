@@ -3,9 +3,9 @@ import { expect, fn, userEvent } from 'storybook/test';
 import { Checkbox } from './checkbox';
 import { Label } from './label';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Checkbox',
   component: Checkbox,
   tags: ['autodocs'],
@@ -40,12 +40,9 @@ const meta = {
       <Label htmlFor="newsletter">Send me the monthly digest</Label>
     </div>
   ),
-} satisfies Meta<typeof Checkbox>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ canvas }) => {
@@ -56,16 +53,16 @@ export const Default: Story = {
 
     await expect(box).toBeChecked();
   },
-};
+});
 
-export const Checked: Story = {
+export const Checked = meta.story({
   args: { defaultChecked: true },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-};
+});
 
-export const DisabledChecked: Story = {
+export const DisabledChecked = meta.story({
   args: { disabled: true, defaultChecked: true },
-};
+});

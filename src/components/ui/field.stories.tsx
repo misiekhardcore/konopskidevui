@@ -12,9 +12,11 @@ import {
 } from './field';
 import { Input } from './input';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Field',
   component: Field,
   tags: ['autodocs'],
@@ -50,10 +52,7 @@ const meta = {
   args: {
     orientation: 'vertical',
   },
-} satisfies Meta<typeof Field>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** A part's props reach the Controls panel only through its own story. */
 const legendMeta = { component: FieldLegend } as const satisfies Partial<Meta<typeof FieldLegend>>;
@@ -62,7 +61,7 @@ const separatorMeta = { component: FieldSeparator } as const satisfies Partial<
 >;
 const errorMeta = { component: FieldError } as const satisfies Partial<Meta<typeof FieldError>>;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -82,10 +81,10 @@ export const Default: Story = {
       </FieldGroup>
     </FieldSet>
   ),
-};
+});
 
 /** `horizontal` puts the label beside the control; the control keeps the remaining width. */
-export const Horizontal: Story = {
+export const Horizontal = meta.story({
   args: { orientation: 'horizontal' },
   render: (args) => (
     <FieldSet className="w-96">
@@ -101,10 +100,10 @@ export const Horizontal: Story = {
       </FieldGroup>
     </FieldSet>
   ),
-};
+});
 
 /** `responsive` is vertical until the field group's container query crosses `@md`. */
-export const Responsive: Story = {
+export const Responsive = meta.story({
   args: { orientation: 'responsive' },
   render: (args) => (
     <FieldSet className="w-full max-w-2xl">
@@ -119,10 +118,10 @@ export const Responsive: Story = {
       </FieldGroup>
     </FieldSet>
   ),
-};
+});
 
 /** `FieldLegend` is a legend by default; `variant="label"` is the inline form heading. */
-export const Legend: StoryObj<typeof legendMeta> = {
+export const Legend = meta.story({
   args: { variant: 'legend', children: 'Account' },
   argTypes: {
     variant: {
@@ -145,10 +144,10 @@ export const Legend: StoryObj<typeof legendMeta> = {
       </FieldGroup>
     </FieldSet>
   ),
-};
+});
 
 /** With `children`, the separator changes state and renders a label in the middle of the rule. */
-export const Separator: StoryObj<typeof separatorMeta> = {
+export const Separator = meta.story({
   args: { children: 'or continue with' },
   argTypes: {
     children: { control: 'text', table: { category: 'Content' } },
@@ -165,13 +164,13 @@ export const Separator: StoryObj<typeof separatorMeta> = {
       </FieldGroup>
     </FieldSet>
   ),
-};
+});
 
 /**
  * `errors` accepts the shape a schema resolver already produces. One message
  * renders as a line, duplicates collapse, and several become a list.
  */
-export const Error: StoryObj<typeof errorMeta> = {
+export const Error = meta.story({
   args: {
     errors: [{ message: 'This key expired in March.' }],
   },
@@ -191,10 +190,10 @@ export const Error: StoryObj<typeof errorMeta> = {
       <FieldError {...args} />
     </Field>
   ),
-};
+});
 
 /** `data-disabled` on the field dims the label without touching the control's own contrast. */
-export const Disabled: Story = {
+export const Disabled = meta.story({
   parameters: { controls: { include: ['orientation'] } },
   render: (args) => (
     <FieldSet className="w-80">
@@ -207,4 +206,4 @@ export const Disabled: Story = {
       </FieldGroup>
     </FieldSet>
   ),
-};
+});

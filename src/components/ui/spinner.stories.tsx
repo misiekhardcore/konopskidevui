@@ -1,8 +1,8 @@
 import { Spinner } from './spinner';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Spinner',
   component: Spinner,
   tags: ['autodocs'],
@@ -18,12 +18,9 @@ const meta = {
     className: { control: 'text', table: { category: 'Styling' } },
   },
   args: {},
-} satisfies Meta<typeof Spinner>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -32,10 +29,10 @@ export const Default: Story = {
       <span>Saving…</span>
     </div>
   ),
-};
+});
 
 /** Inside a button the spinner replaces the icon and the button keeps its width. */
-export const InButton: Story = {
+export const InButton = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <button
@@ -47,10 +44,10 @@ export const InButton: Story = {
       Publishing
     </button>
   ),
-};
+});
 
 /** A panel with nothing in it yet: the live region is what a screen reader hears. */
-export const Centered: Story = {
+export const Centered = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div
@@ -62,4 +59,4 @@ export const Centered: Story = {
       <span className="text-sm text-muted-foreground">Loading tokens…</span>
     </div>
   ),
-};
+});

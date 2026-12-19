@@ -13,9 +13,9 @@ import {
 } from './drawer';
 import { Input } from './input';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Drawer',
   component: Drawer,
   tags: ['autodocs'],
@@ -56,12 +56,9 @@ const meta = {
     defaultOpen: false,
     shouldScaleBackground: true,
   },
-} satisfies Meta<typeof Drawer>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -86,10 +83,10 @@ export const Default: Story = {
       </DrawerContent>
     </Drawer>
   ),
-};
+});
 
 /** The direction changes which edge the handle sits on and which way the content scrolls into. */
-export const Directions: Story = {
+export const Directions = meta.story({
   parameters: { controls: { include: ['direction', 'shouldScaleBackground'] } },
   render: (args) => (
     <Drawer {...args} defaultOpen>
@@ -106,10 +103,10 @@ export const Directions: Story = {
       </DrawerContent>
     </Drawer>
   ),
-};
+});
 
 /** With the background scale on, the page recedes behind the sheet instead of just dimming. */
-export const WithoutBackgroundScale: Story = {
+export const WithoutBackgroundScale = meta.story({
   args: { shouldScaleBackground: false, defaultOpen: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

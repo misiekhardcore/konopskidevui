@@ -3,9 +3,11 @@ import { expect, screen, userEvent } from 'storybook/test';
 import { Button } from './button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Tooltip',
   component: TooltipProvider,
   tags: ['autodocs'],
@@ -37,16 +39,13 @@ const meta = {
     skipDelayDuration: 300,
     disableHoverableContent: false,
   },
-} satisfies Meta<typeof TooltipProvider>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const contentMeta = { component: TooltipContent } as const satisfies Partial<
   Meta<typeof TooltipContent>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -66,10 +65,10 @@ export const Default: Story = {
 
     await expect(await screen.findByRole('tooltip')).toHaveTextContent('Copy link');
   },
-};
+});
 
 /** The four sides, all open, so the arrow direction is visible at a glance. */
-export const Placement: StoryObj<typeof contentMeta> = {
+export const Placement = meta.story({
   args: { side: 'top', sideOffset: 0 },
   argTypes: {
     side: {
@@ -104,10 +103,10 @@ export const Placement: StoryObj<typeof contentMeta> = {
       </div>
     </TooltipProvider>
   ),
-};
+});
 
 /** A provider delay applies to every tooltip below it; 0 is the house default. */
-export const WithDelay: Story = {
+export const WithDelay = meta.story({
   args: { delayDuration: 500 },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

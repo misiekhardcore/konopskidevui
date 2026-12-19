@@ -5,7 +5,8 @@ import { sourceParts } from '../../testing/ai-parts';
 import { Response } from './response';
 
 import type { CitationResolver, ResponsePart, ResponseProps } from './response';
-import type { Meta, StoryObj } from '@storybook/react-vite';
+
+import preview from '#.storybook/preview';
 
 const answer = `## The forecast
 
@@ -92,7 +93,7 @@ function StreamedResponse({ part: streamedPart, ...props }: ResponseProps) {
   return <Response part={{ ...streamedPart, text }} {...props} />;
 }
 
-const meta = {
+const meta = preview.meta({
   title: 'AI/Response',
   component: Response,
   tags: ['autodocs'],
@@ -134,19 +135,16 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: { part: part(answer), parts: [sourceParts.url] },
-} satisfies Meta<typeof Response>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Every GFM block an answer uses, rendered as one finished part. */
-export const Markdown: Story = {};
+export const Markdown = meta.story();
 
 /**
  * A part in flight: every block arrives in turn, so a block that is new fades in
  * and the caret stays on the one the stream is writing.
  */
-export const Streaming: Story = {
+export const Streaming = meta.story({
   args: { part: part(answer, 'streaming') },
   render: (args) => <StreamedResponse {...args} />,
   play: async ({ canvasElement }) => {
@@ -161,13 +159,13 @@ export const Streaming: Story = {
     await expect(getComputedStyle(last, '::after').content).not.toBe('none');
     // The motion itself is a review item, not a timing assertion (ADR 0015).
   },
-};
+});
 
 /**
  * Both markers in one paragraph, resolved to the two sources the message carries:
  * a page is a link, and a document with no page of its own is a note.
  */
-export const Citations: Story = {
+export const Citations = meta.story({
   // The one composition Chromatic snapshots for this component: a marker's
   // alignment and its weight against the prose are what a snapshot can judge.
   parameters: { chromatic: { disableSnapshot: false } },
@@ -181,10 +179,10 @@ export const Citations: Story = {
     await expect(canvas.getByRole('link', { name: 'Kraków forecast, 1' })).toBeInTheDocument();
     await expect(canvas.getByRole('note', { name: 'Weather data policy, 2' })).toBeInTheDocument();
   },
-};
+});
 
 /** A provider's own marker syntax is a resolver, not a fork of the component. */
-export const ProviderSyntax: Story = {
+export const ProviderSyntax = meta.story({
   args: {
     part: part('The forecast is clear {{1}}.'),
     parts: [sourceParts.url],
@@ -200,10 +198,10 @@ export const ProviderSyntax: Story = {
       within(canvasElement).getByRole('link', { name: 'Kraków forecast, 1' }),
     ).toBeInTheDocument();
   },
-};
+});
 
 /** The app's own marker, usually its router's link, inside the prose. */
-export const CustomMarker: Story = {
+export const CustomMarker = meta.story({
   args: {
     part: part('The forecast is clear [1].'),
     parts: [sourceParts.url],
@@ -218,10 +216,10 @@ export const CustomMarker: Story = {
       within(canvasElement).getByRole('link', { name: 'See: Kraków forecast' }),
     ).toBeInTheDocument();
   },
-};
+});
 
 /** A fence still being typed is already the code block the finished one will be. */
-export const UnfinishedFence: Story = {
+export const UnfinishedFence = meta.story({
   args: {
     part: part('Run the lookup:\n\n```ts\nconst forecast = await getForecast(', 'streaming'),
   },
@@ -242,4 +240,4 @@ export const UnfinishedFence: Story = {
       'streaming',
     );
   },
-};
+});

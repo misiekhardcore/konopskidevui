@@ -3,9 +3,9 @@ import { expect, waitFor, within } from 'storybook/test';
 import { filePart, fileParts } from '../../testing/ai-parts';
 import { FilePart } from './file-part';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'AI/FilePart',
   component: FilePart,
   tags: ['autodocs'],
@@ -36,13 +36,10 @@ const meta = {
   args: {
     part: fileParts.image,
   },
-} satisfies Meta<typeof FilePart>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** An image is shown inline, named by its filename, with open and download. */
-export const Image: Story = {
+export const Image = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   play: async ({ canvasElement }) => {
@@ -55,23 +52,23 @@ export const Image: Story = {
       'forecast-chart.png',
     );
   },
-};
+});
 
 /** With no filename the media type names the image, so the alt text is never empty. */
-export const NamelessImage: Story = {
+export const NamelessImage = meta.story({
   args: { part: { ...fileParts.image, filename: undefined } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await expect(canvas.getByRole('img', { name: 'PNG image' })).toBeInTheDocument();
   },
-};
+});
 
 /**
  * An audio part plays in a control bar of our own: play and pause, a seek
  * slider, the clock and mute, all keyboard operable.
  */
-export const Audio: Story = {
+export const Audio = meta.story({
   args: { part: fileParts.audio },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -92,13 +89,13 @@ export const Audio: Story = {
       canvas.getByRole('button', { name: 'Mute forecast-briefing.mp3' }),
     ).toBeInTheDocument();
   },
-};
+});
 
 /**
  * A long filename stays in the caption, where it truncates, so the bar keeps its
  * controls in reach however long the model names the file.
  */
-export const LongName: Story = {
+export const LongName = meta.story({
   args: {
     part: {
       ...fileParts.audio,
@@ -118,10 +115,10 @@ export const LongName: Story = {
       canvas.getByRole('button', { name: /^Mute quarterly-forecast-briefing/ }),
     ).toBeInTheDocument();
   },
-};
+});
 
 /** A video part plays in our own player, not the browser's chrome. */
-export const Video: Story = {
+export const Video = meta.story({
   args: { part: fileParts.video },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -137,10 +134,10 @@ export const Video: Story = {
       expect(video.readyState).toBeGreaterThanOrEqual(HTMLMediaElement.HAVE_METADATA),
     );
   },
-};
+});
 
 /** Any other media type is a read-only attachment row, with no remove affordance. */
-export const Document: Story = {
+export const Document = meta.story({
   args: { part: fileParts.document },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -149,10 +146,10 @@ export const Document: Story = {
     await expect(canvas.getByText('application/pdf')).toBeInTheDocument();
     await expect(canvas.queryByRole('button', { name: /remove/i })).toBeNull();
   },
-};
+});
 
 /** A part that arrived without data keeps its name instead of an empty frame. */
-export const Missing: Story = {
+export const Missing = meta.story({
   args: { part: { ...fileParts.document, url: '' } },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -161,13 +158,13 @@ export const Missing: Story = {
     await expect(canvas.getByText('File data is missing')).toBeInTheDocument();
     await expect(canvas.queryByRole('link')).toBeNull();
   },
-};
+});
 
 /**
  * An embedded file is opened through an object URL, because browsers refuse to
  * navigate to a `data:` URL; the component revokes it when it unmounts.
  */
-export const Embedded: Story = {
+export const Embedded = meta.story({
   args: { part: filePart },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -178,10 +175,10 @@ export const Embedded: Story = {
 
     await expect(open.getAttribute('href')?.startsWith('blob:')).toBe(true);
   },
-};
+});
 
 /** Every string the part shows is a label, so an app can reword it. */
-export const CustomLabels: Story = {
+export const CustomLabels = meta.story({
   args: {
     part: fileParts.document,
     labels: {
@@ -200,4 +197,4 @@ export const CustomLabels: Story = {
       canvas.getByRole('link', { name: 'Save forecast-report.pdf' }),
     ).toBeInTheDocument();
   },
-};
+});

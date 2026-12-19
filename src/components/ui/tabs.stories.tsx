@@ -2,9 +2,11 @@ import { expect, userEvent } from 'storybook/test';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Tabs',
   component: Tabs,
   subcomponents: { TabsList, TabsTrigger, TabsContent },
@@ -38,12 +40,9 @@ const meta = {
     },
   },
   args: { defaultValue: 'overview', orientation: 'horizontal', activationMode: 'automatic' },
-} satisfies Meta<typeof Tabs>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -65,12 +64,12 @@ export const Default: Story = {
 
     await expect(canvas.getByRole('tabpanel')).toHaveTextContent('Commented on');
   },
-};
+});
 
 const listMeta = { component: TabsList } as const satisfies Partial<Meta<typeof TabsList>>;
 
 /** The list has two surfaces: the filled default and the underlined `line`. */
-export const ListVariant: StoryObj<typeof listMeta> = {
+export const ListVariant = meta.story({
   args: { variant: 'default' },
   argTypes: {
     variant: {
@@ -95,10 +94,10 @@ export const ListVariant: StoryObj<typeof listMeta> = {
       </TabsContent>
     </Tabs>
   ),
-};
+});
 
 /** `vertical` turns the list into a column and the arrow keys into up/down. */
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => (
     <Tabs {...args} className="flex w-96 gap-4">
@@ -114,10 +113,10 @@ export const Vertical: Story = {
       </TabsContent>
     </Tabs>
   ),
-};
+});
 
 /** `manual` activation moves focus with the arrows and waits for Enter to switch. */
-export const ManualActivation: Story = {
+export const ManualActivation = meta.story({
   args: { activationMode: 'manual' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

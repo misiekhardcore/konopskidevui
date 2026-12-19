@@ -8,10 +8,12 @@ import {
   PaginationPrevious,
 } from './pagination';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 import type * as React from 'react';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Pagination',
   component: Pagination,
   tags: ['autodocs'],
@@ -35,10 +37,7 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: {},
-} satisfies Meta<typeof Pagination>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const linkMeta = { component: PaginationLink } as const satisfies Partial<
   Meta<typeof PaginationLink>
@@ -50,7 +49,7 @@ const nextMeta = { component: PaginationNext } as const satisfies Partial<
   Meta<typeof PaginationNext>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -78,10 +77,10 @@ export const Default: Story = {
       </Pagination>
     </>
   ),
-};
+});
 
 /** `isActive` marks the current page and sets `aria-current`; `size` is the numeral box. */
-export const Link: StoryObj<typeof linkMeta> = {
+export const Link = meta.story({
   args: { isActive: true, size: 'icon', children: '2' },
   argTypes: {
     isActive: {
@@ -121,10 +120,10 @@ export const Link: StoryObj<typeof linkMeta> = {
       </PaginationContent>
     </Pagination>
   ),
-};
+});
 
 /** The arrows carry a visible label; `text` is for a locale that needs another word. */
-export const PreviousLabel: StoryObj<typeof previousMeta> = {
+export const PreviousLabel = meta.story({
   args: { text: 'Previous' },
   argTypes: {
     text: {
@@ -142,9 +141,9 @@ export const PreviousLabel: StoryObj<typeof previousMeta> = {
       </PaginationContent>
     </Pagination>
   ),
-};
+});
 
-export const NextLabel: StoryObj<typeof nextMeta> = {
+export const NextLabel = meta.story({
   args: { text: 'Next' },
   argTypes: {
     text: { control: 'text', table: { category: 'Content', defaultValue: { summary: 'Next' } } },
@@ -159,7 +158,7 @@ export const NextLabel: StoryObj<typeof nextMeta> = {
       </PaginationContent>
     </Pagination>
   ),
-};
+});
 
 function RouterLink({ href, children, ...props }: React.ComponentProps<'a'>) {
   // Stands in for `next/link`: the library only needs a component that forwards
@@ -172,7 +171,7 @@ function RouterLink({ href, children, ...props }: React.ComponentProps<'a'>) {
 }
 
 /** `as` takes the router's link, so every page change is a client-side navigation. */
-export const WithRouterLink: Story = {
+export const WithRouterLink = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Pagination>
@@ -196,10 +195,10 @@ export const WithRouterLink: Story = {
       </PaginationContent>
     </Pagination>
   ),
-};
+});
 
 /** Long ranges collapse with `PaginationEllipsis`; there is no page-count prop. */
-export const WithEllipsis: Story = {
+export const WithEllipsis = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Pagination>
@@ -230,4 +229,4 @@ export const WithEllipsis: Story = {
       </PaginationContent>
     </Pagination>
   ),
-};
+});

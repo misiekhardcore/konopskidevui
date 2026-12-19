@@ -1,8 +1,8 @@
 import { Skeleton } from './skeleton';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Skeleton',
   component: Skeleton,
   tags: ['autodocs'],
@@ -24,12 +24,9 @@ const meta = {
   args: {
     className: 'h-10 w-10',
   },
-} satisfies Meta<typeof Skeleton>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -39,10 +36,10 @@ export const Default: Story = {
       <Skeleton className="h-4 w-1/2" />
     </div>
   ),
-};
+});
 
 /** A card-shaped placeholder reserves the real layout, so nothing shifts when it lands. */
-export const CardShape: Story = {
+export const CardShape = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="w-80 rounded-sm border border-border p-4">
@@ -56,10 +53,10 @@ export const CardShape: Story = {
       <Skeleton className="mt-4 h-24 w-full" />
     </div>
   ),
-};
+});
 
 /** A paragraph of text has a shape too: one taller title line, then shorter lines. */
-export const TextLines: Story = {
+export const TextLines = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="w-80 space-y-2">
@@ -69,4 +66,4 @@ export const TextLines: Story = {
       <Skeleton className="h-3.5 w-4/5" />
     </div>
   ),
-};
+});

@@ -8,9 +8,11 @@ import {
   BreadcrumbEllipsis,
 } from './breadcrumb';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Breadcrumb',
   component: Breadcrumb,
   tags: ['autodocs'],
@@ -34,10 +36,7 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: {},
-} satisfies Meta<typeof Breadcrumb>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const linkMeta = { component: BreadcrumbLink } as const satisfies Partial<
   Meta<typeof BreadcrumbLink>
@@ -46,7 +45,7 @@ const separatorMeta = { component: BreadcrumbSeparator } as const satisfies Part
   Meta<typeof BreadcrumbSeparator>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -66,10 +65,10 @@ export const Default: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});
 
 /** A deep path collapses mid-trail; the ellipsis is decorative, not a link. */
-export const WithEllipsis: Story = {
+export const WithEllipsis = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Breadcrumb>
@@ -92,10 +91,10 @@ export const WithEllipsis: Story = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});
 
 /** `asChild` lets the crumb be a router link, which is what Next.js needs. */
-export const LinkAsChild: StoryObj<typeof linkMeta> = {
+export const LinkAsChild = meta.story({
   args: { asChild: true, children: 'Articles' },
   argTypes: {
     asChild: {
@@ -117,10 +116,10 @@ export const LinkAsChild: StoryObj<typeof linkMeta> = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});
 
 /** The separator defaults to a chevron; `children` swaps it for any glyph. */
-export const Separator: StoryObj<typeof separatorMeta> = {
+export const Separator = meta.story({
   args: { children: '/' },
   argTypes: {
     children: {
@@ -143,4 +142,4 @@ export const Separator: StoryObj<typeof separatorMeta> = {
       </BreadcrumbList>
     </Breadcrumb>
   ),
-};
+});

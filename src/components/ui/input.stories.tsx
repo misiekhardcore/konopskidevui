@@ -1,8 +1,8 @@
 import { Input } from './input';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Input',
   component: Input,
   tags: ['autodocs'],
@@ -40,23 +40,20 @@ const meta = {
     required: false,
     disabled: false,
   },
-} satisfies Meta<typeof Input>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const WithError: Story = {
+export const WithError = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   args: { error: 'Enter a valid email address.', defaultValue: 'not-an-email' },
-};
+});
 
-export const Optional: Story = {
+export const Optional = meta.story({
   args: { placeholder: 'Phone number', required: false },
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true, defaultValue: 'Locked value' },
-};
+});

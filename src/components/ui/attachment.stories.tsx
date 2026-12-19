@@ -10,9 +10,11 @@ import {
   AttachmentTrigger,
 } from './attachment';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Attachment',
   component: Attachment,
   tags: ['autodocs'],
@@ -60,10 +62,7 @@ const meta = {
     size: 'default',
     orientation: 'horizontal',
   },
-} satisfies Meta<typeof Attachment>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const mediaMeta = { component: AttachmentMedia } as const satisfies Partial<
   Meta<typeof AttachmentMedia>
@@ -72,7 +71,7 @@ const actionMeta = { component: AttachmentAction } as const satisfies Partial<
   Meta<typeof AttachmentAction>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -91,10 +90,10 @@ export const Default: Story = {
       </Attachment>
     </div>
   ),
-};
+});
 
 /** Every upload state in one column: dashed while idle, shimmering while busy, tinted on error. */
-export const States: Story = {
+export const States = meta.story({
   parameters: { controls: { include: ['size', 'orientation'] } },
   render: (args) => (
     <div className="flex w-96 flex-col gap-3">
@@ -114,10 +113,10 @@ export const States: Story = {
       ))}
     </div>
   ),
-};
+});
 
 /** `vertical` is the card-grid orientation: the media becomes a full-width banner. */
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   parameters: { controls: { include: ['state', 'size'] } },
   render: (args) => (
@@ -131,10 +130,10 @@ export const Vertical: Story = {
       </AttachmentContent>
     </Attachment>
   ),
-};
+});
 
 /** The three sizes change the media box; the text stays the same 14px. */
-export const Sizes: Story = {
+export const Sizes = meta.story({
   parameters: { controls: { include: ['state', 'orientation'] } },
   render: (args) => (
     <div className="flex w-96 flex-col gap-3">
@@ -151,10 +150,10 @@ export const Sizes: Story = {
       ))}
     </div>
   ),
-};
+});
 
 /** `icon` frames a glyph; `image` lets a thumbnail fill the box instead. */
-export const Media: StoryObj<typeof mediaMeta> = {
+export const Media = meta.story({
   args: { variant: 'icon' },
   argTypes: {
     variant: {
@@ -176,10 +175,10 @@ export const Media: StoryObj<typeof mediaMeta> = {
       </AttachmentContent>
     </Attachment>
   ),
-};
+});
 
 /** The action is a `Button`, so it takes its variants and the compact icon sizes. */
-export const Action: StoryObj<typeof actionMeta> = {
+export const Action = meta.story({
   args: { variant: 'ghost', size: 'icon-xs' },
   argTypes: {
     variant: {
@@ -210,4 +209,4 @@ export const Action: StoryObj<typeof actionMeta> = {
       </AttachmentActions>
     </Attachment>
   ),
-};
+});

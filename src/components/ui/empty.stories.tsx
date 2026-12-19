@@ -8,9 +8,11 @@ import {
   EmptyMedia,
 } from './empty';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Empty',
   component: Empty,
   tags: ['autodocs'],
@@ -27,14 +29,11 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: {},
-} satisfies Meta<typeof Empty>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const mediaMeta = { component: EmptyMedia } as const satisfies Partial<Meta<typeof EmptyMedia>>;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -49,10 +48,10 @@ export const Default: Story = {
       </EmptyContent>
     </Empty>
   ),
-};
+});
 
 /** `icon` puts the glyph in a tinted tile; the default variant hugs it instead. */
-export const Media: StoryObj<typeof mediaMeta> = {
+export const Media = meta.story({
   args: { variant: 'icon' },
   argTypes: {
     variant: {
@@ -72,10 +71,10 @@ export const Media: StoryObj<typeof mediaMeta> = {
       </EmptyHeader>
     </Empty>
   ),
-};
+});
 
 /** Without content the empty state still has to say what is missing. */
-export const WithoutAction: Story = {
+export const WithoutAction = meta.story({
   render: (args) => (
     <Empty {...args}>
       <EmptyHeader>
@@ -85,4 +84,4 @@ export const WithoutAction: Story = {
       </EmptyHeader>
     </Empty>
   ),
-};
+});

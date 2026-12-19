@@ -2,9 +2,9 @@ import { expect, userEvent } from 'storybook/test';
 
 import { Slider } from './slider';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Slider',
   component: Slider,
   tags: ['autodocs'],
@@ -53,12 +53,9 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Slider>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => <Slider {...args} aria-label="Font size" />,
@@ -71,14 +68,14 @@ export const Default: Story = {
 
     await expect(Number(slider.getAttribute('aria-valuenow'))).toBeGreaterThan(before);
   },
-};
+});
 
-export const Range: Story = {
+export const Range = meta.story({
   parameters: { controls: { include: ['min', 'max', 'step', 'disabled'] } },
   render: (args) => <Slider {...args} defaultValue={[20, 80]} aria-label="Price range" />,
-};
+});
 
-export const WithValue: Story = {
+export const WithValue = meta.story({
   parameters: { controls: { include: ['defaultValue', 'min', 'max', 'step'] } },
   render: (args) => (
     <div className="flex flex-col gap-3">
@@ -88,9 +85,9 @@ export const WithValue: Story = {
       </span>
     </div>
   ),
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});

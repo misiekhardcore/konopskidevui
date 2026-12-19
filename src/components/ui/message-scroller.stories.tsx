@@ -7,9 +7,11 @@ import {
   MessageScrollerButton,
 } from './message-scroller';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/MessageScroller',
   component: MessageScroller,
   tags: ['autodocs'],
@@ -32,10 +34,7 @@ const meta = {
     className: { control: false, table: { category: 'Styling' } },
   },
   args: {},
-} satisfies Meta<typeof MessageScroller>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const buttonMeta = { component: MessageScrollerButton } as const satisfies Partial<
   Meta<typeof MessageScrollerButton>
@@ -46,7 +45,7 @@ const itemMeta = { component: MessageScrollerItem } as const satisfies Partial<
 
 const items = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -65,10 +64,10 @@ export const Default: Story = {
       </MessageScroller>
     </MessageScrollerProvider>
   ),
-};
+});
 
 /** The jump button can point either way and borrows the `Button` scale. */
-export const Button: StoryObj<typeof buttonMeta> = {
+export const Button = meta.story({
   args: { direction: 'end', variant: 'secondary', size: 'icon-sm' },
   argTypes: {
     direction: {
@@ -105,10 +104,10 @@ export const Button: StoryObj<typeof buttonMeta> = {
       </MessageScroller>
     </MessageScrollerProvider>
   ),
-};
+});
 
 /** `scrollAnchor` marks the item the scroller keeps pinned; there is one per list. */
-export const Anchor: StoryObj<typeof itemMeta> = {
+export const Anchor = meta.story({
   args: { scrollAnchor: true },
   argTypes: {
     scrollAnchor: {
@@ -136,4 +135,4 @@ export const Anchor: StoryObj<typeof itemMeta> = {
       </MessageScroller>
     </MessageScrollerProvider>
   ),
-};
+});

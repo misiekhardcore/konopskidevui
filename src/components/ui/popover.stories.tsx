@@ -13,9 +13,11 @@ import {
   PopoverTrigger,
 } from './popover';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Popover',
   component: Popover,
   tags: ['autodocs'],
@@ -53,16 +55,13 @@ const meta = {
     defaultOpen: false,
     modal: false,
   },
-} satisfies Meta<typeof Popover>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const contentMeta = { component: PopoverContent } as const satisfies Partial<
   Meta<typeof PopoverContent>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -87,10 +86,10 @@ export const Default: Story = {
 
     await expect(await screen.findByText('Narrow the article list.')).toBeInTheDocument();
   },
-};
+});
 
 /** Which edge the panel prefers, and how far it sits from the trigger. */
-export const Placement: StoryObj<typeof contentMeta> = {
+export const Placement = meta.story({
   args: { side: 'bottom', align: 'center', sideOffset: 4 },
   argTypes: {
     side: {
@@ -129,10 +128,10 @@ export const Placement: StoryObj<typeof contentMeta> = {
       </PopoverContent>
     </Popover>
   ),
-};
+});
 
 /** An anchor costs no trigger: the panel attaches to an element that is already on screen. */
-export const WithAnchor: Story = {
+export const WithAnchor = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Popover defaultOpen>
@@ -149,4 +148,4 @@ export const WithAnchor: Story = {
       </PopoverContent>
     </Popover>
   ),
-};
+});

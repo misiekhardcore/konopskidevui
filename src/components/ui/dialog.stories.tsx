@@ -15,9 +15,11 @@ import {
 } from './dialog';
 import { Input } from './input';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Dialog',
   component: Dialog,
   subcomponents: {
@@ -61,12 +63,9 @@ const meta = {
     modal: true,
     onOpenChange: fn(),
   },
-} satisfies Meta<typeof Dialog>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -99,19 +98,19 @@ export const Default: Story = {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   },
-};
+});
 
-export const OpenByDefault: Story = {
+export const OpenByDefault = meta.story({
   args: { defaultOpen: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 const contentMeta = { component: DialogContent } as const satisfies Partial<
   Meta<typeof DialogContent>
 >;
 
 /** `variant="bare"` drops the card chrome and the entrance animation. */
-export const ContentVariant: StoryObj<typeof contentMeta> = {
+export const ContentVariant = meta.story({
   args: { variant: 'default', showOverlay: true },
   argTypes: {
     variant: {
@@ -148,14 +147,14 @@ export const ContentVariant: StoryObj<typeof contentMeta> = {
       </DialogContent>
     </Dialog>
   ),
-};
+});
 
 const footerMeta = { component: DialogFooter } as const satisfies Partial<
   Meta<typeof DialogFooter>
 >;
 
 /** `DialogFooter` can carry its own close button, which is the destructive-action layout. */
-export const FooterClose: StoryObj<typeof footerMeta> = {
+export const FooterClose = meta.story({
   args: { showCloseButton: true },
   argTypes: {
     showCloseButton: {
@@ -176,9 +175,9 @@ export const FooterClose: StoryObj<typeof footerMeta> = {
       </DialogContent>
     </Dialog>
   ),
-};
+});
 
-export const WithoutCloseButton: Story = {
+export const WithoutCloseButton = meta.story({
   parameters: { controls: { include: ['defaultOpen', 'modal'] } },
   render: (args) => (
     <Dialog {...args} defaultOpen>
@@ -191,9 +190,9 @@ export const WithoutCloseButton: Story = {
       </DialogContent>
     </Dialog>
   ),
-};
+});
 
-export const FullBleed: Story = {
+export const FullBleed = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Dialog>
@@ -224,9 +223,9 @@ export const FullBleed: Story = {
       </DialogContent>
     </Dialog>
   ),
-};
+});
 
-export const Controlled: Story = {
+export const Controlled = meta.story({
   parameters: { controls: { disable: true } },
   render: () => {
     const [open, setOpen] = useState(false);
@@ -252,4 +251,4 @@ export const Controlled: Story = {
       </div>
     );
   },
-};
+});

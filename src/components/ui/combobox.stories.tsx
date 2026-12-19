@@ -15,11 +15,13 @@ import {
   useComboboxAnchor,
 } from './combobox';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
+
+import preview from '#.storybook/preview';
 
 const frameworks = ['Next.js', 'SvelteKit', 'Nuxt', 'Remix', 'Astro'];
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Combobox',
   component: Combobox,
   subcomponents: {
@@ -67,10 +69,7 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Combobox>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** Parts get their own story so their props reach the Controls panel. */
 const inputMeta = { component: ComboboxInput } as const satisfies Partial<
@@ -87,7 +86,7 @@ const options = (item: string) => (
   </ComboboxItem>
 );
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -99,20 +98,20 @@ export const Default: Story = {
       </ComboboxContent>
     </Combobox>
   ),
-};
+});
 
-export const Preselected: Story = {
+export const Preselected = meta.story({
   args: { defaultValue: 'Astro' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
   args: { disabled: true },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** The trailing affordances are `ComboboxInput` props, not separate parts to wire up. */
-export const InputAffordances: StoryObj<typeof inputMeta> = {
+export const InputAffordances = meta.story({
   args: { showTrigger: true, showClear: true },
   argTypes: {
     showTrigger: {
@@ -138,10 +137,10 @@ export const InputAffordances: StoryObj<typeof inputMeta> = {
       </ComboboxContent>
     </Combobox>
   ),
-};
+});
 
 /** Where the popup opens, and how far from the field it sits. */
-export const ContentPlacement: StoryObj<typeof contentMeta> = {
+export const ContentPlacement = meta.story({
   args: { side: 'bottom', align: 'start', sideOffset: 6 },
   argTypes: {
     side: {
@@ -173,7 +172,7 @@ export const ContentPlacement: StoryObj<typeof contentMeta> = {
       </ComboboxContent>
     </Combobox>
   ),
-};
+});
 
 function ChipsExample({ showRemove }: { showRemove: boolean }) {
   const anchor = useComboboxAnchor();
@@ -204,7 +203,7 @@ function ChipsExample({ showRemove }: { showRemove: boolean }) {
 }
 
 /** `multiple` puts the selection in chips; `showRemove` decides whether each can be dropped. */
-export const Chips: StoryObj<typeof chipMeta> = {
+export const Chips = meta.story({
   args: { showRemove: true },
   argTypes: {
     showRemove: {
@@ -215,10 +214,10 @@ export const Chips: StoryObj<typeof chipMeta> = {
     className: { control: false, table: { category: 'Styling' } },
   },
   render: ({ showRemove }) => <ChipsExample showRemove={showRemove ?? true} />,
-};
+});
 
 /** The empty state is a real slot: it only renders when nothing matches. */
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Combobox items={frameworks}>
@@ -238,4 +237,4 @@ export const Empty: Story = {
     const empty = await screen.findByText('No frameworks found.');
     await expect(empty).toBeVisible();
   },
-};
+});

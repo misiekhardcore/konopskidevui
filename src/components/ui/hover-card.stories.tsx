@@ -1,9 +1,11 @@
 import { Button } from './button';
 import { HoverCard, HoverCardTrigger, HoverCardContent } from './hover-card';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/HoverCard',
   component: HoverCard,
   tags: ['autodocs'],
@@ -40,16 +42,13 @@ const meta = {
     closeDelay: 100,
     defaultOpen: false,
   },
-} satisfies Meta<typeof HoverCard>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const contentMeta = { component: HoverCardContent } as const satisfies Partial<
   Meta<typeof HoverCardContent>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -65,10 +64,10 @@ export const Default: Story = {
       </HoverCardContent>
     </HoverCard>
   ),
-};
+});
 
 /** Which edge the card prefers, and how far it floats from the trigger. */
-export const Placement: StoryObj<typeof contentMeta> = {
+export const Placement = meta.story({
   args: { side: 'bottom', align: 'center', sideOffset: 4 },
   argTypes: {
     side: {
@@ -104,10 +103,10 @@ export const Placement: StoryObj<typeof contentMeta> = {
       </HoverCardContent>
     </HoverCard>
   ),
-};
+});
 
 /** `defaultOpen` pins the card for a screenshot or a docs page — no pointer needed. */
-export const Pinned: Story = {
+export const Pinned = meta.story({
   args: { defaultOpen: true },
   render: (args) => (
     <HoverCard {...args}>
@@ -120,4 +119,4 @@ export const Pinned: Story = {
       </HoverCardContent>
     </HoverCard>
   ),
-};
+});

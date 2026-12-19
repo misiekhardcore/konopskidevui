@@ -3,9 +3,11 @@ import { CalendarDay, type DateRange } from 'react-day-picker';
 
 import { Calendar, CalendarDayButton } from './calendar';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Calendar',
   component: Calendar,
   tags: ['autodocs'],
@@ -77,25 +79,22 @@ const meta = {
     captionLayout: 'label',
     disabled: false,
   },
-} satisfies Meta<typeof Calendar>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /** A fixed month keeps the visual regression stable across runs. */
 const september = new Date(2026, 8, 1);
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => <Calendar {...args} defaultMonth={september} className="rounded-sm border" />,
-};
+});
 
 /**
  * `range` selects a start and an end; the stylesheet fills the days between
  * them. react-day-picker keeps selection controlled, so the story owns it.
  */
-export const Range: Story = {
+export const Range = meta.story({
   parameters: { controls: { include: ['showOutsideDays', 'captionLayout'] } },
   render: ({ showOutsideDays, captionLayout }) => {
     const [range, setRange] = useState<DateRange | undefined>({
@@ -117,10 +116,10 @@ export const Range: Story = {
       />
     );
   },
-};
+});
 
 /** `multiple` keeps a set of unrelated days, toggled on each click. */
-export const Multiple: Story = {
+export const Multiple = meta.story({
   parameters: { controls: { include: ['showOutsideDays', 'captionLayout'] } },
   render: ({ showOutsideDays, captionLayout }) => {
     const [days, setDays] = useState<Date[] | undefined>([
@@ -141,10 +140,10 @@ export const Multiple: Story = {
       />
     );
   },
-};
+});
 
 /** Dropdown captions trade two arrows for a month and year select. */
-export const DropdownCaption: Story = {
+export const DropdownCaption = meta.story({
   parameters: { controls: { include: ['showOutsideDays', 'disabled'] } },
   render: (args) => (
     <Calendar
@@ -154,16 +153,16 @@ export const DropdownCaption: Story = {
       className="rounded-sm border"
     />
   ),
-};
+});
 
 /** Outside days are part of the grid flow, so hiding them changes the month's shape. */
-export const WithoutOutsideDays: Story = {
+export const WithoutOutsideDays = meta.story({
   args: { showOutsideDays: false },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** A matcher disables the weekends and any day before the 8th. */
-export const DisabledDays: Story = {
+export const DisabledDays = meta.story({
   parameters: { controls: { include: ['mode', 'captionLayout'] } },
   render: (args) => (
     <Calendar
@@ -173,7 +172,7 @@ export const DisabledDays: Story = {
       className="rounded-sm border"
     />
   ),
-};
+});
 
 const dayButtonMeta = { component: CalendarDayButton } as const satisfies Partial<
   Meta<typeof CalendarDayButton>
@@ -183,7 +182,7 @@ const dayButtonMeta = { component: CalendarDayButton } as const satisfies Partia
  * The cell the grid renders. `locale` only decides how the date is spelled in
  * `data-day`; the calendar passes `day` and `modifiers` to it.
  */
-export const DayButton: StoryObj<typeof dayButtonMeta> = {
+export const DayButton = meta.story({
   args: {
     day: new CalendarDay(new Date(2026, 10, 3), new Date(2026, 10, 1)),
     modifiers: { selected: true },
@@ -202,4 +201,4 @@ export const DayButton: StoryObj<typeof dayButtonMeta> = {
       <CalendarDayButton {...args}>{args.day.date.getDate()}</CalendarDayButton>
     </div>
   ),
-};
+});

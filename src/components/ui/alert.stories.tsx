@@ -1,8 +1,8 @@
 import { Alert, AlertTitle, AlertDescription, AlertAction } from './alert';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Alert',
   component: Alert,
   tags: ['autodocs'],
@@ -27,12 +27,9 @@ const meta = {
   args: {
     variant: 'default',
   },
-} satisfies Meta<typeof Alert>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -41,10 +38,10 @@ export const Default: Story = {
       <AlertDescription>Your changes are private until you publish them.</AlertDescription>
     </Alert>
   ),
-};
+});
 
 /** The destructive variant is not a different layout — only the title and border change. */
-export const Destructive: Story = {
+export const Destructive = meta.story({
   args: { variant: 'destructive' },
   render: (args) => (
     <Alert {...args}>
@@ -52,10 +49,10 @@ export const Destructive: Story = {
       <AlertDescription>Two images exceed the 2MB limit. Replace them and retry.</AlertDescription>
     </Alert>
   ),
-};
+});
 
 /** `AlertAction` keeps the response inside the message instead of below it. */
-export const WithAction: Story = {
+export const WithAction = meta.story({
   render: (args) => (
     <Alert {...args}>
       <AlertTitle>Update available</AlertTitle>
@@ -67,4 +64,4 @@ export const WithAction: Story = {
       </AlertAction>
     </Alert>
   ),
-};
+});

@@ -1,8 +1,10 @@
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './resizable';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Resizable',
   component: ResizablePanelGroup,
   tags: ['autodocs'],
@@ -27,10 +29,7 @@ const meta = {
   args: {
     orientation: 'horizontal',
   },
-} satisfies Meta<typeof ResizablePanelGroup>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const handleMeta = { component: ResizableHandle } as const satisfies Partial<
   Meta<typeof ResizableHandle>
@@ -48,7 +47,7 @@ const panels = (
   </>
 );
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -56,10 +55,10 @@ export const Default: Story = {
       {panels}
     </ResizablePanelGroup>
   ),
-};
+});
 
 /** `withHandle` adds the grip; without it the splitter is a bare 1px rule. */
-export const Handle: StoryObj<typeof handleMeta> = {
+export const Handle = meta.story({
   args: { withHandle: true },
   argTypes: {
     withHandle: {
@@ -80,10 +79,10 @@ export const Handle: StoryObj<typeof handleMeta> = {
       </ResizablePanel>
     </ResizablePanelGroup>
   ),
-};
+});
 
 /** The vertical axis needs a height, and the panels stack instead of sitting side by side. */
-export const Vertical: Story = {
+export const Vertical = meta.story({
   args: { orientation: 'vertical' },
   render: (args) => (
     <ResizablePanelGroup {...args} className="h-64 w-80 rounded-sm border border-border">
@@ -96,4 +95,4 @@ export const Vertical: Story = {
       </ResizablePanel>
     </ResizablePanelGroup>
   ),
-};
+});

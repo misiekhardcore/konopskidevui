@@ -11,9 +11,11 @@ import {
   CommandShortcut,
 } from './command';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Command',
   component: Command,
   subcomponents: {
@@ -66,12 +68,9 @@ const meta = {
     },
   },
   args: { shouldFilter: true, loop: false, label: 'Command menu' },
-} satisfies Meta<typeof Command>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -92,9 +91,9 @@ export const Default: Story = {
       </CommandList>
     </Command>
   ),
-};
+});
 
-export const InDialog: Story = {
+export const InDialog = meta.story({
   parameters: { controls: { include: ['label'] } },
   render: (args) => (
     <CommandDialog defaultOpen title="Command palette" description="Search for a command to run.">
@@ -111,9 +110,9 @@ export const InDialog: Story = {
       </Command>
     </CommandDialog>
   ),
-};
+});
 
-export const WithButton: Story = {
+export const WithButton = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex flex-col items-start gap-3">
@@ -121,14 +120,14 @@ export const WithButton: Story = {
       <Button variant="outline">Search…</Button>
     </div>
   ),
-};
+});
 
 const dialogMeta = { component: CommandDialog } as const satisfies Partial<
   Meta<typeof CommandDialog>
 >;
 
 /** The dialog's own props: the accessible name, the description, and its close button. */
-export const Dialog: StoryObj<typeof dialogMeta> = {
+export const Dialog = meta.story({
   args: {
     title: 'Command palette',
     description: 'Search for a command to run.',
@@ -165,10 +164,10 @@ export const Dialog: StoryObj<typeof dialogMeta> = {
       </Command>
     </CommandDialog>
   ),
-};
+});
 
 /** A group with no matches is what `CommandEmpty` replaces; it is a slot, not a prop. */
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: { controls: { disable: true } },
   render: (args) => (
     <Command {...args} className="w-96 rounded-sm border border-border">
@@ -181,4 +180,4 @@ export const Empty: Story = {
       </CommandList>
     </Command>
   ),
-};
+});

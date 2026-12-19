@@ -9,9 +9,9 @@ import {
   TableRow,
 } from './table';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'Components/Table',
   component: Table,
   subcomponents: {
@@ -35,10 +35,7 @@ const meta = {
   argTypes: {
     className: { control: false, table: { category: 'Styling' } },
   },
-} satisfies Meta<typeof Table>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const articles = [
   { title: 'Designing with tokens', topic: 'Design systems', reads: 1284 },
@@ -46,7 +43,7 @@ const articles = [
   { title: 'A smaller CSS reset', topic: 'CSS', reads: 402 },
 ];
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -78,9 +75,9 @@ export const Default: Story = {
       </TableFooter>
     </Table>
   ),
-};
+});
 
-export const SelectedRow: Story = {
+export const SelectedRow = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Table className="w-[36rem]">
@@ -99,10 +96,10 @@ export const SelectedRow: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
 /** Without a footer the body is the last group; the caption stays below the table. */
-export const WithoutFooter: Story = {
+export const WithoutFooter = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Table className="w-[36rem]">
@@ -123,10 +120,10 @@ export const WithoutFooter: Story = {
       </TableBody>
     </Table>
   ),
-};
+});
 
 /** An empty result keeps its head, so the columns still make sense. */
-export const Empty: Story = {
+export const Empty = meta.story({
   parameters: { controls: { disable: true } },
   render: () => (
     <Table className="w-[36rem]">
@@ -146,4 +143,4 @@ export const Empty: Story = {
       </TableBody>
     </Table>
   ),
-};
+});

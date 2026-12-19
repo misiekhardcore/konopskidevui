@@ -16,9 +16,11 @@ import {
   QuestionnaireTitle,
 } from './questionnaire';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { Meta } from '@storybook/react-vite';
 
-const meta = {
+import preview from '#.storybook/preview';
+
+const meta = preview.meta({
   title: 'Components/Questionnaire',
   component: Questionnaire,
   tags: ['autodocs'],
@@ -68,10 +70,7 @@ const meta = {
     shortcuts: 'letters',
     defaultItem: 'role',
   },
-} satisfies Meta<typeof Questionnaire>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 const nextMeta = { component: QuestionnaireNext } as const satisfies Partial<
   Meta<typeof QuestionnaireNext>
@@ -80,7 +79,7 @@ const submitMeta = { component: QuestionnaireSubmit } as const satisfies Partial
   Meta<typeof QuestionnaireSubmit>
 >;
 
-export const Default: Story = {
+export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
@@ -109,16 +108,16 @@ export const Default: Story = {
       </Questionnaire>
     </>
   ),
-};
+});
 
 /** `shortcuts="numbers"` swaps the letter keys for 1–9, which a keypad invites. */
-export const NumberShortcuts: Story = {
+export const NumberShortcuts = meta.story({
   args: { shortcuts: 'numbers' },
-  render: Default.render,
-};
+  render: Default.input.render,
+});
 
 /** The last step replaces Next with Submit; the two are the same `Button` underneath. */
-export const FinalStep: Story = {
+export const FinalStep = meta.story({
   args: { defaultItem: 'goal' },
   render: (args) => (
     <Questionnaire
@@ -143,10 +142,10 @@ export const FinalStep: Story = {
       </QuestionnaireActions>
     </Questionnaire>
   ),
-};
+});
 
 /** The step buttons take the same variants and sizes as `Button`. */
-export const NextButton: StoryObj<typeof nextMeta> = {
+export const NextButton = meta.story({
   args: { variant: 'default', size: 'default', children: 'Next' },
   argTypes: {
     variant: {
@@ -180,12 +179,12 @@ export const NextButton: StoryObj<typeof nextMeta> = {
       </QuestionnaireActions>
     </Questionnaire>
   ),
-};
+});
 
 /** Submit is the completion affordance; it is what the last step should end on. */
-export const SubmitButton: StoryObj<typeof submitMeta> = {
+export const SubmitButton = meta.story({
   args: { variant: 'default', size: 'default', children: 'Finish' },
-  argTypes: NextButton.argTypes,
+  argTypes: NextButton.input.argTypes,
   render: ({ children, ...args }) => (
     <Questionnaire
       className="w-96"
@@ -203,4 +202,4 @@ export const SubmitButton: StoryObj<typeof submitMeta> = {
       </QuestionnaireActions>
     </Questionnaire>
   ),
-};
+});
