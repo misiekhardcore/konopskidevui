@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from './select';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -67,12 +67,14 @@ const meta = preview.meta({
 });
 
 /** The trigger's own `size`, plus where the popup is anchored. */
-const triggerMeta = { component: SelectTrigger } as const satisfies Partial<
-  Meta<typeof SelectTrigger>
->;
-const contentMeta = { component: SelectContent } as const satisfies Partial<
-  Meta<typeof SelectContent>
->;
+const triggerMeta = { component: SelectTrigger } as const;
+const triggerStory = {
+  story: (input: StoryObj<typeof triggerMeta>) => meta.story(input as never),
+};
+const contentMeta = { component: SelectContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
 
 const options = (
   <>
@@ -132,7 +134,7 @@ export const Disabled = meta.story({
 });
 
 /** `sm` matches a 28px row; the default is the same height as `Input`. */
-export const TriggerSize = meta.story({
+export const TriggerSize = triggerStory.story({
   args: { size: 'default' },
   argTypes: {
     size: {
@@ -156,7 +158,7 @@ export const TriggerSize = meta.story({
 });
 
 /** `item-aligned` overlays the trigger; `popper` drops below it and can be aligned. */
-export const ContentPosition = meta.story({
+export const ContentPosition = contentStory.story({
   args: { position: 'item-aligned', align: 'center' },
   argTypes: {
     position: {

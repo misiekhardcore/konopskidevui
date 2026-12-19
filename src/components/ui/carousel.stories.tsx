@@ -6,7 +6,7 @@ import {
   CarouselNext,
 } from './carousel';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -37,10 +37,14 @@ const meta = preview.meta({
   },
 });
 
-const prevMeta = { component: CarouselPrevious } as const satisfies Partial<
-  Meta<typeof CarouselPrevious>
->;
-const nextMeta = { component: CarouselNext } as const satisfies Partial<Meta<typeof CarouselNext>>;
+const prevMeta = { component: CarouselPrevious } as const;
+const prevStory = {
+  story: (input: StoryObj<typeof prevMeta>) => meta.story(input as never),
+};
+const nextMeta = { component: CarouselNext } as const;
+const nextStory = {
+  story: (input: StoryObj<typeof nextMeta>) => meta.story(input as never),
+};
 
 const slides = (count: number, basis: string) =>
   Array.from({ length: count }, (_, index) => (
@@ -76,7 +80,7 @@ export const SingleSlide = meta.story({
 });
 
 /** The arrows are `Button`s; the vertical axis rotates them. */
-export const PreviousButton = meta.story({
+export const PreviousButton = prevStory.story({
   args: { variant: 'outline', size: 'icon-sm' },
   argTypes: {
     variant: {
@@ -100,9 +104,9 @@ export const PreviousButton = meta.story({
   ),
 });
 
-export const NextButton = meta.story({
+export const NextButton = nextStory.story({
   args: { variant: 'outline', size: 'icon-sm' },
-  argTypes: PreviousButton.input.argTypes,
+  argTypes: (PreviousButton.input as unknown as StoryObj<typeof prevMeta>).argTypes,
   render: (args) => (
     <Carousel className="w-80">
       <CarouselContent>{slides(4, 'basis-1/2')}</CarouselContent>

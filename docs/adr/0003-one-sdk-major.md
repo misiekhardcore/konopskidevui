@@ -1,6 +1,6 @@
 # 0003 — Only the current AI SDK major
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0016](0016-ai-sdk-7.md)
 - **Date:** 2026-11-26
 
 ## Context

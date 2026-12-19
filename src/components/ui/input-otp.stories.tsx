@@ -3,39 +3,48 @@ import { InputOTP, InputOTPGroup, InputOTPSeparator, InputOTPSlot } from './inpu
 import preview from '#.storybook/preview';
 
 /**
- * The root is a discriminated union (`render` or `children`), so this meta is
- * intentionally untyped against the component; the args are read explicitly in
- * the render functions below.
+ * The root is a discriminated union (`render` or `children`), so the meta
+ * exposes only the plain field props and each render function reads them
+ * explicitly.
  */
-const meta = preview.meta({
-  title: 'Components/Input OTP',
-  component: InputOTP,
-  subcomponents: { InputOTPGroup, InputOTPSlot, InputOTPSeparator },
-  tags: ['autodocs'],
-  parameters: {
-    docs: {
-      description: {
-        component:
-          'A one-time-code field split into visible slots. Paste works, and the underlying input keeps mobile numeric keyboards and password managers working.',
+const meta = preview
+  .type<{
+    args: {
+      maxLength?: number;
+      disabled?: boolean;
+      pattern?: string;
+      containerClassName?: string;
+    };
+  }>()
+  .meta({
+    title: 'Components/Input OTP',
+    component: InputOTP,
+    subcomponents: { InputOTPGroup, InputOTPSlot, InputOTPSeparator },
+    tags: ['autodocs'],
+    parameters: {
+      docs: {
+        description: {
+          component:
+            'A one-time-code field split into visible slots. Paste works, and the underlying input keeps mobile numeric keyboards and password managers working.',
+        },
       },
     },
-  },
-  argTypes: {
-    maxLength: {
-      control: { type: 'number', min: 1, max: 8 },
-      description: 'Number of digits.',
-      table: { category: 'Behaviour' },
+    argTypes: {
+      maxLength: {
+        control: { type: 'number', min: 1, max: 8 },
+        description: 'Number of digits.',
+        table: { category: 'Behaviour' },
+      },
+      disabled: { control: 'boolean', table: { category: 'State' } },
+      pattern: {
+        control: 'text',
+        description: 'Regex the value must match, e.g. `^[0-9]+$`.',
+        table: { category: 'Validation' },
+      },
+      containerClassName: { control: 'text', table: { category: 'Styling' } },
     },
-    disabled: { control: 'boolean', table: { category: 'State' } },
-    pattern: {
-      control: 'text',
-      description: 'Regex the value must match, e.g. `^[0-9]+$`.',
-      table: { category: 'Validation' },
-    },
-    containerClassName: { control: 'text', table: { category: 'Styling' } },
-  },
-  args: { maxLength: 6, disabled: false },
-});
+    args: { maxLength: 6, disabled: false, children: null },
+  });
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.

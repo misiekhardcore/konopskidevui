@@ -8,20 +8,33 @@ import {
   ChartTooltipContent,
 } from './chart';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
+const data = [
+  { month: 'Jan', desktop: 186, mobile: 80 },
+  { month: 'Feb', desktop: 305, mobile: 200 },
+  { month: 'Mar', desktop: 237, mobile: 120 },
+  { month: 'Apr', desktop: 73, mobile: 190 },
+];
+
+const config = {
+  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
+  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
+};
+
 /**
  * `config` and `children` are required props with no meaningful control (one is
- * an object, the other is a chart), so this meta is intentionally untyped
- * against the component.
+ * an object, the other is a chart), so they are fixed in the meta and excluded
+ * from the Controls panel.
  */
 const meta = preview.meta({
   title: 'Components/Chart',
   component: ChartContainer,
   tags: ['autodocs'],
   parameters: {
+    controls: { exclude: ['config', 'children'] },
     docs: {
       description: {
         component:
@@ -36,19 +49,8 @@ const meta = preview.meta({
       table: { category: 'Layout' },
     },
   },
+  args: { config, children: null },
 });
-
-const data = [
-  { month: 'Jan', desktop: 186, mobile: 80 },
-  { month: 'Feb', desktop: 305, mobile: 200 },
-  { month: 'Mar', desktop: 237, mobile: 120 },
-  { month: 'Apr', desktop: 73, mobile: 190 },
-];
-
-const config = {
-  desktop: { label: 'Desktop', color: 'var(--chart-1)' },
-  mobile: { label: 'Mobile', color: 'var(--chart-2)' },
-};
 
 export const BarChartExample = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -88,15 +90,17 @@ export const LineChartExample = meta.story({
  * own stories: `config` and `children` belong to the container, everything else
  * is the part's own business.
  */
-const tooltipMeta = {
-  component: ChartTooltipContent,
-} as const satisfies Partial<Meta<typeof ChartTooltipContent>>;
+const tooltipMeta = { component: ChartTooltipContent } as const;
+const tooltipStory = {
+  story: (input: StoryObj<typeof tooltipMeta>) => meta.story(input as never),
+};
 
-const legendMeta = {
-  component: ChartLegendContent,
-} as const satisfies Partial<Meta<typeof ChartLegendContent>>;
+const legendMeta = { component: ChartLegendContent } as const;
+const legendStory = {
+  story: (input: StoryObj<typeof legendMeta>) => meta.story(input as never),
+};
 
-export const Tooltip = meta.story({
+export const Tooltip = tooltipStory.story({
   args: { indicator: 'dot', hideLabel: false, hideIndicator: false },
   argTypes: {
     indicator: {
@@ -131,7 +135,7 @@ export const Tooltip = meta.story({
   ),
 });
 
-export const Legend = meta.story({
+export const Legend = legendStory.story({
   args: { hideIcon: false, verticalAlign: 'bottom' },
   argTypes: {
     hideIcon: {

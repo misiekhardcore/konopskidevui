@@ -18,7 +18,7 @@ import {
   DropdownMenuTrigger,
 } from './dropdown-menu';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
 import preview from '#.storybook/preview';
@@ -119,15 +119,17 @@ export const Default = meta.story({
   },
 });
 
-const contentMeta = { component: DropdownMenuContent } as const satisfies Partial<
-  Meta<typeof DropdownMenuContent>
->;
-const itemMeta = { component: DropdownMenuItem } as const satisfies Partial<
-  Meta<typeof DropdownMenuItem>
->;
+const contentMeta = { component: DropdownMenuContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
+const itemMeta = { component: DropdownMenuItem } as const;
+const itemStory = {
+  story: (input: StoryObj<typeof itemMeta>) => meta.story(input as never),
+};
 
 /** Where the menu opens, and how far from its trigger. */
-export const Content = meta.story({
+export const Content = contentStory.story({
   args: { align: 'start', sideOffset: 4 },
   parameters: openMenuA11y,
   argTypes: {
@@ -159,7 +161,7 @@ export const Content = meta.story({
 });
 
 /** `inset` lines an item up with the labelled ones; `destructive` is the tinted treatment. */
-export const Item = meta.story({
+export const Item = itemStory.story({
   args: { inset: true, variant: 'default', children: 'Archive' },
   parameters: openMenuA11y,
   argTypes: {
@@ -197,18 +199,22 @@ export const OpenByDefault = meta.story({
   parameters: openMenuA11y,
 });
 
-const checkboxMeta = { component: DropdownMenuCheckboxItem } as const satisfies Partial<
-  Meta<typeof DropdownMenuCheckboxItem>
->;
-const radioMeta = { component: DropdownMenuRadioItem } as const satisfies Partial<
-  Meta<typeof DropdownMenuRadioItem>
->;
-const labelMeta = { component: DropdownMenuLabel } as const satisfies Partial<
-  Meta<typeof DropdownMenuLabel>
->;
-const subTriggerMeta = { component: DropdownMenuSubTrigger } as const satisfies Partial<
-  Meta<typeof DropdownMenuSubTrigger>
->;
+const checkboxMeta = { component: DropdownMenuCheckboxItem } as const;
+const checkboxStory = {
+  story: (input: StoryObj<typeof checkboxMeta>) => meta.story(input as never),
+};
+const radioMeta = { component: DropdownMenuRadioItem } as const;
+const radioStory = {
+  story: (input: StoryObj<typeof radioMeta>) => meta.story(input as never),
+};
+const labelMeta = { component: DropdownMenuLabel } as const;
+const labelStory = {
+  story: (input: StoryObj<typeof labelMeta>) => meta.story(input as never),
+};
+const subTriggerMeta = { component: DropdownMenuSubTrigger } as const;
+const subTriggerStory = {
+  story: (input: StoryObj<typeof subTriggerMeta>) => meta.story(input as never),
+};
 
 function OpenMenuFrame({ children }: { children: ReactNode }) {
   return (
@@ -222,7 +228,7 @@ function OpenMenuFrame({ children }: { children: ReactNode }) {
 }
 
 /** A checkbox row toggles in place and keeps the menu open. */
-export const CheckboxItem = meta.story({
+export const CheckboxItem = checkboxStory.story({
   args: { inset: false, defaultChecked: true, children: 'Show grid' },
   parameters: openMenuA11y,
   argTypes: {
@@ -242,7 +248,7 @@ export const CheckboxItem = meta.story({
 });
 
 /** A radio row needs the group that owns the value. */
-export const RadioItem = meta.story({
+export const RadioItem = radioStory.story({
   args: { inset: false, value: 'weekly', children: 'Weekly' },
   parameters: openMenuA11y,
   argTypes: {
@@ -264,7 +270,7 @@ export const RadioItem = meta.story({
 });
 
 /** The label is a heading, not a disabled row: it takes `inset` and nothing else. */
-export const Label = meta.story({
+export const Label = labelStory.story({
   args: { inset: false, children: 'Frequency' },
   parameters: openMenuA11y,
   argTypes: {
@@ -286,7 +292,7 @@ export const Label = meta.story({
 });
 
 /** `inset` keeps a nested tree aligned with the rows above it. */
-export const SubTrigger = meta.story({
+export const SubTrigger = subTriggerStory.story({
   args: { inset: false, children: 'Share' },
   parameters: openMenuA11y,
   argTypes: {

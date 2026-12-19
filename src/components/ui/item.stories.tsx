@@ -12,7 +12,7 @@ import {
   ItemFooter,
 } from './item';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -66,7 +66,10 @@ const meta = preview.meta({
   },
 });
 
-const mediaMeta = { component: ItemMedia } as const satisfies Partial<Meta<typeof ItemMedia>>;
+const mediaMeta = { component: ItemMedia } as const;
+const mediaStory = {
+  story: (input: StoryObj<typeof mediaMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -133,7 +136,7 @@ export const Size = meta.story({
 });
 
 /** `icon` and `image` media get their own box; the default one hugs whatever you put in it. */
-export const Media = meta.story({
+export const Media = mediaStory.story({
   args: { variant: 'icon' },
   argTypes: {
     variant: {

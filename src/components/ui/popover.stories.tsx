@@ -13,7 +13,7 @@ import {
   PopoverTrigger,
 } from './popover';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -57,9 +57,10 @@ const meta = preview.meta({
   },
 });
 
-const contentMeta = { component: PopoverContent } as const satisfies Partial<
-  Meta<typeof PopoverContent>
->;
+const contentMeta = { component: PopoverContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -89,7 +90,7 @@ export const Default = meta.story({
 });
 
 /** Which edge the panel prefers, and how far it sits from the trigger. */
-export const Placement = meta.story({
+export const Placement = contentStory.story({
   args: { side: 'bottom', align: 'center', sideOffset: 4 },
   argTypes: {
     side: {

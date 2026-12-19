@@ -15,7 +15,7 @@ import {
   useComboboxAnchor,
 } from './combobox';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -72,13 +72,18 @@ const meta = preview.meta({
 });
 
 /** Parts get their own story so their props reach the Controls panel. */
-const inputMeta = { component: ComboboxInput } as const satisfies Partial<
-  Meta<typeof ComboboxInput>
->;
-const contentMeta = { component: ComboboxContent } as const satisfies Partial<
-  Meta<typeof ComboboxContent>
->;
-const chipMeta = { component: ComboboxChip } as const satisfies Partial<Meta<typeof ComboboxChip>>;
+const inputMeta = { component: ComboboxInput } as const;
+const inputStory = {
+  story: (input: StoryObj<typeof inputMeta>) => meta.story(input as never),
+};
+const contentMeta = { component: ComboboxContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
+const chipMeta = { component: ComboboxChip } as const;
+const chipStory = {
+  story: (input: StoryObj<typeof chipMeta>) => meta.story(input as never),
+};
 
 const options = (item: string) => (
   <ComboboxItem key={item} value={item}>
@@ -111,7 +116,7 @@ export const Disabled = meta.story({
 });
 
 /** The trailing affordances are `ComboboxInput` props, not separate parts to wire up. */
-export const InputAffordances = meta.story({
+export const InputAffordances = inputStory.story({
   args: { showTrigger: true, showClear: true },
   argTypes: {
     showTrigger: {
@@ -140,7 +145,7 @@ export const InputAffordances = meta.story({
 });
 
 /** Where the popup opens, and how far from the field it sits. */
-export const ContentPlacement = meta.story({
+export const ContentPlacement = contentStory.story({
   args: { side: 'bottom', align: 'start', sideOffset: 6 },
   argTypes: {
     side: {
@@ -203,7 +208,7 @@ function ChipsExample({ showRemove }: { showRemove: boolean }) {
 }
 
 /** `multiple` puts the selection in chips; `showRemove` decides whether each can be dropped. */
-export const Chips = meta.story({
+export const Chips = chipStory.story({
   args: { showRemove: true },
   argTypes: {
     showRemove: {

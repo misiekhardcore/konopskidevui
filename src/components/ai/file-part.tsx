@@ -17,10 +17,10 @@ import { Audio } from '../ui/audio';
 import { Button } from '../ui/button';
 import { Video } from '../ui/video';
 
-import type { FileUIPart } from 'ai';
+import type { FileUIPart, ReasoningFileUIPart } from 'ai';
 
-/** The SDK's file part, as `useChat` hands it over. */
-export type FilePartData = FileUIPart;
+/** The SDK's file or reasoning-file part, as `useChat` hands it over. */
+export type FilePartData = FileUIPart | ReasoningFileUIPart;
 
 /** Every user-facing string, so the part can be translated without a fork. */
 export type FilePartLabels = {
@@ -84,11 +84,11 @@ const NO_RENDITION_HEIGHT = 0;
 type MediaKind = 'image' | 'audio' | 'video' | 'file';
 
 function mediaKindOf(mediaType: string): MediaKind {
-  const type = mediaType.split(';')[0].trim().toLowerCase();
+  const family = mediaType.split(';')[0].trim().toLowerCase().split('/')[0];
 
-  if (type.startsWith('image/')) return 'image';
-  if (type.startsWith('audio/')) return 'audio';
-  if (type.startsWith('video/')) return 'video';
+  if (family === 'image') return 'image';
+  if (family === 'audio') return 'audio';
+  if (family === 'video') return 'video';
 
   return 'file';
 }
@@ -111,7 +111,7 @@ function mediaNameOf(mediaType: string, labels: FilePartLabels): string {
 
 /** The part's filename, or the media type read out, so a name is never blank. */
 function nameOf(part: FilePartData, labels: FilePartLabels): string {
-  const filename = part.filename?.trim();
+  const filename = 'filename' in part ? part.filename?.trim() : undefined;
 
   return filename || mediaNameOf(part.mediaType, labels);
 }

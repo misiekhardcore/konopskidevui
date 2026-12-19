@@ -1,8 +1,12 @@
 import { ToggleGroup, ToggleGroupItem } from './toggle-group';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 
 import preview from '#.storybook/preview';
+
+type ToggleGroupSingleArgs = Extract<ComponentProps<typeof ToggleGroup>, { type: 'single' }>;
+type ToggleGroupMultipleArgs = Extract<ComponentProps<typeof ToggleGroup>, { type: 'multiple' }>;
 
 const meta = preview.meta({
   title: 'Components/ToggleGroup',
@@ -50,6 +54,7 @@ const meta = preview.meta({
     disabled: { control: 'boolean', table: { category: 'State' } },
   },
   args: {
+    type: 'single',
     variant: 'default',
     size: 'default',
     spacing: 0,
@@ -62,7 +67,12 @@ export const Single = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
-    <ToggleGroup {...args} type="single" defaultValue="center" aria-label="Text alignment">
+    <ToggleGroup
+      {...(args as ToggleGroupSingleArgs)}
+      type="single"
+      defaultValue="center"
+      aria-label="Text alignment"
+    >
       <ToggleGroupItem value="left" aria-label="Align left">
         L
       </ToggleGroupItem>
@@ -77,9 +87,10 @@ export const Single = meta.story({
 });
 
 export const Multiple = meta.story({
+  args: { type: 'multiple' },
   render: (args) => (
     <ToggleGroup
-      {...args}
+      {...(args as ToggleGroupMultipleArgs)}
       type="multiple"
       defaultValue={['bold', 'italic']}
       aria-label="Formatting"
@@ -106,7 +117,7 @@ export const Spacing = meta.story({
     <div className="flex flex-col gap-6">
       {[0, 2].map((spacing) => (
         <ToggleGroup
-          {...args}
+          {...(args as ToggleGroupSingleArgs)}
           key={spacing}
           spacing={spacing}
           type="single"
@@ -134,12 +145,13 @@ export const Vertical = meta.story({
   render: Single.input.render,
 });
 
-const itemMeta = { component: ToggleGroupItem } as const satisfies Partial<
-  Meta<typeof ToggleGroupItem>
->;
+const itemMeta = { component: ToggleGroupItem } as const;
+const itemStory = {
+  story: (input: StoryObj<typeof itemMeta>) => meta.story(input as never),
+};
 
 /** An item inherits the group's variant and size unless it sets its own. */
-export const Item = meta.story({
+export const Item = itemStory.story({
   args: { variant: 'default', size: 'default', value: 'left' },
   argTypes: {
     variant: {

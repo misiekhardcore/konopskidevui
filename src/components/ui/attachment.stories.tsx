@@ -10,7 +10,7 @@ import {
   AttachmentTrigger,
 } from './attachment';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -64,12 +64,14 @@ const meta = preview.meta({
   },
 });
 
-const mediaMeta = { component: AttachmentMedia } as const satisfies Partial<
-  Meta<typeof AttachmentMedia>
->;
-const actionMeta = { component: AttachmentAction } as const satisfies Partial<
-  Meta<typeof AttachmentAction>
->;
+const mediaMeta = { component: AttachmentMedia } as const;
+const mediaStory = {
+  story: (input: StoryObj<typeof mediaMeta>) => meta.story(input as never),
+};
+const actionMeta = { component: AttachmentAction } as const;
+const actionStory = {
+  story: (input: StoryObj<typeof actionMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -153,7 +155,7 @@ export const Sizes = meta.story({
 });
 
 /** `icon` frames a glyph; `image` lets a thumbnail fill the box instead. */
-export const Media = meta.story({
+export const Media = mediaStory.story({
   args: { variant: 'icon' },
   argTypes: {
     variant: {
@@ -178,7 +180,7 @@ export const Media = meta.story({
 });
 
 /** The action is a `Button`, so it takes its variants and the compact icon sizes. */
-export const Action = meta.story({
+export const Action = actionStory.story({
   args: { variant: 'ghost', size: 'icon-xs' },
   argTypes: {
     variant: {

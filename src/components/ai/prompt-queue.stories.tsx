@@ -3,9 +3,9 @@ import { expect, fn, screen, userEvent, within } from 'storybook/test';
 
 import { PromptQueue, type PromptQueueItem, type PromptQueueProps } from './prompt-queue';
 
-import type { Meta, StoryObj } from '@storybook/react-vite';
+import preview from '#.storybook/preview';
 
-const meta = {
+const meta = preview.meta({
   title: 'AI/PromptQueue',
   component: PromptQueue,
   tags: ['autodocs'],
@@ -49,10 +49,7 @@ const meta = {
     onRemove: fn(),
     onSendNow: fn(),
   },
-} satisfies Meta<typeof PromptQueue>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * The app owns the queue, so the playground keeps the items in state and applies
@@ -89,7 +86,7 @@ function QueuePlayground({ items: initialItems, paused, ...args }: PromptQueuePr
 }
 
 /** Collapsed, the queue shows the next two items and the count. */
-export const Collapsed: Story = {
+export const Collapsed = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => <QueuePlayground {...args} />,
@@ -101,10 +98,10 @@ export const Collapsed: Story = {
     await expect(canvas.getByText('Summarise the latest release notes.')).toBeInTheDocument();
     await expect(canvas.queryByText('Draft a reply to the design review comment.')).toBeNull();
   },
-};
+});
 
 /** Expanded, the queue shows the rest and scrolls when there are more than five. */
-export const Expanded: Story = {
+export const Expanded = meta.story({
   render: (args) => <QueuePlayground {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -118,10 +115,10 @@ export const Expanded: Story = {
     const list = canvasElement.querySelector('[data-slot="prompt-queue-list"]');
     await expect(list).toHaveClass('overflow-y-auto');
   },
-};
+});
 
 /** An item being sent shows a spinner instead of the drag handle and hides its menu. */
-export const InProgress: Story = {
+export const InProgress = meta.story({
   args: {
     items: [
       { id: '1', text: 'Summarise the latest release notes.' },
@@ -144,10 +141,10 @@ export const InProgress: Story = {
       }),
     ).toBeNull();
   },
-};
+});
 
 /** A paused queue says so and shows Resume; only Resume starts it. */
-export const Paused: Story = {
+export const Paused = meta.story({
   args: { paused: true },
   render: (args) => <QueuePlayground {...args} />,
   play: async ({ args, canvasElement }) => {
@@ -158,10 +155,10 @@ export const Paused: Story = {
 
     await expect(args.onResume).toHaveBeenCalledOnce();
   },
-};
+});
 
 /** The menu opens from the keyboard and Edit turns the item into an inline editor. */
-export const Editing: Story = {
+export const Editing = meta.story({
   render: (args) => <QueuePlayground {...args} />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -189,19 +186,19 @@ export const Editing: Story = {
       'Rewrite the release notes.',
     );
   },
-};
+});
 
 /** An empty queue renders nothing, so it can sit above every composer. */
-export const Empty: Story = {
+export const Empty = meta.story({
   args: { items: [] },
   render: (args) => <QueuePlayground {...args} />,
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('[data-slot="prompt-queue"]')).toBeNull();
   },
-};
+});
 
 /** Send now and Remove publish their ids to the app. */
-export const MenuActions: Story = {
+export const MenuActions = meta.story({
   render: (args) => <QueuePlayground {...args} />,
   play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
@@ -220,10 +217,10 @@ export const MenuActions: Story = {
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Remove' }));
     await expect(args.onRemove).toHaveBeenCalledWith('2');
   },
-};
+});
 
 /** Every string is a label, so the queue can be translated. */
-export const CustomLabels: Story = {
+export const CustomLabels = meta.story({
   args: {
     labels: {
       queue: 'Kolejka',
@@ -244,4 +241,4 @@ export const CustomLabels: Story = {
     await expect(canvas.getByText('6 w kolejce')).toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Pokaż całą kolejkę' })).toBeInTheDocument();
   },
-};
+});

@@ -9,7 +9,7 @@ import {
   CodeBlockFooter,
 } from './code-block';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -52,15 +52,18 @@ const meta = preview.meta({
   },
 });
 
-const contentMeta = { component: CodeBlockContent } as const satisfies Partial<
-  Meta<typeof CodeBlockContent>
->;
-const copyMeta = { component: CodeBlockCopyButton } as const satisfies Partial<
-  Meta<typeof CodeBlockCopyButton>
->;
-const lineMeta = { component: CodeBlockLine } as const satisfies Partial<
-  Meta<typeof CodeBlockLine>
->;
+const contentMeta = { component: CodeBlockContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
+const copyMeta = { component: CodeBlockCopyButton } as const;
+const copyStory = {
+  story: (input: StoryObj<typeof copyMeta>) => meta.story(input as never),
+};
+const lineMeta = { component: CodeBlockLine } as const;
+const lineStory = {
+  story: (input: StoryObj<typeof lineMeta>) => meta.story(input as never),
+};
 
 const snippet = `export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -83,7 +86,7 @@ export const Default = meta.story({
 });
 
 /** `lineNumbers` and `wrap` are the two layout decisions; `startLine` numbers a fragment. */
-export const Content = meta.story({
+export const Content = contentStory.story({
   args: { lineNumbers: true, wrap: false, startLine: 1 },
   argTypes: {
     lineNumbers: {
@@ -114,7 +117,7 @@ export const Content = meta.story({
 });
 
 /** The copy button reports its own state, so the story can show both weights. */
-export const CopyButton = meta.story({
+export const CopyButton = copyStory.story({
   args: { value: snippet, variant: 'ghost', size: 'icon-xs' },
   argTypes: {
     value: {
@@ -148,7 +151,7 @@ export const CopyButton = meta.story({
 });
 
 /** The diff variants tint a line; they are line decorations, not a diff engine. */
-export const DiffLines = meta.story({
+export const DiffLines = lineStory.story({
   args: { variant: 'default', children: 'unchanged line' },
   argTypes: {
     variant: {

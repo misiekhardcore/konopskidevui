@@ -8,7 +8,7 @@ import {
   PaginationPrevious,
 } from './pagination';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 import type * as React from 'react';
 
 import preview from '#.storybook/preview';
@@ -39,15 +39,18 @@ const meta = preview.meta({
   args: {},
 });
 
-const linkMeta = { component: PaginationLink } as const satisfies Partial<
-  Meta<typeof PaginationLink>
->;
-const previousMeta = { component: PaginationPrevious } as const satisfies Partial<
-  Meta<typeof PaginationPrevious>
->;
-const nextMeta = { component: PaginationNext } as const satisfies Partial<
-  Meta<typeof PaginationNext>
->;
+const linkMeta = { component: PaginationLink } as const;
+const linkStory = {
+  story: (input: StoryObj<typeof linkMeta>) => meta.story(input as never),
+};
+const previousMeta = { component: PaginationPrevious } as const;
+const previousStory = {
+  story: (input: StoryObj<typeof previousMeta>) => meta.story(input as never),
+};
+const nextMeta = { component: PaginationNext } as const;
+const nextStory = {
+  story: (input: StoryObj<typeof nextMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -80,7 +83,7 @@ export const Default = meta.story({
 });
 
 /** `isActive` marks the current page and sets `aria-current`; `size` is the numeral box. */
-export const Link = meta.story({
+export const Link = linkStory.story({
   args: { isActive: true, size: 'icon', children: '2' },
   argTypes: {
     isActive: {
@@ -123,7 +126,7 @@ export const Link = meta.story({
 });
 
 /** The arrows carry a visible label; `text` is for a locale that needs another word. */
-export const PreviousLabel = meta.story({
+export const PreviousLabel = previousStory.story({
   args: { text: 'Previous' },
   argTypes: {
     text: {
@@ -143,7 +146,7 @@ export const PreviousLabel = meta.story({
   ),
 });
 
-export const NextLabel = meta.story({
+export const NextLabel = nextStory.story({
   args: { text: 'Next' },
   argTypes: {
     text: { control: 'text', table: { category: 'Content', defaultValue: { summary: 'Next' } } },

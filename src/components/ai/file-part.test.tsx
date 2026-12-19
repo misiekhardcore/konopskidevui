@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { filePart, fileParts } from '../../testing/ai-parts';
+import { filePart, fileParts, reasoningFilePart } from '../../testing/ai-parts';
 import { FilePart } from './file-part';
 
 import type { FilePartData } from './file-part';
@@ -55,6 +55,15 @@ describe('FilePart', () => {
     render(<FilePart part={part} />);
 
     expect(screen.getByRole('img', { name: 'PNG image' })).toBeInTheDocument();
+  });
+
+  it('renders a reasoning-file part from its media type', () => {
+    render(<FilePart part={reasoningFilePart} />);
+
+    expect(screen.getByRole('img', { name: 'PNG image' })).toHaveAttribute(
+      'src',
+      reasoningFilePart.url,
+    );
   });
 
   it('plays an audio part in the audio bar, named after the file', () => {

@@ -9,7 +9,7 @@ import {
   TraceCollapsibleContent,
 } from './trace';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -40,7 +40,10 @@ const meta = preview.meta({
   args: {},
 });
 
-const lineMeta = { component: TraceLine } as const satisfies Partial<Meta<typeof TraceLine>>;
+const lineMeta = { component: TraceLine } as const;
+const lineStory = {
+  story: (input: StoryObj<typeof lineMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -70,7 +73,7 @@ export const Default = meta.story({
 });
 
 /** The three statuses: running shimmers, error tints, pending fades. */
-export const Statuses = meta.story({
+export const Statuses = lineStory.story({
   args: { status: 'running' },
   argTypes: {
     status: {
@@ -97,12 +100,13 @@ export const Statuses = meta.story({
   ),
 });
 
-const collapsibleMeta = { component: TraceCollapsible } as const satisfies Partial<
-  Meta<typeof TraceCollapsible>
->;
+const collapsibleMeta = { component: TraceCollapsible } as const;
+const collapsibleStory = {
+  story: (input: StoryObj<typeof collapsibleMeta>) => meta.story(input as never),
+};
 
 /** The collapsible is a real disclosure: the trigger carries the state and the detail follows. */
-export const Collapsible = meta.story({
+export const Collapsible = collapsibleStory.story({
   args: { defaultOpen: true },
   argTypes: {
     defaultOpen: {

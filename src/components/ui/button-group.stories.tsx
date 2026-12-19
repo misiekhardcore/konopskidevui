@@ -1,7 +1,7 @@
 import { Button } from './button';
 import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from './button-group';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -30,12 +30,14 @@ const meta = preview.meta({
   args: { orientation: 'horizontal' },
 });
 
-const textMeta = { component: ButtonGroupText } as const satisfies Partial<
-  Meta<typeof ButtonGroupText>
->;
-const separatorMeta = { component: ButtonGroupSeparator } as const satisfies Partial<
-  Meta<typeof ButtonGroupSeparator>
->;
+const textMeta = { component: ButtonGroupText } as const;
+const textStory = {
+  story: (input: StoryObj<typeof textMeta>) => meta.story(input as never),
+};
+const separatorMeta = { component: ButtonGroupSeparator } as const;
+const separatorStory = {
+  story: (input: StoryObj<typeof separatorMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -56,7 +58,7 @@ export const Vertical = meta.story({
 });
 
 /** `ButtonGroupText` is the label half of a split control: a value next to its actions. */
-export const Text = meta.story({
+export const Text = textStory.story({
   args: { children: 'https://konopski.dev' },
   argTypes: {
     children: { control: 'text', table: { category: 'Content' } },
@@ -89,7 +91,7 @@ export const TextAsLink = meta.story({
 });
 
 /** A separator divides two actions that are related but not the same choice. */
-export const Separator = meta.story({
+export const Separator = separatorStory.story({
   args: { orientation: 'vertical' },
   argTypes: {
     orientation: {

@@ -3,7 +3,7 @@ import { CalendarDay, type DateRange } from 'react-day-picker';
 
 import { Calendar, CalendarDayButton } from './calendar';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -174,15 +174,16 @@ export const DisabledDays = meta.story({
   ),
 });
 
-const dayButtonMeta = { component: CalendarDayButton } as const satisfies Partial<
-  Meta<typeof CalendarDayButton>
->;
+const dayButtonMeta = { component: CalendarDayButton } as const;
+const dayButtonStory = {
+  story: (input: StoryObj<typeof dayButtonMeta>) => meta.story(input as never),
+};
 
 /**
  * The cell the grid renders. `locale` only decides how the date is spelled in
  * `data-day`; the calendar passes `day` and `modifiers` to it.
  */
-export const DayButton = meta.story({
+export const DayButton = dayButtonStory.story({
   args: {
     day: new CalendarDay(new Date(2026, 10, 3), new Date(2026, 10, 1)),
     modifiers: { selected: true },

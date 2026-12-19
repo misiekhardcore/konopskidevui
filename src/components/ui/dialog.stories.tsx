@@ -15,7 +15,7 @@ import {
 } from './dialog';
 import { Input } from './input';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -105,12 +105,13 @@ export const OpenByDefault = meta.story({
   render: Default.input.render,
 });
 
-const contentMeta = { component: DialogContent } as const satisfies Partial<
-  Meta<typeof DialogContent>
->;
+const contentMeta = { component: DialogContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
 
 /** `variant="bare"` drops the card chrome and the entrance animation. */
-export const ContentVariant = meta.story({
+export const ContentVariant = contentStory.story({
   args: { variant: 'default', showOverlay: true },
   argTypes: {
     variant: {
@@ -149,12 +150,13 @@ export const ContentVariant = meta.story({
   ),
 });
 
-const footerMeta = { component: DialogFooter } as const satisfies Partial<
-  Meta<typeof DialogFooter>
->;
+const footerMeta = { component: DialogFooter } as const;
+const footerStory = {
+  story: (input: StoryObj<typeof footerMeta>) => meta.story(input as never),
+};
 
 /** `DialogFooter` can carry its own close button, which is the destructive-action layout. */
-export const FooterClose = meta.story({
+export const FooterClose = footerStory.story({
   args: { showCloseButton: true },
   argTypes: {
     showCloseButton: {

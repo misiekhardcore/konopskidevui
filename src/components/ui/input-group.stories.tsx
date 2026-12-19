@@ -10,7 +10,7 @@ import {
 } from './input-group';
 import { Kbd } from './kbd';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -46,13 +46,15 @@ const meta = preview.meta({
  * against a local meta that is never exported — the sidebar and the docs page
  * stay on `Components/InputGroup`.
  */
-const addonMeta = { component: InputGroupAddon } as const satisfies Partial<
-  Meta<typeof InputGroupAddon>
->;
+const addonMeta = { component: InputGroupAddon } as const;
+const addonStory = {
+  story: (input: StoryObj<typeof addonMeta>) => meta.story(input as never),
+};
 
-const buttonMeta = { component: InputGroupButton } as const satisfies Partial<
-  Meta<typeof InputGroupButton>
->;
+const buttonMeta = { component: InputGroupButton } as const;
+const buttonStory = {
+  story: (input: StoryObj<typeof buttonMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -71,7 +73,7 @@ export const Default = meta.story({
 });
 
 /** Where an addon sits: before the control, after it, or on a row of its own. */
-export const Addon = meta.story({
+export const Addon = addonStory.story({
   args: { align: 'inline-start' },
   argTypes: {
     align: {
@@ -111,7 +113,7 @@ export const Addon = meta.story({
 });
 
 /** The trailing affordance. `xs` and `icon-xs` keep the group at its 40px height. */
-export const AddonButton = meta.story({
+export const AddonButton = buttonStory.story({
   args: { variant: 'ghost', size: 'xs' },
   argTypes: {
     variant: {

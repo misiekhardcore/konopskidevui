@@ -8,7 +8,7 @@ import {
   BreadcrumbEllipsis,
 } from './breadcrumb';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -38,12 +38,14 @@ const meta = preview.meta({
   args: {},
 });
 
-const linkMeta = { component: BreadcrumbLink } as const satisfies Partial<
-  Meta<typeof BreadcrumbLink>
->;
-const separatorMeta = { component: BreadcrumbSeparator } as const satisfies Partial<
-  Meta<typeof BreadcrumbSeparator>
->;
+const linkMeta = { component: BreadcrumbLink } as const;
+const linkStory = {
+  story: (input: StoryObj<typeof linkMeta>) => meta.story(input as never),
+};
+const separatorMeta = { component: BreadcrumbSeparator } as const;
+const separatorStory = {
+  story: (input: StoryObj<typeof separatorMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -94,7 +96,7 @@ export const WithEllipsis = meta.story({
 });
 
 /** `asChild` lets the crumb be a router link, which is what Next.js needs. */
-export const LinkAsChild = meta.story({
+export const LinkAsChild = linkStory.story({
   args: { asChild: true, children: 'Articles' },
   argTypes: {
     asChild: {
@@ -119,7 +121,7 @@ export const LinkAsChild = meta.story({
 });
 
 /** The separator defaults to a chevron; `children` swaps it for any glyph. */
-export const Separator = meta.story({
+export const Separator = separatorStory.story({
   args: { children: '/' },
   argTypes: {
     children: {

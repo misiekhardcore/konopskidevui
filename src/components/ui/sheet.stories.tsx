@@ -10,7 +10,7 @@ import {
   SheetDescription,
 } from './sheet';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -54,9 +54,10 @@ const meta = preview.meta({
   },
 });
 
-const contentMeta = { component: SheetContent } as const satisfies Partial<
-  Meta<typeof SheetContent>
->;
+const contentMeta = { component: SheetContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -88,7 +89,7 @@ export const Default = meta.story({
  * The four edges. `right` is the default because reading order starts there;
  * `bottom` is the touch-first one.
  */
-export const Side = meta.story({
+export const Side = contentStory.story({
   args: { side: 'right', showCloseButton: true },
   argTypes: {
     side: {

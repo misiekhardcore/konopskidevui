@@ -5,7 +5,7 @@ import { sourceParts } from '../../testing/ai-parts';
 import { CitationMarker, Sources } from './citations';
 
 import type { CitationRender, DocumentHref } from './citations';
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -105,12 +105,13 @@ export const CustomMarker = meta.story({
   },
 });
 
-const sourcesMeta = {
-  component: Sources,
-} as const satisfies Partial<Meta<typeof Sources>>;
+const sourcesMeta = { component: Sources } as const;
+const sourcesStory = {
+  story: (input: StoryObj<typeof sourcesMeta>) => meta.story(input as never),
+};
 
 /** The message's sources: one entry per source, in arrival order, numbered from one. */
-export const List = meta.story({
+export const List = sourcesStory.story({
   // The one composition Chromatic snapshots for the citation family.
   parameters: { chromatic: { disableSnapshot: false } },
   args: { parts: [sourceParts.url, sourceParts.document, { ...sourceParts.url }] },
@@ -129,7 +130,7 @@ export const List = meta.story({
 });
 
 /** The list takes the same marker override the response uses. */
-export const CustomMarkers = meta.story({
+export const CustomMarkers = sourcesStory.story({
   args: {
     parts: [sourceParts.url],
     renderMarker: (citation) => <span className="text-xs">{`marker ${citation.marker}`}</span>,
@@ -141,7 +142,7 @@ export const CustomMarkers = meta.story({
 });
 
 /** The list takes the same resolver, so its document markers download too. */
-export const DocumentDownloads = meta.story({
+export const DocumentDownloads = sourcesStory.story({
   args: { parts: [sourceParts.url, sourceParts.document], documentHref: servedDocuments },
   render: (args) => <Sources {...args} />,
   play: async ({ canvasElement }) => {
@@ -160,7 +161,7 @@ export const DocumentDownloads = meta.story({
 });
 
 /** With nothing cited the list renders nothing, so it can be mounted unconditionally. */
-export const NothingCited = meta.story({
+export const NothingCited = sourcesStory.story({
   args: { parts: [] },
   render: (args) => <Sources {...args} />,
   play: async ({ canvasElement }) => {

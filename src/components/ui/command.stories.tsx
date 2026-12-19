@@ -11,7 +11,7 @@ import {
   CommandShortcut,
 } from './command';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -122,12 +122,13 @@ export const WithButton = meta.story({
   ),
 });
 
-const dialogMeta = { component: CommandDialog } as const satisfies Partial<
-  Meta<typeof CommandDialog>
->;
+const dialogMeta = { component: CommandDialog } as const;
+const dialogStory = {
+  story: (input: StoryObj<typeof dialogMeta>) => meta.story(input as never),
+};
 
 /** The dialog's own props: the accessible name, the description, and its close button. */
-export const Dialog = meta.story({
+export const Dialog = dialogStory.story({
   args: {
     title: 'Command palette',
     description: 'Search for a command to run.',

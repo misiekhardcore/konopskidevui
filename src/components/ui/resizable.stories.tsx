@@ -1,6 +1,6 @@
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from './resizable';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -31,9 +31,10 @@ const meta = preview.meta({
   },
 });
 
-const handleMeta = { component: ResizableHandle } as const satisfies Partial<
-  Meta<typeof ResizableHandle>
->;
+const handleMeta = { component: ResizableHandle } as const;
+const handleStory = {
+  story: (input: StoryObj<typeof handleMeta>) => meta.story(input as never),
+};
 
 const panels = (
   <>
@@ -58,7 +59,7 @@ export const Default = meta.story({
 });
 
 /** `withHandle` adds the grip; without it the splitter is a bare 1px rule. */
-export const Handle = meta.story({
+export const Handle = handleStory.story({
   args: { withHandle: true },
   argTypes: {
     withHandle: {

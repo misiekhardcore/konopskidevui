@@ -9,7 +9,7 @@ import {
   NavigationMenuViewport,
 } from './navigation-menu';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -64,9 +64,10 @@ const meta = preview.meta({
   },
 });
 
-const triggerMeta = { component: NavigationMenuTrigger } as const satisfies Partial<
-  Meta<typeof NavigationMenuTrigger>
->;
+const triggerMeta = { component: NavigationMenuTrigger } as const;
+const triggerStory = {
+  story: (input: StoryObj<typeof triggerMeta>) => meta.story(input as never),
+};
 
 const menu = (viewport: boolean) => (
   <NavigationMenu viewport={viewport}>
@@ -109,7 +110,7 @@ export const WithoutViewport = meta.story({
 });
 
 /** The trigger is a button with a disclosure chevron; the label is its only content. */
-export const Trigger = meta.story({
+export const Trigger = triggerStory.story({
   args: { children: 'Articles' },
   parameters: {
     a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },

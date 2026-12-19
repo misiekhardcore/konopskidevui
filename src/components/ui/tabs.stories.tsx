@@ -2,7 +2,7 @@ import { expect, userEvent } from 'storybook/test';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './tabs';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -66,10 +66,13 @@ export const Default = meta.story({
   },
 });
 
-const listMeta = { component: TabsList } as const satisfies Partial<Meta<typeof TabsList>>;
+const listMeta = { component: TabsList } as const;
+const listStory = {
+  story: (input: StoryObj<typeof listMeta>) => meta.story(input as never),
+};
 
 /** The list has two surfaces: the filled default and the underlined `line`. */
-export const ListVariant = meta.story({
+export const ListVariant = listStory.story({
   args: { variant: 'default' },
   argTypes: {
     variant: {

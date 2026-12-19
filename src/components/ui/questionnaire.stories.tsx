@@ -16,7 +16,7 @@ import {
   QuestionnaireTitle,
 } from './questionnaire';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -72,12 +72,14 @@ const meta = preview.meta({
   },
 });
 
-const nextMeta = { component: QuestionnaireNext } as const satisfies Partial<
-  Meta<typeof QuestionnaireNext>
->;
-const submitMeta = { component: QuestionnaireSubmit } as const satisfies Partial<
-  Meta<typeof QuestionnaireSubmit>
->;
+const nextMeta = { component: QuestionnaireNext } as const;
+const nextStory = {
+  story: (input: StoryObj<typeof nextMeta>) => meta.story(input as never),
+};
+const submitMeta = { component: QuestionnaireSubmit } as const;
+const submitStory = {
+  story: (input: StoryObj<typeof submitMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -145,7 +147,7 @@ export const FinalStep = meta.story({
 });
 
 /** The step buttons take the same variants and sizes as `Button`. */
-export const NextButton = meta.story({
+export const NextButton = nextStory.story({
   args: { variant: 'default', size: 'default', children: 'Next' },
   argTypes: {
     variant: {
@@ -182,9 +184,9 @@ export const NextButton = meta.story({
 });
 
 /** Submit is the completion affordance; it is what the last step should end on. */
-export const SubmitButton = meta.story({
+export const SubmitButton = submitStory.story({
   args: { variant: 'default', size: 'default', children: 'Finish' },
-  argTypes: NextButton.input.argTypes,
+  argTypes: (NextButton.input as unknown as StoryObj<typeof nextMeta>).argTypes,
   render: ({ children, ...args }) => (
     <Questionnaire
       className="w-96"

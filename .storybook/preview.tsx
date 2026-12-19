@@ -22,8 +22,7 @@ import './preview.css';
 const isEmptyMember = (value: unknown) => value === null || value === undefined;
 
 // `VariantProps` from class-variance-authority types every variant as
-// `… | null`, and `shouldRemoveUndefinedFromOptional` only drops the
-// `undefined`. Docgen therefore reports a `null` union member, which surfaces
+// `… | null`, and docgen can report that `null` union member. It would surface
 // as an empty choice in each control and as `null` in the type column of the
 // props table. Strip it before `inferControls` builds `options` from
 // `type.value`, so the component's type stays the single source of truth.

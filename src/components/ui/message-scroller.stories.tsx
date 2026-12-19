@@ -7,7 +7,7 @@ import {
   MessageScrollerButton,
 } from './message-scroller';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -36,12 +36,14 @@ const meta = preview.meta({
   args: {},
 });
 
-const buttonMeta = { component: MessageScrollerButton } as const satisfies Partial<
-  Meta<typeof MessageScrollerButton>
->;
-const itemMeta = { component: MessageScrollerItem } as const satisfies Partial<
-  Meta<typeof MessageScrollerItem>
->;
+const buttonMeta = { component: MessageScrollerButton } as const;
+const buttonStory = {
+  story: (input: StoryObj<typeof buttonMeta>) => meta.story(input as never),
+};
+const itemMeta = { component: MessageScrollerItem } as const;
+const itemStory = {
+  story: (input: StoryObj<typeof itemMeta>) => meta.story(input as never),
+};
 
 const items = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
 
@@ -67,7 +69,7 @@ export const Default = meta.story({
 });
 
 /** The jump button can point either way and borrows the `Button` scale. */
-export const Button = meta.story({
+export const Button = buttonStory.story({
   args: { direction: 'end', variant: 'secondary', size: 'icon-sm' },
   argTypes: {
     direction: {
@@ -107,7 +109,7 @@ export const Button = meta.story({
 });
 
 /** `scrollAnchor` marks the item the scroller keeps pinned; there is one per list. */
-export const Anchor = meta.story({
+export const Anchor = itemStory.story({
   args: { scrollAnchor: true },
   argTypes: {
     scrollAnchor: {

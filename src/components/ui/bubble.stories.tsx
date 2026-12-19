@@ -1,6 +1,6 @@
 import { BubbleGroup, Bubble, BubbleContent, BubbleReactions } from './bubble';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -38,9 +38,10 @@ const meta = preview.meta({
   },
 });
 
-const reactionsMeta = { component: BubbleReactions } as const satisfies Partial<
-  Meta<typeof BubbleReactions>
->;
+const reactionsMeta = { component: BubbleReactions } as const;
+const reactionsStory = {
+  story: (input: StoryObj<typeof reactionsMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -74,7 +75,7 @@ export const Variants = meta.story({
 });
 
 /** Reactions hang off an edge of the bubble; `top` sits over the copy. */
-export const Reactions = meta.story({
+export const Reactions = reactionsStory.story({
   args: { side: 'bottom', align: 'end' },
   argTypes: {
     side: {

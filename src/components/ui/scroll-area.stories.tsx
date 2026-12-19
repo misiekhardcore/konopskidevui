@@ -1,6 +1,6 @@
 import { ScrollArea, ScrollBar } from './scroll-area';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -30,7 +30,10 @@ const meta = preview.meta({
   args: {},
 });
 
-const barMeta = { component: ScrollBar } as const satisfies Partial<Meta<typeof ScrollBar>>;
+const barMeta = { component: ScrollBar } as const;
+const barStory = {
+  story: (input: StoryObj<typeof barMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -49,7 +52,7 @@ export const Default = meta.story({
 });
 
 /** `ScrollBar` has to be rendered by hand for the horizontal axis. */
-export const Horizontal = meta.story({
+export const Horizontal = barStory.story({
   args: { orientation: 'horizontal' },
   argTypes: {
     orientation: {

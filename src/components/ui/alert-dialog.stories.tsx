@@ -16,7 +16,7 @@ import {
 } from './alert-dialog';
 import { Button } from './button';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -63,12 +63,14 @@ const meta = preview.meta({
   },
 });
 
-const contentMeta = { component: AlertDialogContent } as const satisfies Partial<
-  Meta<typeof AlertDialogContent>
->;
-const actionMeta = { component: AlertDialogAction } as const satisfies Partial<
-  Meta<typeof AlertDialogAction>
->;
+const contentMeta = { component: AlertDialogContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
+const actionMeta = { component: AlertDialogAction } as const;
+const actionStory = {
+  story: (input: StoryObj<typeof actionMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -105,7 +107,7 @@ export const Default = meta.story({
 });
 
 /** `sm` narrows the card and stacks the footer buttons into two columns. */
-export const Size = meta.story({
+export const Size = contentStory.story({
   args: { size: 'default' },
   argTypes: {
     size: {
@@ -133,7 +135,7 @@ export const Size = meta.story({
 });
 
 /** The confirm button is a `Button`, so it takes the same variants and sizes. */
-export const Action = meta.story({
+export const Action = actionStory.story({
   args: { variant: 'destructive', size: 'default', children: 'Delete' },
   argTypes: {
     variant: {

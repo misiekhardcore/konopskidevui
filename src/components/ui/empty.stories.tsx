@@ -8,7 +8,7 @@ import {
   EmptyMedia,
 } from './empty';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -31,7 +31,10 @@ const meta = preview.meta({
   args: {},
 });
 
-const mediaMeta = { component: EmptyMedia } as const satisfies Partial<Meta<typeof EmptyMedia>>;
+const mediaMeta = { component: EmptyMedia } as const;
+const mediaStory = {
+  story: (input: StoryObj<typeof mediaMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -51,7 +54,7 @@ export const Default = meta.story({
 });
 
 /** `icon` puts the glyph in a tinted tile; the default variant hugs it instead. */
-export const Media = meta.story({
+export const Media = mediaStory.story({
   args: { variant: 'icon' },
   argTypes: {
     variant: {

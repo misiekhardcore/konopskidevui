@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from './card';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -131,11 +131,17 @@ export const Interactive = meta.story({
   ),
 });
 
-const imageMeta = { component: CardImage } as const satisfies Partial<Meta<typeof CardImage>>;
-const titleMeta = { component: CardTitle } as const satisfies Partial<Meta<typeof CardTitle>>;
+const imageMeta = { component: CardImage } as const;
+const imageStory = {
+  story: (input: StoryObj<typeof imageMeta>) => meta.story(input as never),
+};
+const titleMeta = { component: CardTitle } as const;
+const titleStory = {
+  story: (input: StoryObj<typeof titleMeta>) => meta.story(input as never),
+};
 
 /** The aspect box is what reserves the media's space before it loads. */
-export const ImageAspect = meta.story({
+export const ImageAspect = imageStory.story({
   args: { aspect: 'aspect-video', children: null },
   argTypes: {
     children: { control: false, table: { category: 'Content' } },
@@ -165,7 +171,7 @@ export const ImageAspect = meta.story({
 });
 
 /** `asChild` lets the title be the heading level the page outline needs. */
-export const TitleAsChild = meta.story({
+export const TitleAsChild = titleStory.story({
   args: { asChild: true, children: 'Designing with tokens' },
   argTypes: {
     asChild: {

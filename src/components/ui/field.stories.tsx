@@ -12,7 +12,7 @@ import {
 } from './field';
 import { Input } from './input';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -55,11 +55,18 @@ const meta = preview.meta({
 });
 
 /** A part's props reach the Controls panel only through its own story. */
-const legendMeta = { component: FieldLegend } as const satisfies Partial<Meta<typeof FieldLegend>>;
-const separatorMeta = { component: FieldSeparator } as const satisfies Partial<
-  Meta<typeof FieldSeparator>
->;
-const errorMeta = { component: FieldError } as const satisfies Partial<Meta<typeof FieldError>>;
+const legendMeta = { component: FieldLegend } as const;
+const legendStory = {
+  story: (input: StoryObj<typeof legendMeta>) => meta.story(input as never),
+};
+const separatorMeta = { component: FieldSeparator } as const;
+const separatorStory = {
+  story: (input: StoryObj<typeof separatorMeta>) => meta.story(input as never),
+};
+const errorMeta = { component: FieldError } as const;
+const errorStory = {
+  story: (input: StoryObj<typeof errorMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -121,7 +128,7 @@ export const Responsive = meta.story({
 });
 
 /** `FieldLegend` is a legend by default; `variant="label"` is the inline form heading. */
-export const Legend = meta.story({
+export const Legend = legendStory.story({
   args: { variant: 'legend', children: 'Account' },
   argTypes: {
     variant: {
@@ -147,7 +154,7 @@ export const Legend = meta.story({
 });
 
 /** With `children`, the separator changes state and renders a label in the middle of the rule. */
-export const Separator = meta.story({
+export const Separator = separatorStory.story({
   args: { children: 'or continue with' },
   argTypes: {
     children: { control: 'text', table: { category: 'Content' } },
@@ -170,7 +177,7 @@ export const Separator = meta.story({
  * `errors` accepts the shape a schema resolver already produces. One message
  * renders as a line, duplicates collapse, and several become a list.
  */
-export const Error = meta.story({
+export const Error = errorStory.story({
   args: {
     errors: [{ message: 'This key expired in March.' }],
   },

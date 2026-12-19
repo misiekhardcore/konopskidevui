@@ -18,7 +18,7 @@ import {
   ContextMenuRadioGroup,
 } from './context-menu';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 
 import preview from '#.storybook/preview';
@@ -68,12 +68,14 @@ const openMenuA11y = {
   a11y: { config: { rules: [{ id: 'aria-hidden-focus', enabled: false }] } },
 };
 
-const itemMeta = { component: ContextMenuItem } as const satisfies Partial<
-  Meta<typeof ContextMenuItem>
->;
-const subTriggerMeta = { component: ContextMenuSubTrigger } as const satisfies Partial<
-  Meta<typeof ContextMenuSubTrigger>
->;
+const itemMeta = { component: ContextMenuItem } as const;
+const itemStory = {
+  story: (input: StoryObj<typeof itemMeta>) => meta.story(input as never),
+};
+const subTriggerMeta = { component: ContextMenuSubTrigger } as const;
+const subTriggerStory = {
+  story: (input: StoryObj<typeof subTriggerMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -107,7 +109,7 @@ export const Default = meta.story({
 });
 
 /** `inset` aligns an item with its labelled siblings; `destructive` tints it. */
-export const Item = meta.story({
+export const Item = itemStory.story({
   args: { inset: false, variant: 'default', children: 'Open' },
   parameters: openMenuA11y,
   argTypes: {
@@ -146,7 +148,7 @@ export const Item = meta.story({
 });
 
 /** The submenu trigger carries the inset too, so a nested tree keeps its left edge. */
-export const SubTrigger = meta.story({
+export const SubTrigger = subTriggerStory.story({
   args: { inset: false, children: 'Share' },
   parameters: openMenuA11y,
   argTypes: {
@@ -180,18 +182,22 @@ export const SubTrigger = meta.story({
   },
 });
 
-const contentMeta = { component: ContextMenuContent } as const satisfies Partial<
-  Meta<typeof ContextMenuContent>
->;
-const checkboxMeta = { component: ContextMenuCheckboxItem } as const satisfies Partial<
-  Meta<typeof ContextMenuCheckboxItem>
->;
-const radioMeta = { component: ContextMenuRadioItem } as const satisfies Partial<
-  Meta<typeof ContextMenuRadioItem>
->;
-const labelMeta = { component: ContextMenuLabel } as const satisfies Partial<
-  Meta<typeof ContextMenuLabel>
->;
+const contentMeta = { component: ContextMenuContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
+const checkboxMeta = { component: ContextMenuCheckboxItem } as const;
+const checkboxStory = {
+  story: (input: StoryObj<typeof checkboxMeta>) => meta.story(input as never),
+};
+const radioMeta = { component: ContextMenuRadioItem } as const;
+const radioStory = {
+  story: (input: StoryObj<typeof radioMeta>) => meta.story(input as never),
+};
+const labelMeta = { component: ContextMenuLabel } as const;
+const labelStory = {
+  story: (input: StoryObj<typeof labelMeta>) => meta.story(input as never),
+};
 
 function RightClickFrame({ children }: { children: ReactNode }) {
   return (
@@ -205,7 +211,7 @@ function RightClickFrame({ children }: { children: ReactNode }) {
 }
 
 /** Which side of the pointer the menu prefers. */
-export const Content = meta.story({
+export const Content = contentStory.story({
   args: { side: 'bottom' },
   parameters: openMenuA11y,
   argTypes: {
@@ -234,7 +240,7 @@ export const Content = meta.story({
 });
 
 /** A checkbox row toggles in place and keeps the menu open. */
-export const CheckboxItem = meta.story({
+export const CheckboxItem = checkboxStory.story({
   args: { inset: false, defaultChecked: true, children: 'Show grid' },
   parameters: openMenuA11y,
   argTypes: {
@@ -258,7 +264,7 @@ export const CheckboxItem = meta.story({
 });
 
 /** A radio row needs the group that owns the value. */
-export const RadioItem = meta.story({
+export const RadioItem = radioStory.story({
   args: { inset: false, value: 'grid', children: 'Grid' },
   parameters: openMenuA11y,
   argTypes: {
@@ -284,7 +290,7 @@ export const RadioItem = meta.story({
 });
 
 /** The label is a heading, not a disabled row: it takes `inset` and nothing else. */
-export const Label = meta.story({
+export const Label = labelStory.story({
   args: { inset: false, children: 'Layout' },
   parameters: openMenuA11y,
   argTypes: {

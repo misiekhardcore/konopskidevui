@@ -16,16 +16,21 @@ import {
 } from './ai-parts';
 
 /**
- * The part types the v1 inventory renders (ADR 0005). Every one of them has a
- * fixture, so a suite or a story never invents a part inline.
+ * The part types in the SDK's UIMessagePart union (ADR 0005). Every one of them
+ * has a fixture, so a suite or a story never invents a part inline. `custom` and
+ * `steering-message` stay deliberately unrendered in v1 (ADR 0005); their
+ * fixtures keep the union guard honest.
  */
-const V1_PART_TYPES = [
+const SDK_PART_TYPES = [
+  'custom',
   'data-weather',
   'dynamic-tool',
   'file',
   'reasoning',
+  'reasoning-file',
   'source-document',
   'source-url',
+  'steering-message',
   'step-start',
   'text',
   'tool-getWeather',
@@ -43,8 +48,8 @@ const TOOL_STATES = [
 ];
 
 describe('AI part fixtures', () => {
-  it('covers every part type in the v1 inventory', () => {
-    expect([...new Set(aiParts.map((part) => part.type))].sort()).toEqual(V1_PART_TYPES);
+  it('covers every part type in the SDK union', () => {
+    expect([...new Set(aiParts.map((part) => part.type))].sort()).toEqual(SDK_PART_TYPES);
   });
 
   it('covers every tool state for both a static and a dynamic tool', () => {

@@ -3,7 +3,7 @@ import { expect, screen, userEvent } from 'storybook/test';
 import { Button } from './button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 
-import type { Meta } from '@storybook/react-vite';
+import type { StoryObj } from '@storybook/react-vite';
 
 import preview from '#.storybook/preview';
 
@@ -41,9 +41,10 @@ const meta = preview.meta({
   },
 });
 
-const contentMeta = { component: TooltipContent } as const satisfies Partial<
-  Meta<typeof TooltipContent>
->;
+const contentMeta = { component: TooltipContent } as const;
+const contentStory = {
+  story: (input: StoryObj<typeof contentMeta>) => meta.story(input as never),
+};
 
 export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
@@ -68,7 +69,7 @@ export const Default = meta.story({
 });
 
 /** The four sides, all open, so the arrow direction is visible at a glance. */
-export const Placement = meta.story({
+export const Placement = contentStory.story({
   args: { side: 'top', sideOffset: 0 },
   argTypes: {
     side: {
