@@ -2,7 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.18.0] - 2026-12-19
+
+### Chores
+
+- Migrate to stroybook 11 (#63)
+
 ## [0.17.0] - 2026-12-19
+
+### Chores
+
+- Release v0.17.0
+
 
 ### Features
 
