@@ -27,7 +27,7 @@ import {
 import { Button } from '../ui/button';
 import { Textarea } from '../ui/textarea';
 
-/** The chat status the composer reads: `streaming` turns send into stop. */
+/** The chat status the composer reads: busy is `submitted` or `streaming`. */
 export type PromptInputStatus = 'ready' | 'submitted' | 'streaming' | 'error';
 
 /** Every user-facing string, so the composer can be translated without a fork. */
@@ -36,7 +36,9 @@ export type PromptInputLabels = {
   message: string;
   /** The submit control's accessible name. */
   send: string;
-  /** The stop control's accessible name, shown while the status is streaming. */
+  /** The send control's accessible name while busy in queue mode. */
+  queue: string;
+  /** The stop control's accessible name, shown while busy. */
   stop: string;
   /** The attach control's accessible name. */
   attach: string;
@@ -57,6 +59,7 @@ export type PromptInputLabels = {
 const DEFAULT_LABELS: PromptInputLabels = {
   message: 'Message',
   send: 'Send message',
+  queue: 'Queue prompt',
   stop: 'Stop generating',
   attach: 'Attach files',
   attachments: 'Attachments',
@@ -121,10 +124,15 @@ export type PromptInputProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'c
    * straight to a server action, or to wrap the composer in its own form.
    */
   onSubmit: (submission: PromptInputSubmission) => void;
-  /** Called by the stop control, which replaces send while streaming. */
+  /** Called by the stop control, which replaces send while streaming unless queue mode is on. */
   onStop?: () => void;
-  /** The chat status; only `streaming` changes the control. */
+  /** The chat status; `streaming` changes the controls, and queue mode adds `submitted`. */
   status?: PromptInputStatus;
+  /**
+   * Keep send beside stop while `submitted` or `streaming`, so a prompt can be
+   * queued. The app owns the queue; the composer only calls `onSubmit`.
+   */
+  queue?: boolean;
   /** The height the textarea grows to before it scrolls. */
   maxHeight?: number;
   /**
@@ -164,7 +172,9 @@ export type PromptInputProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'c
 /**
  * A chat composer: the draft is the app's state, Enter submits it and
  * Shift+Enter inserts a newline, and the send control becomes stop while the
- * answer streams. Files chosen from the picker or pasted into the textarea are
+ * answer streams. Opt-in `queue` mode keeps send beside stop while `submitted`
+ * or `streaming`, so the app can queue a prompt through `onSubmit`. Files
+ * chosen from the picker or pasted into the textarea are
  * previewed as attachments and handed back as browser files, so the app — not
  * this component — decides how they become SDK file parts. Opt-in speech
  * controls add a microphone that toggles the app's own dictation through
@@ -183,6 +193,7 @@ function PromptInput({
   onSubmit,
   onStop,
   status = 'ready',
+  queue = false,
   maxHeight = DEFAULT_MAX_HEIGHT,
   voiceInput = false,
   listening: listeningProp,
@@ -209,7 +220,9 @@ function PromptInput({
   // otherwise, so a composer without an app recorder still shows its state.
   const listening = listeningProp ?? selfListening;
   const streaming = status === 'streaming';
-  const canSubmit = !streaming && value.trim().length > 0;
+  const busy = status === 'submitted' || status === 'streaming';
+  const queueing = queue && busy;
+  const canSubmit = (queue || !streaming) && value.trim().length > 0;
 
   // Every object URL the composer ever created is revoked when it unmounts,
   // including one whose attachment is still on screen at that moment.
@@ -405,7 +418,7 @@ function PromptInput({
           )}
         </div>
 
-        {streaming ? (
+        {(streaming || queueing) && (
           <Button
             type="button"
             size="icon"
@@ -415,12 +428,13 @@ function PromptInput({
           >
             <SquareIcon aria-hidden="true" />
           </Button>
-        ) : (
+        )}
+        {(!streaming || queueing) && (
           <Button
             type="button"
             size="icon"
             data-slot="prompt-input-send"
-            aria-label={text.send}
+            aria-label={queueing ? text.queue : text.send}
             onClick={submit}
             disabled={!canSubmit}
           >

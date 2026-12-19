@@ -564,6 +564,122 @@ describe('PromptInput textarea ref', () => {
   });
 });
 
+describe('PromptInput queue mode', () => {
+  it('shows stop beside a queue send control while streaming, and submits through it', async () => {
+    const onSubmit = vi.fn();
+    const onStop = vi.fn();
+    render(
+      <Composer
+        onSubmit={onSubmit}
+        onStop={onStop}
+        queue
+        status="streaming"
+        value="Queue this next"
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Stop generating' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Send message' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Queue prompt' }));
+
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
+      text: 'Queue this next',
+      files: [],
+    });
+    expect(onStop).not.toHaveBeenCalled();
+  });
+
+  it('treats submitted as busy in queue mode', () => {
+    render(
+      <Composer onSubmit={vi.fn()} onStop={vi.fn()} queue status="submitted" value="Follow up" />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Stop generating' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Queue prompt' })).toBeEnabled();
+  });
+
+  it('keeps send as today while ready or error in queue mode', () => {
+    const { rerender } = render(
+      <Composer onSubmit={vi.fn()} onStop={vi.fn()} queue status="ready" value="Hello" />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Send message' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Stop generating' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Queue prompt' })).not.toBeInTheDocument();
+
+    rerender(<Composer onSubmit={vi.fn()} onStop={vi.fn()} queue status="error" value="Hello" />);
+
+    expect(screen.getByRole('button', { name: 'Send message' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Stop generating' })).not.toBeInTheDocument();
+  });
+
+  it('keeps today’s behavior without queue mode when submitted', () => {
+    render(<Composer onSubmit={vi.fn()} onStop={vi.fn()} status="submitted" value="Hello" />);
+
+    expect(screen.getByRole('button', { name: 'Send message' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Stop generating' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Queue prompt' })).not.toBeInTheDocument();
+  });
+
+  it('disables the queue send for an empty or whitespace-only draft', async () => {
+    const onSubmit = vi.fn();
+    const { rerender } = render(
+      <Composer onSubmit={onSubmit} onStop={vi.fn()} queue status="streaming" value="" />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Queue prompt' })).toBeDisabled();
+
+    rerender(
+      <Composer onSubmit={onSubmit} onStop={vi.fn()} queue status="streaming" value="   " />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'Queue prompt' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Message' }), '{Enter}');
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Queue prompt' })).toBeDisabled();
+  });
+
+  it('submits on Enter while busy in queue mode and keeps Shift+Enter as a newline', async () => {
+    const onSubmit = vi.fn();
+    const onStop = vi.fn();
+    render(<Composer onSubmit={onSubmit} onStop={onStop} queue status="streaming" />);
+
+    const textarea = screen.getByRole('textbox', { name: 'Message' });
+    await userEvent.type(textarea, 'First line');
+    await userEvent.keyboard('{Shift>}{Enter}{/Shift}');
+    await userEvent.keyboard('Second line');
+
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(textarea).toHaveValue('First line\nSecond line');
+
+    await userEvent.keyboard('{Enter}');
+
+    expect(onSubmit).toHaveBeenCalledExactlyOnceWith({
+      text: 'First line\nSecond line',
+      files: [],
+    });
+    expect(onStop).not.toHaveBeenCalled();
+  });
+
+  it('names the queue control through labels', () => {
+    render(
+      <Composer
+        onSubmit={vi.fn()}
+        onStop={vi.fn()}
+        queue
+        status="streaming"
+        value="Następny"
+        labels={{ queue: 'Dodaj do kolejki' }}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Dodaj do kolejki' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Queue prompt' })).not.toBeInTheDocument();
+  });
+});
+
 describe('PromptInput composition', () => {
   it('renders no form of its own, so the app can put it inside one', () => {
     const { container } = render(

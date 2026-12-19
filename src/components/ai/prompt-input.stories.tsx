@@ -14,7 +14,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A chat composer: the draft is the app’s state, Enter submits and Shift+Enter inserts a newline, the send control becomes stop while the answer streams, and files chosen or pasted are previewed as attachments and handed back as browser `File`s. The textarea grows with its content up to a limit and then scrolls. With `voiceInput`, the microphone toggles the app’s dictation: while `listening`, it shows the listening icon and the textarea is read-only. An optional `hint` renders under the field and describes the textarea and microphone.',
+          'A chat composer: the draft is the app’s state, Enter submits and Shift+Enter inserts a newline, the send control becomes stop while the answer streams, and files chosen or pasted are previewed as attachments and handed back as browser `File`s. With `queue`, stop and send both show while `submitted` or `streaming` so the app can queue a prompt through `onSubmit`. The textarea grows with its content up to a limit and then scrolls. With `voiceInput`, the microphone toggles the app’s dictation: while `listening`, it shows the listening icon and the textarea is read-only. An optional `hint` renders under the field and describes the textarea and microphone.',
       },
     },
   },
@@ -26,8 +26,14 @@ const meta = {
     status: {
       control: 'inline-radio',
       options: ['ready', 'submitted', 'streaming', 'error'],
-      description: 'The chat status; `streaming` replaces send with stop.',
+      description: 'The chat status; `streaming` replaces send with stop unless queue mode is on.',
       table: { category: 'State', defaultValue: { summary: 'ready' } },
+    },
+    queue: {
+      control: 'boolean',
+      description:
+        'Keeps send beside stop while `submitted` or `streaming`, so the app can queue a prompt. The composer only calls `onSubmit`; the app owns the queue.',
+      table: { category: 'State', defaultValue: { summary: 'false' } },
     },
     maxHeight: {
       control: { type: 'number' },
@@ -68,6 +74,7 @@ const meta = {
     onValueChange: () => {},
     onSubmit: () => {},
     status: 'ready',
+    queue: false,
     maxHeight: 200,
     voiceInput: false,
     hint: '',
@@ -83,6 +90,7 @@ type Story = StoryObj<typeof meta>;
  */
 function ComposerPlayground({
   status,
+  queue,
   maxHeight,
   labels,
   onStop,
@@ -91,7 +99,7 @@ function ComposerPlayground({
   hint,
 }: Pick<
   PromptInputProps,
-  'status' | 'maxHeight' | 'labels' | 'onStop' | 'voiceInput' | 'readAloud' | 'hint'
+  'status' | 'queue' | 'maxHeight' | 'labels' | 'onStop' | 'voiceInput' | 'readAloud' | 'hint'
 >) {
   const [value, setValue] = React.useState('');
   const [sent, setSent] = React.useState('');
@@ -116,6 +124,7 @@ function ComposerPlayground({
         }}
         onStop={onStop}
         status={status}
+        queue={queue}
         maxHeight={maxHeight}
         labels={labels}
         hint={hint}
@@ -180,6 +189,73 @@ export const Streaming: Story = {
     await userEvent.click(stop);
 
     await expect(args.onStop).toHaveBeenCalledOnce();
+  },
+};
+
+/**
+ * With queue mode on while idle, send behaves as it does today: the send control
+ * is enabled only for a non-space draft, and the queue label appears only while busy.
+ */
+export const QueueIdle: Story = {
+  args: { queue: true },
+  render: (args) => <ComposerPlayground {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const textarea = canvas.getByRole('textbox', { name: 'Message' });
+
+    await expect(canvas.getByRole('button', { name: 'Send message' })).toBeDisabled();
+
+    await userEvent.type(textarea, 'Queue mode idle');
+
+    await expect(canvas.getByRole('button', { name: 'Send message' })).toBeEnabled();
+    await expect(canvas.queryByRole('button', { name: 'Stop generating' })).toBeNull();
+    await expect(canvas.queryByRole('button', { name: 'Queue prompt' })).toBeNull();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Send message' }));
+
+    await expect(canvas.getByText('Sent: Queue mode idle')).toBeInTheDocument();
+  },
+};
+
+/**
+ * While busy in queue mode, stop and send both render: send is named by the
+ * queue label, calls `onSubmit`, and leaves stopping to the stop control.
+ */
+export const QueueBusy: Story = {
+  args: { queue: true, status: 'streaming', onStop: fn() },
+  render: (args) => <ComposerPlayground {...args} />,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const textarea = canvas.getByRole('textbox', { name: 'Message' });
+
+    await userEvent.type(textarea, 'Queue this next');
+
+    await expect(canvas.getByRole('button', { name: 'Stop generating' })).toBeInTheDocument();
+    await expect(canvas.queryByRole('button', { name: 'Send message' })).toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Queue prompt' })).toBeEnabled();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Queue prompt' }));
+
+    await expect(canvas.getByText('Sent: Queue this next')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Stop generating' }));
+    await expect(args.onStop).toHaveBeenCalledOnce();
+  },
+};
+
+/** With an empty or whitespace draft, the queue send stays disabled while busy. */
+export const QueueEmptyDraft: Story = {
+  args: { queue: true, status: 'streaming', onStop: fn() },
+  render: (args) => <ComposerPlayground {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const textarea = canvas.getByRole('textbox', { name: 'Message' });
+
+    await expect(canvas.getByRole('button', { name: 'Queue prompt' })).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: 'Stop generating' })).toBeInTheDocument();
+
+    await userEvent.type(textarea, '   ');
+
+    await expect(canvas.getByRole('button', { name: 'Queue prompt' })).toBeDisabled();
   },
 };
 
@@ -330,6 +406,7 @@ export const CustomLabels: Story = {
       message: 'Wiadomość',
       send: 'Wyślij wiadomość',
       stop: 'Zatrzymaj generowanie',
+      queue: 'Dodaj do kolejki',
       attach: 'Dołącz pliki',
       attachments: 'Załączniki',
       remove: 'Usuń {name}',
