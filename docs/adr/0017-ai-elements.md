@@ -24,15 +24,18 @@ All 21 AI Elements patterns live in `src/components/ai` as modules of the same f
 - Overlapping patterns replace the hand-written versions while keeping their existing exports and
   props: `reasoning`, `tool`, `prompt-input`, and `tool-approval` (now built on `confirmation`).
 - House-only modules stay because the package needs them and AI Elements has no equivalent:
-  `response`, `citations`, `message-actions`, `prompt-queue`, `file-part`, `data-part`,
-  `chat-error`, `typing-indicator`. `message-actions` stays the stateful action row and builds its
-  icon buttons on `message`'s `MessageAction`. `citations` resolves message parts into numbered
-  markers and document downloads, while `inline-citation` and `sources` take explicit source
-  objects. `prompt-queue` is the list of waiting prompts; `queue` is the task list.
+  `response`, `message-actions`, `prompt-queue`, `file-part`, `data-part`, `chat-error`,
+  `typing-indicator`. `message-actions` stays the stateful action row and builds its icon buttons on
+  `message`'s `MessageAction`. `citations` is the compatibility entrypoint for the citation list,
+  with no component of its own. `prompt-queue` is the list of waiting prompts; `queue` is the task
+  list.
 - `queue` is the AI Elements task list; `prompt-queue` stays the composer's queue of pending
   prompts, so the two names do not collide.
-- `sources` is the AI Elements collapsible source list; `citations` keeps the numbered markers and
-  the resolver. Both export `Sources`, from separate modules.
+- `sources` is the AI Elements collapsible source list; it also renders the part-derived numbered
+  citation list for message parts, with document downloads and render overrides. The old
+  `CitationMarker` is replaced by `inline-citation`, which renders both standalone source chips and
+  numbered citation markers. `citations` is a compatibility entrypoint that re-exports `Sources`
+  and the citation types.
 - Patterns are rebuilt on the house primitives (`trace`, `collapsible`, `hover-card`, `item`,
   `dropdown-menu`, `input-group`, `attachment`, `message-scroller`, `empty`, `progress`, `badge`,
   `button`, `tooltip`) and keep translation through `labels` props where copy is visible.
@@ -52,7 +55,8 @@ Every module stays presentational: data in, events out, with `import type` from 
   `react-markdown` peer too.
 - Future AI Elements updates are pulled by copying the pattern into `src/components/ai`, running
   `pnpm style`, and adapting imports to `components/ui`; there is no registry script to upgrade.
-- The overlap between `sources`/`citations`, `queue`/`prompt-queue` and `tool-approval`/`confirmation`
-  is deliberate and documented here, because the names look similar at a glance.
+- `citations` re-exports `Sources` so existing imports keep working, but the implementation lives in
+  `sources` and `inline-citation`. `queue` stays separate from `prompt-queue`, and `tool-approval`
+  wraps `confirmation`.
 
 Tracks issue [#65](https://github.com/misiekhardcore/konopskidevui/issues/65).

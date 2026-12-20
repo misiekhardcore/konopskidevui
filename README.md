@@ -298,9 +298,11 @@ family, the type-only SDK coupling, the peer split and the release shape — liv
 
 An AI answer cites pages and documents, and the citation family renders the same sources twice: as the
 numbered markers inside the prose, and as the list under the answer. Both read the message's parts, so
-both number from one in arrival order and collapse a source the provider streams twice. For a single
-source chip, the AI Elements `inline-citation` takes one source object; the citation family below
-owns the numbered markers and the list.
+both number from one in arrival order and collapse a source the provider streams twice.
+`InlineCitation` is the AI Elements source chip: a standalone source shows its host and previews the
+link, and a resolved citation with a `marker` shows its number, preview, document download or note.
+`Sources` renders both the AI Elements link list for explicit sources and the part-derived citation
+list; the `citations` entrypoint re-exports it for compatibility.
 
 ```tsx
 import { Sources } from '@konopskidev/ui/components/ai/citations';

@@ -14,10 +14,10 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
 } from '../ui/code-block';
-import { CitationMarker } from './citations';
+import { InlineCitation } from './inline-citation';
 
 import type { Citation, SourceInputPart } from '../../lib/citations';
-import type { CitationRender, DocumentHref } from './citations';
+import type { CitationRender, DocumentHref } from './inline-citation';
 import type { TextUIPart } from 'ai';
 import type { Components } from 'react-markdown';
 
@@ -363,7 +363,7 @@ function MarkdownSpan({
       : undefined;
 
   if (citation) {
-    return <CitationMarker citation={citation} render={renderMarker} documentHref={documentHref} />;
+    return <InlineCitation source={citation} render={renderMarker} documentHref={documentHref} />;
   }
 
   return <span {...props}>{children}</span>;
