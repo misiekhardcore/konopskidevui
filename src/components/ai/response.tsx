@@ -92,10 +92,15 @@ function MarkdownPre({ node }: { node?: MarkdownNode; children?: React.ReactNode
 /** Streamdown renders strong as a span; the house prose styles target `<strong>`. */
 const MarkdownStrong = ({
   children,
+  node,
   ...props
-}: React.ComponentProps<'strong'> & { node?: MarkdownNode }) => (
-  <strong {...props}>{children}</strong>
-);
+}: React.ComponentProps<'strong'> & { node?: MarkdownNode }) => {
+  // `node` is Streamdown's markdown node, not a DOM attribute, so it must not
+  // reach the element.
+  void node;
+
+  return <strong {...props}>{children}</strong>;
+};
 
 /**
  * Module scope on purpose: a fresh component function on every chunk would be a

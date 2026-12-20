@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
 import {
   Attachment,
   AttachmentAction,
@@ -108,11 +109,6 @@ function formatFileSize(bytes: number): string {
 /** `text/plain · 2.4 KB`, so two files of the same name still read differently. */
 function describeFile(file: File): string {
   return `${file.type || 'File'} · ${formatFileSize(file.size)}`;
-}
-
-/** An action's accessible name, with the file's name where the label asks for it. */
-function actionLabelOf(template: string, name: string): string {
-  return template.replace('{name}', name);
 }
 
 export type PromptInputProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'children'> & {
@@ -333,7 +329,7 @@ function PromptInput({
                     </AttachmentContent>
                     <AttachmentActions>
                       <AttachmentAction
-                        aria-label={actionLabelOf(text.remove, file.name)}
+                        aria-label={fill(text.remove, { name: file.name })}
                         onClick={() => removeAttachment(id)}
                       >
                         <XIcon aria-hidden="true" />

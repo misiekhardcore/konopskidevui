@@ -41,9 +41,9 @@ function Suggestion({ suggestions, onSelect, labels, className, ...props }: Sugg
       )}
       {...props}
     >
-      {suggestions.map((suggestion) => (
+      {suggestions.map((suggestion, index) => (
         <Button
-          key={suggestion}
+          key={`${index}-${suggestion}`}
           type="button"
           variant="outline"
           size="sm"

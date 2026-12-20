@@ -44,6 +44,7 @@ The **forecast** is *clear* and [sourced](https://example.com/krakow-forecast).
     expect(screen.getByRole('heading', { level: 1, name: 'Kraków' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Details' })).toBeInTheDocument();
     expect(screen.getByText('forecast').tagName).toBe('STRONG');
+    expect(screen.getByText('forecast')).not.toHaveAttribute('node');
     expect(screen.getByText('clear').tagName).toBe('EM');
     expect(screen.getByRole('link', { name: 'sourced' })).toHaveAttribute(
       'href',
@@ -59,6 +60,15 @@ The **forecast** is *clear* and [sourced](https://example.com/krakow-forecast).
     const table = screen.getByRole('table');
     expect(within(table).getByRole('columnheader', { name: 'Day' })).toBeInTheDocument();
     expect(within(table).getByRole('cell', { name: '21 °C' })).toBeInTheDocument();
+  });
+
+  it('renders bold text as a real element without a leaked markdown node', () => {
+    render(<Response part={textPart('The **forecast** is clear.')} />);
+
+    const strong = screen.getByText('forecast');
+
+    expect(strong.tagName).toBe('STRONG');
+    expect(strong.outerHTML).toBe('<strong>forecast</strong>');
   });
 
   it('renders an unterminated fence as the code block chrome', () => {

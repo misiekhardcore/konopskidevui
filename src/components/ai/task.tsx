@@ -1,8 +1,9 @@
 'use client';
 
-import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { useControllableOpen } from '../../hooks/use-controllable-open';
+import { TraceStatusIcon } from '../../lib/trace-status';
 import {
   Trace,
   TraceCollapsible,
@@ -39,12 +40,6 @@ function stepStatus(status: TaskStepStatus, streaming: boolean): LineStatus {
   return status === 'running' && streaming ? 'running' : 'error';
 }
 
-function StatusIcon({ status }: { status?: LineStatus }) {
-  if (status === 'running') return <LoaderCircleIcon className="animate-spin" />;
-
-  return status === 'error' ? <CircleAlertIcon /> : <CircleCheckIcon />;
-}
-
 /**
  * The steps the agent takes, as it takes them.
  *
@@ -61,7 +56,6 @@ function Task({
   className,
   ...props
 }: TaskProps) {
-  const [uncontrolled, setUncontrolled] = React.useState(undefined as boolean | undefined);
   const mapped = steps.map((step) => ({
     title: step.title,
     status: stepStatus(step.status, streaming),
@@ -71,12 +65,11 @@ function Task({
     : mapped.some((step) => step.status === 'running')
       ? 'running'
       : undefined;
-  const expanded = open ?? uncontrolled ?? status === 'running';
-
-  function handleOpenChange(next: boolean) {
-    if (open === undefined) setUncontrolled(next);
-    onOpenChange?.(next);
-  }
+  const [expanded, handleOpenChange] = useControllableOpen({
+    open,
+    defaultOpen: status === 'running',
+    onOpenChange,
+  });
 
   return (
     <Trace data-slot="task" data-status={status ?? 'done'} className={className} {...props}>
@@ -84,7 +77,7 @@ function Task({
         <TraceCollapsibleTrigger>
           <TraceLine status={status}>
             <TraceIcon>
-              <StatusIcon status={status} />
+              <TraceStatusIcon status={status} />
             </TraceIcon>
             <TraceTitle>{title}</TraceTitle>
           </TraceLine>

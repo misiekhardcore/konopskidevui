@@ -1,6 +1,6 @@
 # 0005 — The v1 inventory covers every part type
 
-- **Status:** Accepted, amended by [0012](0012-data-part-fallback.md)
+- **Status:** Accepted, amended by [0012](0012-data-part-fallback.md) and [0019](0019-ai-elements-citations.md)
 - **Date:** 2026-11-26
 
 ## Context
@@ -19,7 +19,7 @@ One release, one module per part family, in this build order:
 | 2   | `tool`             | A tool part in every state: `input-streaming` (partial input), `input-available`, the approval states, `output-available`, `output-error`. |
 | 3   | `response`         | A `text` part: streaming-safe markdown, with a caret while `state: 'streaming'`.                                                           |
 | 4   | `reasoning`        | A `reasoning` part: live while streaming, collapsed once `done`, with its duration.                                                        |
-| 5   | `sources`          | `source-url` and `source-document` parts as a citation list, plus the inline marker that points at one.                                    |
+| 5   | `sources`          | `source-url` parts as the AI Elements source list; `inline-citation` is the host chip.                                                     |
 | 6   | `file-part`        | A `file` part the model produced: image, audio, PDF, with open and download.                                                               |
 | 7   | `data-part`        | A `data-<name>` part: a labelled fallback, plus the app's `render` prop.                                                                   |
 | 8   | `message-actions`  | Copy, regenerate, edit-and-resend, branch, feedback — events out, no state.                                                                |

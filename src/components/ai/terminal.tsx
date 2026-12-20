@@ -1,6 +1,7 @@
 import { TerminalIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
 import { CodeBlock, CodeBlockContent } from '../ui/code-block';
 import {
   Trace,
@@ -43,12 +44,6 @@ export type TerminalProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   commands: readonly TerminalEntry[];
   labels?: Partial<TerminalLabels>;
 };
-
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
-}
 
 function CommandRow({ entry, labels }: { entry: TerminalEntry; labels: TerminalLabels }) {
   const running = entry.running === true;

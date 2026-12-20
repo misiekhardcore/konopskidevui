@@ -3,18 +3,20 @@
 import { WrenchIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { formatPayload, jsonText } from '../../lib/format-payload';
+import { toolNameOf } from '../../lib/tool-part';
 import { CodeBlock, CodeBlockContent } from '../ui/code-block';
 import { Input } from '../ui/input';
 import { Confirmation } from './confirmation';
 
-import type { DynamicToolUIPart, ToolUIPart } from 'ai';
+import type { ToolPart } from '../../lib/tool-part';
 
 /**
  * Any tool part. The card renders the request, the decision that was recorded
  * and the denial that came back — every state a reloaded conversation can
  * arrive in — and nothing at all for a call that carries no approval.
  */
-export type ToolApprovalPart = ToolUIPart | DynamicToolUIPart;
+export type ToolApprovalPart = ToolPart;
 
 /** An answer to the request, carrying the id the app hands back to the SDK. */
 export type ToolApprovalResponse = { id: string };
@@ -57,26 +59,11 @@ export type ToolApprovalProps = Omit<React.ComponentProps<'div'>, 'children' | '
   onDeny?: (denial: ToolApprovalDenial) => void | Promise<void>;
 };
 
-/** The arguments as text, or nothing when there is nothing to show. */
-function formatArguments(input: unknown): string | null {
-  if (input === undefined || input === null) return null;
-
-  let text: string | undefined;
-
-  try {
-    text = JSON.stringify(input, null, 2);
-  } catch {
-    return null;
-  }
-
-  return !text || text === '{}' ? null : text;
-}
-
 /** An opaque descriptor is shown as-is and never interpreted. */
 function formatDescriptor(descriptor: unknown): string | null {
   if (descriptor === undefined || descriptor === null) return null;
 
-  return typeof descriptor === 'string' ? descriptor : JSON.stringify(descriptor);
+  return typeof descriptor === 'string' ? descriptor : (formatPayload(descriptor) ?? null);
 }
 
 /**
@@ -100,8 +87,8 @@ function ToolApproval({ part, labels, onApprove, onDeny, className, ...props }: 
   if (!approval) return null;
 
   const approvalId = approval.id;
-  const toolName = part.type === 'dynamic-tool' ? part.toolName : part.type.slice('tool-'.length);
-  const argumentsText = formatArguments(part.input);
+  const toolName = toolNameOf(part);
+  const argumentsText = jsonText(part.input);
   const descriptor = formatDescriptor(approval.descriptor);
   const requested = part.state === 'approval-requested';
   const status = pending

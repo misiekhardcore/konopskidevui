@@ -1,5 +1,6 @@
 import { cn } from 'cn';
 
+import { fill } from '../../lib/fill-template';
 import { Button } from '../ui/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../ui/hover-card';
 import { Progress } from '../ui/progress';
@@ -41,12 +42,6 @@ export type ContextProps = {
   labels?: Partial<ContextLabels>;
   className?: string;
 };
-
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
-}
 
 /** Tokens in the short form a reader expects: `8420` stays, `128000` becomes `128k`. */
 function formatTokens(value: number) {

@@ -240,7 +240,7 @@ pnpm test src/client-directive.test.ts
 The AI family renders the AI SDK's message parts and follows the shadcn AI Elements patterns — all
 21 of them, from `message` and `prompt-input` to `chain-of-thought`, `plan`, `queue`, `confirmation`
 and `chat` — restyled on the house primitives and kept presentational. It covers a tool call and its
-approval, reasoning, a streamed answer with citations, the source list, files, app-defined data,
+approval, reasoning, a streamed answer, inline citations, the source list, files, app-defined data,
 message actions, the composer, the prompt queue, an error and a waiting indicator. A component
 takes the part itself — `<Tool part={part} />` — so it receives exactly what `useChat` hands
 over, and the published types follow the SDK's part shape rather than a wrapper this package
@@ -262,7 +262,7 @@ peer table above it is deep-import only, never part of the root barrel
 import { Response } from '@konopskidev/ui/components/ai/response';
 import { Tool } from '@konopskidev/ui/components/ai/tool';
 
-<Response part={part} parts={message.parts} />;
+<Response part={part} />;
 <Tool part={part} onApprove={({ id }) => addToolApprovalResponse({ id, approved: true })} />;
 ```
 

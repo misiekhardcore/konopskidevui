@@ -1,12 +1,8 @@
-import {
-  CircleCheckIcon,
-  CircleDotIcon,
-  CircleIcon,
-  ListChecksIcon,
-  ListTodoIcon,
-} from 'lucide-react';
+import { ListChecksIcon, ListTodoIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
+import { TraceStatusIcon } from '../../lib/trace-status';
 import {
   Trace,
   TraceCollapsible,
@@ -16,6 +12,8 @@ import {
   TraceLine,
   TraceTitle,
 } from '../ui/trace';
+
+import type { TraceStatus } from '../../lib/trace-status';
 
 export type QueueTodoStatus = 'pending' | 'in_progress' | 'completed';
 
@@ -46,24 +44,17 @@ export type QueueProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   labels?: Partial<QueueLabels>;
 };
 
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
-}
-
-function TodoIcon({ status }: { status: QueueTodoStatus }) {
-  if (status === 'completed') return <CircleCheckIcon />;
-  if (status === 'in_progress') return <CircleDotIcon />;
-
-  return <CircleIcon />;
-}
+const TODO_ICON: Record<QueueTodoStatus, TraceStatus> = {
+  pending: 'pending',
+  in_progress: 'active',
+  completed: 'done',
+};
 
 function TodoLine({ todo, streaming }: { todo: QueueTodo; streaming: boolean }) {
   return (
     <TraceLine status={streaming && todo.status === 'in_progress' ? 'running' : undefined}>
       <TraceIcon>
-        <TodoIcon status={todo.status} />
+        <TraceStatusIcon status={TODO_ICON[todo.status]} />
       </TraceIcon>
       <TraceTitle>{todo.content}</TraceTitle>
     </TraceLine>
@@ -98,8 +89,8 @@ function Queue({ todos, streaming = false, labels, className, ...props }: QueueP
           </TraceCollapsibleTrigger>
           <TraceCollapsibleContent>
             <Trace>
-              {pending.map((todo) => (
-                <TodoLine key={todo.content} todo={todo} streaming={streaming} />
+              {pending.map((todo, index) => (
+                <TodoLine key={`${index}-${todo.content}`} todo={todo} streaming={streaming} />
               ))}
             </Trace>
           </TraceCollapsibleContent>
@@ -118,8 +109,8 @@ function Queue({ todos, streaming = false, labels, className, ...props }: QueueP
           </TraceCollapsibleTrigger>
           <TraceCollapsibleContent>
             <Trace>
-              {completed.map((todo) => (
-                <TodoLine key={todo.content} todo={todo} streaming={streaming} />
+              {completed.map((todo, index) => (
+                <TodoLine key={`${index}-${todo.content}`} todo={todo} streaming={streaming} />
               ))}
             </Trace>
           </TraceCollapsibleContent>

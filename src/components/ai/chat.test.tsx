@@ -2,6 +2,14 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import {
+  dynamicToolParts,
+  reasoningParts,
+  sourceParts,
+  stepStartPart,
+  textParts,
+  toolParts,
+} from '../../testing/ai-parts';
 import { Chat } from './chat';
 
 import type { UIMessage } from 'ai';
@@ -61,6 +69,75 @@ describe('Chat', () => {
     rerender(<Chat messages={messages} status="streaming" onReset={onReset} onStop={onStop} />);
     expect(screen.getByRole('button', { name: 'Reset conversation' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Stop generating' })).toBeInTheDocument();
+  });
+
+  it('renders reasoning, tool calls and sources in an assistant message', () => {
+    const assistant: UIMessage = {
+      id: 'a2',
+      role: 'assistant',
+      parts: [
+        reasoningParts.done,
+        toolParts['output-available'],
+        dynamicToolParts['input-available'],
+        textParts.done,
+        sourceParts.url,
+        sourceParts.document,
+        stepStartPart,
+      ],
+    };
+
+    render(<Chat messages={[assistant]} />);
+
+    expect(screen.getByRole('button', { name: 'Thought' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /getWeather/ })).toBeInTheDocument();
+    expect(screen.getByText('lookup_order')).toBeInTheDocument();
+    expect(screen.getByText(textParts.done.text)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Used 1 sources' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Kraków forecast/ })).toBeInTheDocument();
+    expect(screen.queryByText('Weather data policy')).toBeNull();
+  });
+
+  it('forwards tool approval decisions to the chat handlers', async () => {
+    const onApprove = vi.fn();
+    const onDeny = vi.fn();
+    const user = userEvent.setup();
+    const assistant: UIMessage = {
+      id: 'a3',
+      role: 'assistant',
+      parts: [toolParts['approval-requested']],
+    };
+
+    const { unmount } = render(<Chat messages={[assistant]} onApprove={onApprove} />);
+
+    await user.click(screen.getByRole('button', { name: 'Approve' }));
+    expect(onApprove).toHaveBeenCalledWith({ id: 'approval_getWeather' });
+
+    unmount();
+
+    render(<Chat messages={[assistant]} onDeny={onDeny} />);
+
+    await user.type(screen.getByLabelText('Reason for declining (optional)'), 'Not my location.');
+    await user.click(screen.getByRole('button', { name: 'Decline' }));
+
+    expect(onDeny).toHaveBeenCalledWith({
+      id: 'approval_getWeather',
+      reason: 'Not my location.',
+    });
+  });
+
+  it('ignores parts it does not render', () => {
+    const assistant: UIMessage = {
+      id: 'a4',
+      role: 'assistant',
+      parts: [stepStartPart],
+    };
+
+    const { container } = render(<Chat messages={[assistant]} />);
+
+    expect(container.querySelector('[data-slot="response"]')).toBeNull();
+    expect(container.querySelector('[data-slot="reasoning"]')).toBeNull();
+    expect(container.querySelector('[data-slot="tool"]')).toBeNull();
+    expect(container.querySelector('[data-slot="sources"]')).toBeNull();
   });
 
   it('uses translated copy when supplied', () => {

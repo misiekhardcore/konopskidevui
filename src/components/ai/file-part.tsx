@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { DownloadIcon, ExternalLinkIcon, FileIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
 import {
   Attachment,
   AttachmentAction,
@@ -116,11 +117,6 @@ function nameOf(part: FilePartData, labels: FilePartLabels): string {
   return filename || mediaNameOf(part.mediaType, labels);
 }
 
-/** An action's accessible name, with the file's name where the label asks for it. */
-function actionLabelOf(template: string, name: string): string {
-  return template.replace('{name}', name);
-}
-
 /** True for a `data:` URL, which a browser refuses to open as a top-level document. */
 function isDataUrl(url: string): boolean {
   return url.startsWith('data:');
@@ -224,8 +220,8 @@ function FilePart({ part, labels, className, ...props }: FilePartProps) {
   const href = useOpenableUrl(url);
   const kind = mediaKindOf(part.mediaType ?? '');
   const name = nameOf(part, text);
-  const openLabel = actionLabelOf(text.open, name);
-  const downloadLabel = actionLabelOf(text.download, name);
+  const openLabel = fill(text.open, { name });
+  const downloadLabel = fill(text.download, { name });
 
   // A part that arrived without data has nothing to show and nothing to open;
   // it still gets a name, so the gap reads as a missing file rather than a
@@ -300,11 +296,11 @@ function FilePart({ part, labels, className, ...props }: FilePartProps) {
             title={name}
             src={href}
             labels={{
-              play: actionLabelOf(text.play, name),
-              pause: actionLabelOf(text.pause, name),
-              seek: actionLabelOf(text.seek, name),
-              mute: actionLabelOf(text.mute, name),
-              unmute: actionLabelOf(text.unmute, name),
+              play: fill(text.play, { name }),
+              pause: fill(text.pause, { name }),
+              seek: fill(text.seek, { name }),
+              mute: fill(text.mute, { name }),
+              unmute: fill(text.unmute, { name }),
             }}
           />
         )}

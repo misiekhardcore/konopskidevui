@@ -3,7 +3,9 @@
 import { WrenchIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { formatPayload } from '../../lib/format-payload';
+import { useControllableOpen } from '../../hooks/use-controllable-open';
+import { jsonText } from '../../lib/format-payload';
+import { toolNameOf } from '../../lib/tool-part';
 import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from '../ui/code-block';
 import {
   Trace,
@@ -17,11 +19,10 @@ import {
 } from '../ui/trace';
 import { ToolApproval } from './tool-approval';
 
+import type { ToolPart } from '../../lib/tool-part';
 import type { ToolApprovalLabels, ToolApprovalPart } from './tool-approval';
-import type { DynamicToolUIPart, ToolUIPart } from 'ai';
 
-/** Any tool part: a typed tool call or one the app only knows at runtime. */
-export type ToolPart = ToolUIPart | DynamicToolUIPart;
+export type { ToolPart };
 
 /** Every user-facing string, so the row can be translated without a fork. */
 export type ToolLabels = {
@@ -68,29 +69,6 @@ export type ToolProps = Omit<React.ComponentProps<'div'>, 'children' | 'part'> &
   /** Called with the approval id and the typed reason, when one was given. */
   onDeny?: (denial: { id: string; reason?: string }) => void | Promise<void>;
 };
-
-/** A static tool's name comes from its type; a dynamic one names itself. */
-function toolNameOf(part: ToolPart, fallback: string): string {
-  if (part.type === 'dynamic-tool') return part.toolName.trim() || fallback;
-
-  const name = part.type.startsWith('tool-') ? part.type.slice('tool-'.length).trim() : '';
-
-  return name || fallback;
-}
-
-/**
- * JSON for anything structured, so a payload reads as data rather than
- * `[object Object]`. A value JSON cannot serialise — a BigInt, a cycle, a
- * failing `toJSON` — is summarised by the shared formatter instead of throwing
- * through the message's render.
- */
-function jsonText(value: unknown): string | null {
-  if (value === undefined || value === null) return null;
-
-  const text = formatPayload(value);
-
-  return !text || text === '{}' ? null : text;
-}
 
 /** The partial JSON a still-streaming call has produced, as text and never parsed. */
 function partialInputOf(part: ToolPart): string | null {
@@ -165,10 +143,10 @@ function Tool({
   className,
   ...props
 }: ToolProps) {
-  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
   const text = { ...DEFAULT_LABELS, ...labels };
   const requested = part.state === 'approval-requested';
-  const expanded = requested || (open ?? uncontrolledOpen);
+  const [rememberedOpen, requestOpenChange] = useControllableOpen({ open, onOpenChange });
+  const expanded = requested || rememberedOpen;
   const name = toolNameOf(part, text.unnamedTool);
   const fact = stateFactOf(part, text);
   const providerExecuted = part.providerExecuted === true;
@@ -179,8 +157,7 @@ function Tool({
     // the point, and collapsing it would hide the arguments being judged.
     if (requested && !next) return;
 
-    if (open === undefined) setUncontrolledOpen(next);
-    onOpenChange?.(next);
+    requestOpenChange(next);
   }
 
   const partialInput = partialInputOf(part);

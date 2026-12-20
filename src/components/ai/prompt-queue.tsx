@@ -4,6 +4,7 @@ import { cn } from 'cn';
 import { ChevronDownIcon, ChevronUpIcon, GripVerticalIcon, MoreHorizontalIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
 import { Button } from '../ui/button';
 import {
   DropdownMenu,
@@ -95,12 +96,6 @@ export type PromptQueueProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   /** Override the strings shown, one at a time. */
   labels?: Partial<PromptQueueLabels>;
 };
-
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
-}
 
 /**
  * The prompts that wait for the agent's next turn, shown above the composer.

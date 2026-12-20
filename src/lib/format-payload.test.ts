@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatPayload } from './format-payload';
+import { formatPayload, jsonText } from './format-payload';
 
 describe('formatPayload', () => {
   it('formats a payload as indented JSON', () => {
@@ -40,5 +40,17 @@ describe('formatPayload', () => {
   it('reads a payload that is not an object at all', () => {
     expect(formatPayload('clear')).toBe('"clear"');
     expect(formatPayload(undefined)).toBe('undefined');
+  });
+});
+
+describe('jsonText', () => {
+  it('renders a payload as indented JSON', () => {
+    expect(jsonText({ ok: true })).toBe('{\n  "ok": true\n}');
+  });
+
+  it('returns null when there is nothing to show', () => {
+    expect(jsonText(undefined)).toBeNull();
+    expect(jsonText(null)).toBeNull();
+    expect(jsonText({})).toBeNull();
   });
 });

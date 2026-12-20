@@ -11,7 +11,7 @@ These cover the AI component family: what it is, what it may depend on, what it 
 | [0002](0002-type-only-sdk-coupling.md)    | Components take parts; `ai` is coupled by type only                 | Accepted                        |
 | [0003](0003-one-sdk-major.md)             | Only the current SDK major (`^6`, amended by 0016)                  | Accepted                        |
 | [0004](0004-presentational-only.md)       | The family never calls `useChat`                                    | Accepted                        |
-| [0005](0005-v1-inventory.md)              | v1 covers every part type; eleven modules, in build order           | Accepted                        |
+| [0005](0005-v1-inventory.md)              | v1 covers every part type; eleven modules, in build order           | Accepted, amended by 0012, 0019 |
 | [0006](0006-module-naming.md)             | Kebab-case module names, named after the part                       | Accepted                        |
 | [0007](0007-dispatcher-deferred.md)       | The dispatcher arrives after the leaves                             | Accepted                        |
 | [0008](0008-renderer-dependencies.md)     | Markdown peer for `response`; `code-block` reuse in `tool`          | Accepted, amended by 0013, 0018 |
@@ -23,7 +23,7 @@ These cover the AI component family: what it is, what it may depend on, what it 
 | [0014](0014-tool-call-is-a-disclosure.md) | One collapsed row per tool call, opened on demand                   | Accepted                        |
 | [0015](0015-streaming-motion.md)          | Streaming growth is eased in CSS; appended blocks fade in           | Accepted                        |
 | [0016](0016-ai-sdk-7.md)                  | AI SDK 7 is the supported major; `reasoning-file` joins `file-part` | Accepted                        |
-| [0017](0017-ai-elements.md)               | All 21 AI Elements patterns join the AI family                      | Accepted                        |
+| [0017](0017-ai-elements.md)               | All 21 AI Elements patterns join the AI family                      | Accepted, amended by 0018, 0019 |
 | [0018](0018-streamdown.md)                | Streamdown replaces `react-markdown` in `response`                  | Accepted                        |
 | [0019](0019-ai-elements-citations.md)     | Citations follow AI Elements: host chip and source list             | Accepted                        |
 

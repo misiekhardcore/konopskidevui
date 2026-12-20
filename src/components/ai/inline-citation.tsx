@@ -1,15 +1,14 @@
 import { cn } from 'cn';
 import * as React from 'react';
 
+import { hostOf } from '../../lib/source-link';
 import { Button } from '../ui/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '../ui/hover-card';
 
+import type { SourceLink } from '../../lib/source-link';
+
 /** One page a reply cites: the URL is required, the title falls back to the host. */
-export type InlineCitationSource = {
-  url: string;
-  title?: string;
-  description?: string;
-};
+export type InlineCitationSource = SourceLink;
 
 /** Every user-facing string, so the citation can be translated without a fork. */
 export type InlineCitationLabels = {
@@ -27,15 +26,6 @@ export type InlineCitationProps = Omit<
   source: InlineCitationSource;
   labels?: Partial<InlineCitationLabels>;
 };
-
-/** The readable host name; a malformed URL falls back to the raw string. */
-function hostOf(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
-}
 
 /**
  * A source in the sentence that opens on hover.

@@ -47,6 +47,20 @@ describe('MessageActions', () => {
     expect(screen.queryByRole('button', { name: 'Helpful' })).toBeNull();
   });
 
+  it('translates the visible labels', () => {
+    render(
+      <MessageActions
+        copyValue="Hello"
+        onCopy={() => {}}
+        onRegenerate={() => {}}
+        labels={{ copy: 'Kopiuj', regenerate: 'Wygeneruj ponownie' }}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Kopiuj' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Wygeneruj ponownie' })).toBeInTheDocument();
+  });
+
   it('writes the message text when copy is pressed', async () => {
     const write = vi.fn();
 

@@ -81,6 +81,24 @@
         "default": "./dist/hooks/*.cjs"
       }
     },
+    "./components/ai/file-part": {
+      "import": {
+        "types": "./dist/components/ai/file-part.d.ts",
+        "default": "./dist/components/ai/file-part.js"
+      }
+    },
+    "./components/ai/response": {
+      "import": {
+        "types": "./dist/components/ai/response.d.ts",
+        "default": "./dist/components/ai/response.js"
+      }
+    },
+    "./components/ai/chat": {
+      "import": {
+        "types": "./dist/components/ai/chat.d.ts",
+        "default": "./dist/components/ai/chat.js"
+      }
+    },
     "./components/video": {
       "import": {
         "types": "./dist/components/ui/video.d.ts",

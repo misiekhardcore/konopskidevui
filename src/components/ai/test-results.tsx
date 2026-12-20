@@ -1,6 +1,7 @@
 import { CheckIcon, CircleDashedIcon, FileCodeIcon, FlaskConicalIcon, XIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
 import { CodeBlock, CodeBlockContent } from '../ui/code-block';
 import {
   Trace,
@@ -66,12 +67,6 @@ export type TestResultsProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   error?: string;
   labels?: Partial<TestResultsLabels>;
 };
-
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
-}
 
 function countsOf(tests: readonly TestCase[]) {
   return {

@@ -1,8 +1,10 @@
 'use client';
 
-import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { useControllableOpen } from '../../hooks/use-controllable-open';
+import { fill } from '../../lib/fill-template';
+import { TraceStatusIcon } from '../../lib/trace-status';
 import {
   Trace,
   TraceCollapsible,
@@ -45,23 +47,11 @@ export type ChainOfThoughtProps = Omit<React.ComponentProps<'div'>, 'children'> 
   labels?: Partial<ChainOfThoughtLabels>;
 };
 
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
-}
-
-function StatusIcon({ status }: { status?: 'running' | 'error' }) {
-  if (status === 'running') return <LoaderCircleIcon className="animate-spin" />;
-
-  return status === 'error' ? <CircleAlertIcon /> : <CircleCheckIcon />;
-}
-
 function Step({ step }: { step: ChainOfThoughtStep }) {
   const line = (
     <TraceLine status={step.status}>
       <TraceIcon>
-        <StatusIcon status={step.status} />
+        <TraceStatusIcon status={step.status} />
       </TraceIcon>
       <TraceTitle>{step.title}</TraceTitle>
     </TraceLine>
@@ -93,16 +83,14 @@ function ChainOfThought({
   className,
   ...props
 }: ChainOfThoughtProps) {
-  const [uncontrolled, setUncontrolled] = React.useState(undefined as boolean | undefined);
   const text = { ...DEFAULT_LABELS, ...labels };
   const failed = steps.filter((step) => step.status === 'error').length;
-  const expanded = open ?? uncontrolled ?? running;
   const status = running ? 'running' : failed > 0 ? 'error' : undefined;
-
-  function handleOpenChange(next: boolean) {
-    if (open === undefined) setUncontrolled(next);
-    onOpenChange?.(next);
-  }
+  const [expanded, handleOpenChange] = useControllableOpen({
+    open,
+    defaultOpen: running,
+    onOpenChange,
+  });
 
   return (
     <Trace data-slot="chain-of-thought" className={className} {...props}>

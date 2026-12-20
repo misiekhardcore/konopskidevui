@@ -1,6 +1,8 @@
-import { CircleCheckIcon, CircleDotIcon, CircleIcon, RouteIcon } from 'lucide-react';
+import { RouteIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
+import { TraceStatusIcon } from '../../lib/trace-status';
 import {
   Trace,
   TraceCollapsible,
@@ -11,6 +13,8 @@ import {
   TraceLine,
   TraceTitle,
 } from '../ui/trace';
+
+import type { TraceStatus } from '../../lib/trace-status';
 
 export type PlanStepStatus = 'done' | 'running' | 'pending';
 
@@ -40,18 +44,11 @@ export type PlanProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   labels?: Partial<PlanLabels>;
 };
 
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
-}
-
-function StepIcon({ status }: { status: PlanStepStatus }) {
-  if (status === 'done') return <CircleCheckIcon />;
-  if (status === 'running') return <CircleDotIcon />;
-
-  return <CircleIcon />;
-}
+const STEP_ICON: Record<PlanStepStatus, TraceStatus> = {
+  done: 'done',
+  running: 'active',
+  pending: 'pending',
+};
 
 /**
  * The steps the agent plans to take, as a collapsible trace.
@@ -100,7 +97,7 @@ function Plan({
                 }
               >
                 <TraceIcon>
-                  <StepIcon status={step.status} />
+                  <TraceStatusIcon status={STEP_ICON[step.status]} />
                 </TraceIcon>
                 <TraceTitle>{step.title}</TraceTitle>
               </TraceLine>

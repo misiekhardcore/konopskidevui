@@ -1,6 +1,7 @@
 import { FileCodeIcon, LayersIcon, TerminalIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
 import {
   Trace,
   TraceCollapsible,
@@ -39,12 +40,6 @@ type StackFrame = {
   lineNumber?: string;
   internal: boolean;
 };
-
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
-}
 
 function parseFrame(line: string): StackFrame {
   const named = /^at (.+) \((.+):(\d+):(\d+)\)$/.exec(line);

@@ -1,8 +1,8 @@
 'use client';
 
-import { CircleCheckIcon, LoaderCircleIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { TraceStatusIcon } from '../../lib/trace-status';
 import {
   Trace,
   TraceCollapsible,
@@ -116,7 +116,7 @@ function Reasoning({
         <TraceCollapsibleTrigger>
           <TraceLine status={streaming ? 'running' : undefined}>
             <TraceIcon>
-              {streaming ? <LoaderCircleIcon className="animate-spin" /> : <CircleCheckIcon />}
+              <TraceStatusIcon status={streaming ? 'running' : undefined} />
             </TraceIcon>
             {/*
               The title and the figure share one span on purpose: split into two

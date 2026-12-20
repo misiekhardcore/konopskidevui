@@ -21,6 +21,31 @@ import type { ComponentProps } from 'react';
 /** The vote a reader can record on a message. */
 export type MessageFeedbackVote = 'up' | 'down';
 
+/** Every user-facing string, so the action row can be translated without a fork. */
+export type MessageActionsLabels = {
+  copy: string;
+  copied: string;
+  helpful: string;
+  notHelpful: string;
+  readAloud: string;
+  stopReading: string;
+  regenerate: string;
+  branch: string;
+  edit: string;
+};
+
+const DEFAULT_LABELS: MessageActionsLabels = {
+  copy: 'Copy message',
+  copied: 'Copied to clipboard',
+  helpful: 'Helpful',
+  notHelpful: 'Not helpful',
+  readAloud: 'Read aloud',
+  stopReading: 'Stop reading aloud',
+  regenerate: 'Regenerate message',
+  branch: 'Branch conversation',
+  edit: 'Edit message',
+};
+
 /** How long the copy control stays in its confirmed state. */
 const CONFIRMATION_MS = 2000;
 
@@ -65,6 +90,8 @@ export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children' | 'onCo
   /** Starts a new conversation from this message. The branch action is absent without it. */
   onBranch?: () => void | Promise<void>;
   onEdit?: () => void | Promise<void>;
+  /** Override the strings shown, one at a time. */
+  labels?: Partial<MessageActionsLabels>;
 };
 
 export function MessageActions({
@@ -77,9 +104,11 @@ export function MessageActions({
   onRegenerate,
   onBranch,
   onEdit,
+  labels,
   className,
   ...props
 }: MessageActionsProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -125,13 +154,13 @@ export function MessageActions({
           <MessageAction
             data-slot="message-copy"
             data-copied={copied || undefined}
-            label="Copy message"
+            label={text.copy}
             onClick={() => void handleCopy()}
           >
             {copied ? <CheckIcon /> : <CopyIcon />}
           </MessageAction>
           <span data-slot="message-copy-status" role="status" className="sr-only">
-            {copied ? 'Copied to clipboard' : ''}
+            {copied ? text.copied : ''}
           </span>
         </>
       )}
@@ -142,7 +171,7 @@ export function MessageActions({
         // replaces the previous one.
         <MessageAction
           data-slot="message-feedback-up"
-          label="Helpful"
+          label={text.helpful}
           aria-pressed={feedback === 'up'}
           onClick={() => onFeedbackChange(feedback === 'up' ? null : 'up')}
         >
@@ -153,7 +182,7 @@ export function MessageActions({
       {onFeedbackChange && (
         <MessageAction
           data-slot="message-feedback-down"
-          label="Not helpful"
+          label={text.notHelpful}
           aria-pressed={feedback === 'down'}
           onClick={() => onFeedbackChange(feedback === 'down' ? null : 'down')}
         >
@@ -165,7 +194,7 @@ export function MessageActions({
         <MessageAction
           data-slot="message-read-aloud"
           data-read-aloud={isReading || undefined}
-          label={isReading ? 'Stop reading aloud' : 'Read aloud'}
+          label={isReading ? text.stopReading : text.readAloud}
           onClick={() => void onReadAloud()}
         >
           {isReading ? <SquareIcon /> : <Volume2Icon />}
@@ -175,7 +204,7 @@ export function MessageActions({
       {onRegenerate && (
         <MessageAction
           data-slot="message-regenerate"
-          label="Regenerate message"
+          label={text.regenerate}
           onClick={() => void onRegenerate()}
         >
           <RefreshCw />
@@ -185,7 +214,7 @@ export function MessageActions({
       {onBranch && (
         <MessageAction
           data-slot="message-branch"
-          label="Branch conversation"
+          label={text.branch}
           onClick={() => void onBranch()}
         >
           <GitBranchIcon />
@@ -193,7 +222,7 @@ export function MessageActions({
       )}
 
       {onEdit && (
-        <MessageAction data-slot="message-edit" label="Edit message" onClick={() => void onEdit()}>
+        <MessageAction data-slot="message-edit" label={text.edit} onClick={() => void onEdit()}>
           <Pencil />
         </MessageAction>
       )}

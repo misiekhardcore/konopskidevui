@@ -1,6 +1,6 @@
-import { CircleAlertIcon, CircleCheckIcon, LoaderCircleIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { TraceStatusIcon } from '../../lib/trace-status';
 import {
   Trace,
   TraceCollapsible,
@@ -25,13 +25,6 @@ export type SubagentProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   defaultOpen?: boolean;
 };
 
-function StatusIcon({ status }: { status: SubagentStatus }) {
-  if (status === 'running') return <LoaderCircleIcon className="animate-spin" />;
-  if (status === 'error') return <CircleAlertIcon />;
-
-  return <CircleCheckIcon />;
-}
-
 /**
  * One subagent run, with its tool calls and its report.
  *
@@ -50,7 +43,7 @@ function Subagent({
   const line = (
     <TraceLine status={status === 'running' ? 'running' : status === 'error' ? 'error' : undefined}>
       <TraceIcon>
-        <StatusIcon status={status} />
+        <TraceStatusIcon status={status} />
       </TraceIcon>
       <TraceTitle>{title}</TraceTitle>
     </TraceLine>

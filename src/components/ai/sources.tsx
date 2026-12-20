@@ -1,6 +1,8 @@
 import { ArrowUpRightIcon, GlobeIcon } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
+import { hostOf } from '../../lib/source-link';
 import {
   Trace,
   TraceCollapsible,
@@ -11,12 +13,10 @@ import {
   TraceTitle,
 } from '../ui/trace';
 
+import type { SourceLink } from '../../lib/source-link';
+
 /** One page the agent used for a reply. */
-export type SourceItem = {
-  url: string;
-  title?: string;
-  description?: string;
-};
+export type SourceItem = Omit<SourceLink, 'description'>;
 
 /** Every user-facing string, so the list can be translated without a fork. */
 export type SourcesLabels = {
@@ -37,20 +37,6 @@ export type SourcesProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   defaultOpen?: boolean;
   labels?: Partial<SourcesLabels>;
 };
-
-function fill(template: string, values: Record<string, string | number>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match,
-  );
-}
-
-function hostOf(url: string) {
-  try {
-    return new URL(url).hostname.replace(/^www\./, '');
-  } catch {
-    return url;
-  }
-}
 
 /**
  * The links the agent used for a reply.

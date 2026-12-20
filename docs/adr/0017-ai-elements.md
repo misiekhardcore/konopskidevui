@@ -1,7 +1,7 @@
 # 0017 — AI Elements patterns join the AI family
 
 Date: 2026-12-20
-Status: Accepted
+Status: Accepted, amended by [0018](0018-streamdown.md) and [0019](0019-ai-elements-citations.md)
 
 ## Context
 
@@ -26,21 +26,20 @@ All 21 AI Elements patterns live in `src/components/ai` as modules of the same f
 - House-only modules stay because the package needs them and AI Elements has no equivalent:
   `response`, `message-actions`, `prompt-queue`, `file-part`, `data-part`, `chat-error`,
   `typing-indicator`. `message-actions` stays the stateful action row and builds its icon buttons on
-  `message`'s `MessageAction`. `citations` is the compatibility entrypoint for the citation list,
-  with no component of its own. `prompt-queue` is the list of waiting prompts; `queue` is the task
+  `message`'s `MessageAction`. `prompt-queue` is the list of waiting prompts; `queue` is the task
   list.
 - `queue` is the AI Elements task list; `prompt-queue` stays the composer's queue of pending
   prompts, so the two names do not collide.
-- `sources` is the AI Elements collapsible source list; it also renders the part-derived numbered
-  citation list for message parts, with document downloads and render overrides. The old
-  `CitationMarker` is replaced by `inline-citation`, which renders both standalone source chips and
-  numbered citation markers. `citations` is a compatibility entrypoint that re-exports `Sources`
-  and the citation types.
+- `sources` is the AI Elements collapsible source list: the app passes the links, repeats of a URL
+  collapse and the count is shown. The old `CitationMarker` is replaced by `inline-citation`, the
+  AI Elements host chip with a hover preview. The marker syntax and the `citations` entrypoint are
+  removed ([ADR 0019](0019-ai-elements-citations.md)).
 - Patterns are rebuilt on the house primitives (`trace`, `collapsible`, `hover-card`, `item`,
   `dropdown-menu`, `input-group`, `attachment`, `message-scroller`, `empty`, `progress`, `badge`,
   `button`, `tooltip`) and keep translation through `labels` props where copy is visible.
-- No new dependency is added. `chat` imports `response`, so it inherits the `react-markdown` peer
-  and is ESM-only like `response` and `file-part`.
+- `response` renders markdown with `streamdown`, replacing `react-markdown`
+  ([ADR 0018](0018-streamdown.md)). `streamdown` is ESM-only, and `chat` imports `response`, so
+  `response`, `chat` and `file-part` ship ESM only.
 - `scripts/apply-house-style.mjs` now covers both `src/components/ui` and `src/components/ai`, with
   import paths rewritten per family.
 
@@ -49,14 +48,12 @@ Every module stays presentational: data in, events out, with `import type` from 
 
 ## Consequences
 
-- The published `components/ai/*` surface grows to 26 modules, and `verify:package` names every one
-  as an entrypoint except the ESM-only `response`, `chat` and `file-part`.
+- The published `components/ai/*` surface grows to 29 modules, and `verify:package` names every one
+  as an entrypoint except the ESM-only `response`, `chat` and `file-part`, which are import-only.
 - `chat` is the first AI module that composes other AI modules; its consumers install the
-  `react-markdown` peer too.
+  `streamdown` peer too.
 - Future AI Elements updates are pulled by copying the pattern into `src/components/ai`, running
   `pnpm style`, and adapting imports to `components/ui`; there is no registry script to upgrade.
-- `citations` re-exports `Sources` so existing imports keep working, but the implementation lives in
-  `sources` and `inline-citation`. `queue` stays separate from `prompt-queue`, and `tool-approval`
-  wraps `confirmation`.
+- `queue` stays separate from `prompt-queue`, and `tool-approval` wraps `confirmation`.
 
 Tracks issue [#65](https://github.com/misiekhardcore/konopskidevui/issues/65).
