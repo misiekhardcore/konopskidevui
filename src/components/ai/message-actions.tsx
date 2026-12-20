@@ -14,9 +14,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import { Button } from '../ui/button';
-import { Toggle } from '../ui/toggle';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import { MessageAction } from './message';
 
 import type { ComponentProps } from 'react';
 
@@ -117,157 +115,88 @@ export function MessageActions({
   }
 
   return (
-    <TooltipProvider>
-      <div
-        data-slot="message-actions"
-        className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-2', className)}
-        {...props}
-      >
-        {copies && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                data-slot="message-copy"
-                data-copied={copied || undefined}
-                aria-label="Copy message"
-                variant="ghost"
-                size="icon-xs"
-                onClick={() => void handleCopy()}
-              >
-                {copied ? (
-                  <CheckIcon className="h-3.5 w-3.5" />
-                ) : (
-                  <CopyIcon className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Copy to clipboard</TooltipContent>
-          </Tooltip>
-        )}
-
-        {copies && (
+    <div
+      data-slot="message-actions"
+      className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-1', className)}
+      {...props}
+    >
+      {copies && (
+        <>
+          <MessageAction
+            data-slot="message-copy"
+            data-copied={copied || undefined}
+            label="Copy message"
+            onClick={() => void handleCopy()}
+          >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+          </MessageAction>
           <span data-slot="message-copy-status" role="status" className="sr-only">
             {copied ? 'Copied to clipboard' : ''}
           </span>
-        )}
+        </>
+      )}
 
-        {onFeedbackChange && (
-          // Two separate buttons fed by one vote: both read their pressed state
-          // from `feedback`, so they can never both be pressed and a new vote
-          // replaces the previous one.
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                data-slot="message-feedback-up"
-                pressed={feedback === 'up'}
-                aria-label="Helpful"
-                className="size-6 min-w-6 px-0"
-                onPressedChange={(pressed) => onFeedbackChange(pressed ? 'up' : null)}
-              >
-                <ThumbsUpIcon className="h-3.5 w-3.5" />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Helpful</TooltipContent>
-          </Tooltip>
-        )}
+      {onFeedbackChange && (
+        // Two separate buttons fed by one vote: both read their pressed state
+        // from `feedback`, so they can never both be pressed and a new vote
+        // replaces the previous one.
+        <MessageAction
+          data-slot="message-feedback-up"
+          label="Helpful"
+          aria-pressed={feedback === 'up'}
+          onClick={() => onFeedbackChange(feedback === 'up' ? null : 'up')}
+        >
+          <ThumbsUpIcon className={feedback === 'up' ? 'fill-current' : undefined} />
+        </MessageAction>
+      )}
 
-        {onFeedbackChange && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                data-slot="message-feedback-down"
-                pressed={feedback === 'down'}
-                aria-label="Not helpful"
-                className="size-6 min-w-6 px-0"
-                onPressedChange={(pressed) => onFeedbackChange(pressed ? 'down' : null)}
-              >
-                <ThumbsDownIcon className="h-3.5 w-3.5" />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Not helpful</TooltipContent>
-          </Tooltip>
-        )}
+      {onFeedbackChange && (
+        <MessageAction
+          data-slot="message-feedback-down"
+          label="Not helpful"
+          aria-pressed={feedback === 'down'}
+          onClick={() => onFeedbackChange(feedback === 'down' ? null : 'down')}
+        >
+          <ThumbsDownIcon className={feedback === 'down' ? 'fill-current' : undefined} />
+        </MessageAction>
+      )}
 
-        {onReadAloud && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                data-slot="message-read-aloud"
-                data-read-aloud={isReading || undefined}
-                aria-label={isReading ? 'Stop reading aloud' : 'Read aloud'}
-                onClick={() => void onReadAloud()}
-              >
-                {isReading ? (
-                  <SquareIcon className="h-3.5 w-3.5" />
-                ) : (
-                  <Volume2Icon className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{isReading ? 'Stop reading aloud' : 'Read aloud'}</TooltipContent>
-          </Tooltip>
-        )}
+      {onReadAloud && (
+        <MessageAction
+          data-slot="message-read-aloud"
+          data-read-aloud={isReading || undefined}
+          label={isReading ? 'Stop reading aloud' : 'Read aloud'}
+          onClick={() => void onReadAloud()}
+        >
+          {isReading ? <SquareIcon /> : <Volume2Icon />}
+        </MessageAction>
+      )}
 
-        {onRegenerate && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                data-slot="message-regenerate"
-                aria-label="Regenerate message"
-                onClick={() => void onRegenerate()}
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Regenerate message</TooltipContent>
-          </Tooltip>
-        )}
+      {onRegenerate && (
+        <MessageAction
+          data-slot="message-regenerate"
+          label="Regenerate message"
+          onClick={() => void onRegenerate()}
+        >
+          <RefreshCw />
+        </MessageAction>
+      )}
 
-        {onBranch && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                data-slot="message-branch"
-                aria-label="Branch conversation"
-                onClick={() => void onBranch()}
-              >
-                <GitBranchIcon className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Branch conversation from here</TooltipContent>
-          </Tooltip>
-        )}
+      {onBranch && (
+        <MessageAction
+          data-slot="message-branch"
+          label="Branch conversation"
+          onClick={() => void onBranch()}
+        >
+          <GitBranchIcon />
+        </MessageAction>
+      )}
 
-        {onEdit && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                data-slot="message-edit"
-                aria-label="Edit message"
-                onClick={() => void onEdit()}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Edit message</TooltipContent>
-          </Tooltip>
-        )}
-      </div>
-    </TooltipProvider>
+      {onEdit && (
+        <MessageAction data-slot="message-edit" label="Edit message" onClick={() => void onEdit()}>
+          <Pencil />
+        </MessageAction>
+      )}
+    </div>
   );
 }

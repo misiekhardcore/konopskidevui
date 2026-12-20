@@ -285,7 +285,8 @@ its parts: `chat` (scroller + message parts), `message` (message row and `Messag
 `suggestion`, `chain-of-thought`, `plan`, `queue`, `sources`, `stack-trace`, `subagent`, `task`,
 `terminal` and `test-results`, alongside `reasoning`, `tool`/`tool-approval` and `prompt-input`
 rebuilt on the same primitives. They share the house trace, collapsible, hover-card, item,
-dropdown-menu and input-group primitives and add no new dependencies.
+dropdown-menu and input-group primitives and add no new dependencies. `message-actions` stays the
+stateful action row and now builds its icon buttons on `MessageAction`.
 
 The family is presentational: no `useChat`, no transport and no message state, so the app owns the
 conversation and this package owns how a part looks

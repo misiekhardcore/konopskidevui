@@ -241,12 +241,12 @@ describe('MessageActions', () => {
     );
 
     const actions = [
-      ['Copy message', 'Copy to clipboard'],
+      ['Copy message', 'Copy message'],
       ['Helpful', 'Helpful'],
       ['Not helpful', 'Not helpful'],
       ['Read aloud', 'Read aloud'],
       ['Regenerate message', 'Regenerate message'],
-      ['Branch conversation', 'Branch conversation from here'],
+      ['Branch conversation', 'Branch conversation'],
       ['Edit message', 'Edit message'],
     ];
 

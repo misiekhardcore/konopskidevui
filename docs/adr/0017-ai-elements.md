@@ -25,7 +25,10 @@ All 21 AI Elements patterns live in `src/components/ai` as modules of the same f
   props: `reasoning`, `tool`, `prompt-input`, and `tool-approval` (now built on `confirmation`).
 - House-only modules stay because the package needs them and AI Elements has no equivalent:
   `response`, `citations`, `message-actions`, `prompt-queue`, `file-part`, `data-part`,
-  `chat-error`, `typing-indicator`.
+  `chat-error`, `typing-indicator`. `message-actions` stays the stateful action row and builds its
+  icon buttons on `message`'s `MessageAction`. `citations` resolves message parts into numbered
+  markers and document downloads, while `inline-citation` and `sources` take explicit source
+  objects. `prompt-queue` is the list of waiting prompts; `queue` is the task list.
 - `queue` is the AI Elements task list; `prompt-queue` stays the composer's queue of pending
   prompts, so the two names do not collide.
 - `sources` is the AI Elements collapsible source list; `citations` keeps the numbered markers and
