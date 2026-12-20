@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
+import { MessageFooter } from '../ui/message';
 import { Message, MessageAction, MessageContent } from './message';
 
 describe('Message', () => {
@@ -37,6 +38,26 @@ describe('Message', () => {
     expect(message).toHaveAttribute('data-align', 'start');
     expect(container.querySelector('[data-slot="bubble"]')).toBeNull();
     expect(screen.getByText('The answer')).toBeInTheDocument();
+  });
+
+  it('keeps a user message footer under the bubble, not inside it', () => {
+    const { container } = render(
+      <Message from="user">
+        <MessageContent>
+          Hello there
+          <MessageFooter>Sent</MessageFooter>
+        </MessageContent>
+      </Message>,
+    );
+
+    const content = container.querySelector<HTMLElement>('[data-slot="message-content"]');
+    const bubble = container.querySelector<HTMLElement>('[data-slot="bubble"]');
+    const footer = container.querySelector<HTMLElement>('[data-slot="message-footer"]');
+
+    expect(footer?.parentElement).toBe(content);
+    expect(bubble).not.toContainElement(footer);
+    expect(bubble).toHaveTextContent('Hello there');
+    expect(bubble).not.toHaveTextContent('Sent');
   });
 
   it('lets the caller override the side the role picks', () => {

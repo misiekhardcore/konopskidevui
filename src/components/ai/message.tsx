@@ -5,7 +5,11 @@ import * as React from 'react';
 
 import { Bubble, BubbleContent } from '../ui/bubble';
 import { Button } from '../ui/button';
-import { Message as MessageRoot, MessageContent as MessageContentRoot } from '../ui/message';
+import {
+  Message as MessageRoot,
+  MessageContent as MessageContentRoot,
+  MessageFooter,
+} from '../ui/message';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
 
 import type { UIMessage } from 'ai';
@@ -44,12 +48,29 @@ function Message({ from, align, className, ...props }: MessageProps) {
   );
 }
 
+/** A footer or action row is laid out under the bubble, not inside it. */
+function isFooterChild(child: React.ReactNode): child is React.ReactElement {
+  if (!React.isValidElement(child)) return false;
+
+  const type = child.type as { __messageFooter?: boolean };
+  const slot = (child.props as { 'data-slot'?: string })['data-slot'];
+
+  return (
+    child.type === MessageFooter ||
+    type.__messageFooter === true ||
+    slot === 'message-actions' ||
+    slot === 'message-footer'
+  );
+}
+
 /**
  * The body of an AI message.
  *
- * For a user message it wraps the children in an end-aligned muted `Bubble`, as
- * the AI Elements pattern does; for the assistant the children sit directly in
- * the column so reasoning, tools, the answer and its actions stack in order.
+ * For a user message it wraps the content children in an end-aligned muted
+ * `Bubble`, as the AI Elements pattern does, and keeps a footer or action row
+ * under the bubble inside the content column. For the assistant the children
+ * sit directly in the column so reasoning, tools, the answer and its actions
+ * stack in order.
  */
 function MessageContent({
   className,
@@ -57,13 +78,19 @@ function MessageContent({
   ...props
 }: React.ComponentProps<typeof MessageContentRoot>) {
   const from = React.useContext(MessageFromContext);
+  const items = React.Children.toArray(children);
+  const body = items.filter((child) => !isFooterChild(child));
+  const footer = items.filter(isFooterChild);
 
   return (
     <MessageContentRoot className={cn(from === 'user' ? 'gap-2' : 'gap-4', className)} {...props}>
       {from === 'user' ? (
-        <Bubble align="end" variant="muted">
-          <BubbleContent>{children}</BubbleContent>
-        </Bubble>
+        <>
+          <Bubble align="end" variant="muted">
+            <BubbleContent>{body}</BubbleContent>
+          </Bubble>
+          {footer}
+        </>
       ) : (
         children
       )}
@@ -94,7 +121,7 @@ function MessageAction({ label, children, ...props }: MessageActionProps) {
           <Button
             type="button"
             variant="ghost"
-            size="icon-sm"
+            size="icon-xs"
             data-slot="message-action"
             aria-label={label}
             {...props}

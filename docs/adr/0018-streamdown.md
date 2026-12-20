@@ -26,11 +26,16 @@ with `remend` before parsing, splits the text into memoized blocks, and sanitize
 3. **The code block chrome and the house prose stay.** `controls`, `lineNumbers` and `linkSafety`
    are off, and `strong` and `pre` render house elements. Citations are no longer inside `response`
    ([ADR 0019](0019-ai-elements-citations.md)).
-4. **Streamdown's utilities still need scanning.** The house `prose-response` styles style the
-   rendered elements and `streamdown/styles.css` is not imported, but Streamdown's own class names
-   must be scanned by Tailwind with `@source "../node_modules/streamdown/dist/*.js";` in the app
-   stylesheet (and Storybook's preview stylesheet). This corrects the earlier claim that no
-   `@source` line was needed.
+4. **Streamdown's stylesheet lives in the library stylesheet; its utilities still need scanning.**
+   Streamdown's small stylesheet is vendored into `src/styles/streamdown.css` and imported by
+   `globals.css`, so an app does not import it. `globals.css` cannot `@import` the optional peer
+   directly, because an app that never uses `response` must not need `streamdown` installed;
+   importing the CSS from `response.tsx` would leave a CSS import in the ESM module that Node SSR
+   and Vitest cannot load. Streamdown's own class names must be scanned by Tailwind with
+   `@source "../node_modules/streamdown/dist/*.js";` in the app stylesheet (and Storybook's preview
+   stylesheet). `response` renders plain house elements for headings, lists, tables, quotes, rules,
+   inline code and images, so Streamdown's default utilities on those blocks do not override the
+   house `prose-response` styles. This corrects the earlier claim that no `@source` line was needed.
 
 ## Consequences
 
@@ -38,8 +43,8 @@ with `remend` before parsing, splits the text into memoized blocks, and sanitize
   install pulls Streamdown's dependencies (`marked`, `remend`, `rehype-*`, `remark-*`).
 - The fence and half-typed-link handling is no longer this library's code; the code block chrome and
   the house prose styles remain.
-- `strong` and `pre` are overridden so Streamdown's default `<span>` strong and code block wrapper
-  do not replace the house markup.
+- `strong`, `pre` and the block elements with conflicting default utility classes are overridden
+  so Streamdown's defaults do not replace the house markup or override the house prose styles.
 
 Supersedes decision 1 of [ADR 0008](0008-renderer-dependencies.md) and the markdown peer note in
 [ADR 0017](0017-ai-elements.md). Decision 4 is corrected by [ADR 0020](0020-ai-elements-review.md).

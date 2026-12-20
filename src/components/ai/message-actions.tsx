@@ -97,7 +97,7 @@ export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children' | 'onCo
   labels?: Partial<MessageActionsLabels>;
 };
 
-export function MessageActions({
+function MessageActions({
   copyValue,
   onCopy,
   feedback,
@@ -234,3 +234,8 @@ export function MessageActions({
     </MessageFooter>
   );
 }
+
+// Lets the AI message content keep this row under a user bubble instead of inside it.
+(MessageActions as typeof MessageActions & { __messageFooter?: boolean }).__messageFooter = true;
+
+export { MessageActions };

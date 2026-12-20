@@ -73,10 +73,15 @@ The package does **not** import `tailwindcss` itself — the app owns that, so i
 @import '@konopskidev/ui/styles.css';
 ```
 
-No `@source` line is needed. Tailwind does not scan `node_modules`, so the published stylesheet
-registers the package's own modules with `@source` — the path is relative to that file, so it cannot
-drift from your install. Before that existed, a wrong consumer-side path failed silently: every
-component rendered unstyled with no error in the build or the console.
+No `@source` line is needed for the package's own styles. Tailwind does not scan `node_modules`, so
+the published stylesheet registers the package's own modules with `@source` — the path is relative
+to that file, so it cannot drift from your install. Before that existed, a wrong consumer-side path
+failed silently: every component rendered unstyled with no error in the build or the console.
+
+One exception: `components/ai/response` (and `chat`, which renders it) is built on Streamdown.
+Streamdown adds Tailwind utility classes of its own, so an app that uses those components must add
+`@source "../node_modules/streamdown/dist/*.js";` after the Tailwind import. The library stylesheet
+includes Streamdown's small stylesheet, so the app does not import that stylesheet.
 
 Dark mode is the `.dark` class on `<html>`, which is where `ThemeProvider` writes it. A `.dark` on a
 descendant (including `<body>`) still re-themes the components inside it, because the tokens
@@ -325,9 +330,12 @@ list, so it can be mounted under every message. `labels` translates the count an
 ### AI answers
 
 `Response` renders a `text` part as GFM with Streamdown, which heals incomplete markdown while the
-part streams and splits it into memoized blocks. The house `prose-response` styles style Streamdown's
-elements, but Streamdown adds its own Tailwind utility classes, so an app (and Storybook) must add
-`@source "../node_modules/streamdown/dist/*.js";` after the Tailwind import.
+part streams and splits it into memoized blocks. The library stylesheet includes Streamdown's small
+stylesheet, so an app does not import it. Streamdown's own Tailwind utility classes still need
+scanning: an app (and Storybook) must add `@source "../node_modules/streamdown/dist/*.js";` after
+the Tailwind import. `Response` renders plain house elements for headings, lists, tables, quotes,
+rules, inline code and images, so Streamdown's default utilities on those blocks do not override
+the house `prose-response` styles.
 
 ```tsx
 import { Response } from '@konopskidev/ui/components/ai/response';

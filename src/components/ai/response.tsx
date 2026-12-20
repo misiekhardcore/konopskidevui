@@ -103,6 +103,46 @@ const MarkdownStrong = ({
 };
 
 /**
+ * Streamdown's default components carry Tailwind utility classes on headings,
+ * lists, tables and other blocks. Tailwind's utilities layer outranks the house
+ * `prose-response` component layer, so those defaults would override the house
+ * prose styles. Rendering plain elements removes those utilities at the source;
+ * the house prose styles then style the markdown as intended.
+ */
+function markdownElement<Tag extends keyof React.JSX.IntrinsicElements>(tag: Tag) {
+  function MarkdownElement({
+    node,
+    ...props
+  }: React.ComponentProps<Tag> & { node?: MarkdownNode }) {
+    void node;
+
+    return React.createElement(tag, props);
+  }
+
+  return MarkdownElement;
+}
+
+const MarkdownH1 = markdownElement('h1');
+const MarkdownH2 = markdownElement('h2');
+const MarkdownH3 = markdownElement('h3');
+const MarkdownH4 = markdownElement('h4');
+const MarkdownH5 = markdownElement('h5');
+const MarkdownH6 = markdownElement('h6');
+const MarkdownUl = markdownElement('ul');
+const MarkdownOl = markdownElement('ol');
+const MarkdownLi = markdownElement('li');
+const MarkdownTable = markdownElement('table');
+const MarkdownThead = markdownElement('thead');
+const MarkdownTbody = markdownElement('tbody');
+const MarkdownTr = markdownElement('tr');
+const MarkdownTh = markdownElement('th');
+const MarkdownTd = markdownElement('td');
+const MarkdownBlockquote = markdownElement('blockquote');
+const MarkdownHr = markdownElement('hr');
+const MarkdownCode = markdownElement('code');
+const MarkdownImg = markdownElement('img');
+
+/**
  * Module scope on purpose: a fresh component function on every chunk would be a
  * new element type to React, which unmounts and remounts every block of the
  * answer — losing selection, scroll and focus mid-stream.
@@ -110,6 +150,25 @@ const MarkdownStrong = ({
 const COMPONENTS: Components = {
   pre: MarkdownPre,
   strong: MarkdownStrong,
+  h1: MarkdownH1,
+  h2: MarkdownH2,
+  h3: MarkdownH3,
+  h4: MarkdownH4,
+  h5: MarkdownH5,
+  h6: MarkdownH6,
+  ul: MarkdownUl,
+  ol: MarkdownOl,
+  li: MarkdownLi,
+  table: MarkdownTable,
+  thead: MarkdownThead,
+  tbody: MarkdownTbody,
+  tr: MarkdownTr,
+  th: MarkdownTh,
+  td: MarkdownTd,
+  blockquote: MarkdownBlockquote,
+  hr: MarkdownHr,
+  code: MarkdownCode,
+  img: MarkdownImg,
 };
 
 /**

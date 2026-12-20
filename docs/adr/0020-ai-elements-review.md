@@ -37,7 +37,9 @@ focus outline.
    stated denial reason. `PromptInput` emits `files` as a `FileList`, matching
    `sendMessage({ text, files })`; this supersedes ADR 0010.
 6. **Streamdown utilities are scanned.** `@source` for `streamdown/dist/*.js` is required in the
-   consuming stylesheet and Storybook, correcting ADR 0018 decision 4.
+   consuming stylesheet and Storybook, correcting ADR 0018 decision 4. The library stylesheet
+   vendors Streamdown's own stylesheet, and `response` renders plain house elements for markdown
+   blocks whose Streamdown utility classes would otherwise outrank the house prose styles.
 
 ## Consequences
 
