@@ -1,11 +1,11 @@
 'use client';
 
-import { cn } from 'cn';
+import { WrenchIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { Button } from '../ui/button';
 import { CodeBlock, CodeBlockContent } from '../ui/code-block';
 import { Input } from '../ui/input';
+import { Confirmation } from './confirmation';
 
 import type { DynamicToolUIPart, ToolUIPart } from 'ai';
 
@@ -59,7 +59,15 @@ export type ToolApprovalProps = Omit<React.ComponentProps<'div'>, 'children' | '
 
 /** The arguments as text, or nothing when there is nothing to show. */
 function formatArguments(input: unknown): string | null {
-  const text = JSON.stringify(input, null, 2);
+  if (input === undefined || input === null) return null;
+
+  let text: string | undefined;
+
+  try {
+    text = JSON.stringify(input, null, 2);
+  } catch {
+    return null;
+  }
 
   return !text || text === '{}' ? null : text;
 }
@@ -74,11 +82,10 @@ function formatDescriptor(descriptor: unknown): string | null {
 /**
  * A tool call's approval request, inline in the message.
  *
- * It is a body, not a panel with a trigger of its own: a tool row owns the
- * one-line summary and renders this inside its disclosure, so the card names the
- * tool in a sentence instead of repeating it as a heading. It never calls the
- * SDK — approving and denying are events carrying the approval id, and the app
- * decides what to do with them.
+ * It builds on the confirmation item: the tool name and its arguments are the
+ * body of the decision, and approving and denying are events carrying the
+ * approval id. It never calls the SDK, and the app decides what to do with the
+ * event.
  */
 function ToolApproval({ part, labels, onApprove, onDeny, className, ...props }: ToolApprovalProps) {
   const [pending, setPending] = React.useState(false);
@@ -123,30 +130,19 @@ function ToolApproval({ part, labels, onApprove, onDeny, className, ...props }: 
   }
 
   return (
-    <div
+    <Confirmation
       data-slot="tool-approval"
       data-state={part.state}
-      className={cn(
-        'flex w-full min-w-0 flex-col gap-3 rounded-sm border border-input p-3 text-sm',
-        className,
-      )}
+      title={toolName}
+      icon={<WrenchIcon />}
+      status={status}
+      labels={{ confirm: text.approve, cancel: text.decline }}
+      pending={pending}
+      onConfirm={requested ? () => respond('approve') : undefined}
+      onCancel={requested ? () => respond('deny') : undefined}
+      className={className}
       {...props}
     >
-      <p
-        data-slot="tool-approval-summary"
-        className="flex min-w-0 flex-wrap items-baseline gap-x-1.5"
-      >
-        <span
-          data-slot="tool-approval-tool"
-          className="min-w-0 font-medium wrap-break-word text-foreground"
-        >
-          {toolName}
-        </span>
-        <span data-slot="tool-approval-status" role="status" className="text-muted-foreground">
-          {status}
-        </span>
-      </p>
-
       {argumentsText ? (
         <CodeBlock size="sm">
           <CodeBlockContent>{argumentsText}</CodeBlockContent>
@@ -166,35 +162,20 @@ function ToolApproval({ part, labels, onApprove, onDeny, className, ...props }: 
       ) : null}
 
       {requested ? (
-        <div data-slot="tool-approval-actions" className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor={reasonId} className="text-xs font-medium text-muted-foreground">
-              {text.reason}
-            </label>
-            <Input
-              id={reasonId}
-              value={reason}
-              placeholder={text.reasonPlaceholder}
-              disabled={pending}
-              onChange={(event) => setReason(event.target.value)}
-            />
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" disabled={pending} onClick={() => void respond('approve')}>
-              {text.approve}
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={pending}
-              onClick={() => void respond('deny')}
-            >
-              {text.decline}
-            </Button>
-          </div>
+        <div data-slot="tool-approval-actions" className="flex flex-col gap-1.5">
+          <label htmlFor={reasonId} className="text-xs font-medium text-muted-foreground">
+            {text.reason}
+          </label>
+          <Input
+            id={reasonId}
+            value={reason}
+            placeholder={text.reasonPlaceholder}
+            disabled={pending}
+            onChange={(event) => setReason(event.target.value)}
+          />
         </div>
       ) : null}
-    </div>
+    </Confirmation>
   );
 }
 

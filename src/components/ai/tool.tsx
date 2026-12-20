@@ -1,5 +1,6 @@
 'use client';
 
+import { WrenchIcon } from 'lucide-react';
 import * as React from 'react';
 
 import { formatPayload } from '../../lib/format-payload';
@@ -10,6 +11,7 @@ import {
   TraceCollapsibleContent,
   TraceCollapsibleTrigger,
   TraceDescription,
+  TraceIcon,
   TraceLine,
   TraceTitle,
 } from '../ui/trace';
@@ -134,7 +136,9 @@ function ToolSection({
       <CodeBlockHeader>
         <CodeBlockTitle>{label}</CodeBlockTitle>
       </CodeBlockHeader>
-      <CodeBlockContent>{children}</CodeBlockContent>
+      <CodeBlockContent wrap className="max-h-64">
+        {children}
+      </CodeBlockContent>
     </CodeBlock>
   );
 }
@@ -144,9 +148,11 @@ function ToolSection({
  *
  * Each call is one collapsed row built on the trace disclosure primitives, so
  * the transcript stays scannable and the details stay one click away (ADR 0014).
- * An unanswered approval opens the row by itself and holds it open; the approval
- * card is the body, so the reason is always in view. Outputs and errors are data
- * in, events out — the app owns the conversation.
+ * The row is a plain line while the call runs and opens into a collapsible
+ * code block once it has output, an error or an approval. An unanswered
+ * approval opens the row by itself and holds it open; the approval card is the
+ * body, so the reason is always in view. Outputs and errors are data in, events
+ * out — the app owns the conversation.
  */
 function Tool({
   part,
@@ -196,6 +202,9 @@ function Tool({
       <TraceCollapsible open={expanded} onOpenChange={handleOpenChange}>
         <TraceCollapsibleTrigger>
           <TraceLine status={lineStatus}>
+            <TraceIcon>
+              <WrenchIcon />
+            </TraceIcon>
             <TraceTitle>{name}</TraceTitle>
             {fact ? <TraceDescription>{fact}</TraceDescription> : null}
             {providerExecuted ? (

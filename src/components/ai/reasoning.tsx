@@ -1,5 +1,6 @@
 'use client';
 
+import { CircleCheckIcon, LoaderCircleIcon } from 'lucide-react';
 import * as React from 'react';
 
 import {
@@ -7,6 +8,7 @@ import {
   TraceCollapsible,
   TraceCollapsibleContent,
   TraceCollapsibleTrigger,
+  TraceIcon,
   TraceLine,
   TraceTitle,
 } from '../ui/trace';
@@ -64,12 +66,12 @@ function formatDuration(ms: number): string | null {
 }
 
 /**
- * The model's thinking, inline in the message.
+ * The model's thinking, as one line in a trace.
  *
- * While the part streams it is open, under a shimmering title; once it is done it
- * collapses to that title so the answer keeps the space, and the row reports how
- * long the model thought. The body is plain text, never markdown, and keeps its
- * whitespace.
+ * It opens while the model thinks, under a shimmering title and a spinner, and
+ * folds to a check-marked "Thought" line once it finishes. The body is plain
+ * text, never markdown, and keeps its whitespace. The duration is a prop
+ * because the SDK part does not carry one.
  */
 function Reasoning({
   part,
@@ -113,6 +115,9 @@ function Reasoning({
       <TraceCollapsible open={open ?? uncontrolledOpen} onOpenChange={handleOpenChange}>
         <TraceCollapsibleTrigger>
           <TraceLine status={streaming ? 'running' : undefined}>
+            <TraceIcon>
+              {streaming ? <LoaderCircleIcon className="animate-spin" /> : <CircleCheckIcon />}
+            </TraceIcon>
             {/*
               The title and the figure share one span on purpose: split into two
               spans, their text runs together in the button's accessible name.

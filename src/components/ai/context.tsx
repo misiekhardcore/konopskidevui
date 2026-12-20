@@ -1,0 +1,104 @@
+import { cn } from 'cn';
+
+import { Button } from '../ui/button';
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '../ui/hover-card';
+import { Progress } from '../ui/progress';
+
+/** Token usage for one turn, as the AI SDK reports it in message metadata. */
+export type ContextUsage = {
+  input: number;
+  output: number;
+  reasoning?: number;
+  /** The model's context window, in tokens. */
+  limit: number;
+};
+
+/** Every user-facing string, so the meter can be translated without a fork. */
+export type ContextLabels = {
+  /** `{percent}` is where the rounded percentage goes. */
+  label: string;
+  context: string;
+  /** `{used}` and `{limit}` are where the two token figures go. */
+  used: string;
+  input: string;
+  output: string;
+  reasoning: string;
+  progress: string;
+};
+
+const DEFAULT_LABELS: ContextLabels = {
+  label: '{percent}% context',
+  context: 'Context',
+  used: '{used} / {limit}',
+  input: 'Input',
+  output: 'Output',
+  reasoning: 'Reasoning',
+  progress: 'Context used',
+};
+
+export type ContextProps = {
+  usage: ContextUsage;
+  labels?: Partial<ContextLabels>;
+  className?: string;
+};
+
+function fill(template: string, values: Record<string, string | number>) {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    key in values ? String(values[key]) : match,
+  );
+}
+
+/** Tokens in the short form a reader expects: `8420` stays, `128000` becomes `128k`. */
+function formatTokens(value: number) {
+  if (value < 1000) return String(value);
+
+  return `${(value / 1000).toFixed(1).replace(/\.0$/, '')}k`;
+}
+
+/**
+ * How much of the model's context window the turn used.
+ *
+ * The trigger shows the percentage and the preview breaks it down by input,
+ * output and reasoning tokens. The limit is a prop because the AI SDK does not
+ * send the model's window size.
+ */
+function Context({ usage, labels, className }: ContextProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const reasoning = usage.reasoning ?? 0;
+  const used = usage.input + usage.output + reasoning;
+  const percent = usage.limit > 0 ? Math.min(100, Math.round((used / usage.limit) * 100)) : 0;
+  const rows = [
+    { label: text.input, value: usage.input },
+    { label: text.output, value: usage.output },
+    ...(usage.reasoning === undefined ? [] : [{ label: text.reasoning, value: reasoning }]),
+  ];
+
+  return (
+    <HoverCard openDelay={10} closeDelay={100}>
+      <HoverCardTrigger asChild>
+        <Button variant="outline" size="sm" data-slot="context-trigger">
+          {fill(text.label, { percent })}
+        </Button>
+      </HoverCardTrigger>
+      <HoverCardContent data-slot="context" className={cn('flex w-64 flex-col gap-3', className)}>
+        <div className="flex items-center justify-between gap-3 text-sm">
+          <span className="font-medium">{text.context}</span>
+          <span className="text-muted-foreground">
+            {fill(text.used, { used: formatTokens(used), limit: formatTokens(usage.limit) })}
+          </span>
+        </div>
+        <Progress value={percent} aria-label={text.progress} />
+        <div className="flex flex-col gap-1 text-sm">
+          {rows.map((row) => (
+            <div key={row.label} className="flex justify-between gap-3">
+              <span className="text-muted-foreground">{row.label}</span>
+              <span>{formatTokens(row.value)}</span>
+            </div>
+          ))}
+        </div>
+      </HoverCardContent>
+    </HoverCard>
+  );
+}
+
+export { Context };

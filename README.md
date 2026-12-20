@@ -237,11 +237,14 @@ pnpm test src/client-directive.test.ts
 
 ### AI components
 
-The AI family renders the AI SDK's message parts: a tool call and its approval, reasoning, a streamed
-answer with citations, the source list, files, app-defined data, message actions, the composer, the
-prompt queue, an error and a waiting indicator. A component takes the part itself — `<Tool part={part} />` — so it
-receives exactly what `useChat` hands over, and the published types follow the SDK's part shape
-rather than a wrapper this package maintains.
+The AI family renders the AI SDK's message parts and follows the shadcn AI Elements patterns — all
+21 of them, from `message` and `prompt-input` to `chain-of-thought`, `plan`, `queue`, `confirmation`
+and `chat` — restyled on the house primitives and kept presentational. It covers a tool call and its
+approval, reasoning, a streamed answer with citations, the source list, files, app-defined data,
+message actions, the composer, the prompt queue, an error and a waiting indicator. A component
+takes the part itself — `<Tool part={part} />` — so it receives exactly what `useChat` hands
+over, and the published types follow the SDK's part shape rather than a wrapper this package
+maintains.
 
 ```bash
 pnpm add @konopskidev/ui ai@^7
@@ -266,10 +269,23 @@ import { Tool } from '@konopskidev/ui/components/ai/tool';
 | Module (under `components/ai/`) | Install alongside                               |
 | ------------------------------- | ----------------------------------------------- |
 | `response`                      | `pnpm add react-markdown remark-gfm` (ESM only) |
+| `chat`                          | `pnpm add react-markdown remark-gfm` (ESM only) |
 | `file-part`                     | `pnpm add @videojs/react` (ESM only)            |
 
-Every other module — `chat-error`, `citations`, `data-part`, `message-actions`, `prompt-input`,
-`prompt-queue`, `reasoning`, `tool`, `tool-approval`, `typing-indicator` — needs only `ai@^7`, for its types.
+Every other module — `chain-of-thought`, `chat-error`, `checkpoint`, `citations`, `confirmation`,
+`context`, `data-part`, `file-tree`, `inline-citation`, `message`, `message-actions`, `model-selector`,
+`plan`, `prompt-input`, `prompt-queue`, `queue`, `reasoning`, `sources`, `stack-trace`, `subagent`,
+`suggestion`, `task`, `terminal`, `test-results`, `tool`, `tool-approval`, `typing-indicator` — needs
+only `ai@^7`, for its types.
+
+The AI Elements patterns (issue
+[#65](https://github.com/misiekhardcore/konopskidevui/issues/65)) cover the conversation shell and
+its parts: `chat` (scroller + message parts), `message` (message row and `MessageAction`),
+`confirmation`, `checkpoint`, `context`, `file-tree`, `inline-citation`, `model-selector`,
+`suggestion`, `chain-of-thought`, `plan`, `queue`, `sources`, `stack-trace`, `subagent`, `task`,
+`terminal` and `test-results`, alongside `reasoning`, `tool`/`tool-approval` and `prompt-input`
+rebuilt on the same primitives. They share the house trace, collapsible, hover-card, item,
+dropdown-menu and input-group primitives and add no new dependencies.
 
 The family is presentational: no `useChat`, no transport and no message state, so the app owns the
 conversation and this package owns how a part looks
@@ -281,7 +297,9 @@ family, the type-only SDK coupling, the peer split and the release shape — liv
 
 An AI answer cites pages and documents, and the citation family renders the same sources twice: as the
 numbered markers inside the prose, and as the list under the answer. Both read the message's parts, so
-both number from one in arrival order and collapse a source the provider streams twice.
+both number from one in arrival order and collapse a source the provider streams twice. For a single
+source chip, the AI Elements `inline-citation` takes one source object; the citation family below
+owns the numbered markers and the list.
 
 ```tsx
 import { Sources } from '@konopskidev/ui/components/ai/citations';
@@ -554,14 +572,14 @@ missing or duplicated, an `exports` target that does not exist, or a stylesheet 
 `attw` runs with `--profile node16`, so both the `import` and `require` branches are validated. A
 wildcard subpath is reported as a wildcard and proves nothing, so every AI module is named as an
 entrypoint as well; that is the check which resolves the declarations referencing `ai` types.
-`./styles.css` and the ESM-only modules (`video`, `response`, `file-part`, `lib/highlighter`,
+`./styles.css` and the ESM-only modules (`video`, `response`, `chat`, `file-part`, `lib/highlighter`,
 `hooks/use-highlighted-code`) are excluded, and publint validates the stylesheet as a plain asset.
 
 ## Adding a component
 
 ```bash
 pnpm dlx shadcn@latest add <component>   # components.json is already configured
-pnpm style                                # apply the house style
+pnpm style                                # apply the house style (ui and ai families)
 pnpm format
 ```
 

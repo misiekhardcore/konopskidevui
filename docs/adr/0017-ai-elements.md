@@ -1,0 +1,55 @@
+# 0017 — AI Elements patterns join the AI family
+
+Date: 2026-12-20
+Status: Accepted
+
+## Context
+
+The AI family started as a hand-written set of modules for the AI SDK's part types. shadcn's AI
+Elements docs publish 21 copy-paste patterns (https://ui.shadcn.com/docs/ai-elements) with a shared
+visual language, and the family should look and feel like those patterns without taking a dependency
+on a package: AI Elements ships as source you copy into your app.
+
+The family's constraints still hold: presentational only, `ai` coupled by type only, one current SDK
+major, house styling through `components/ui` primitives, no new dependencies.
+
+## Decision
+
+All 21 AI Elements patterns live in `src/components/ai` as modules of the same family:
+
+`chain-of-thought`, `chat`, `checkpoint`, `confirmation`, `context`, `file-tree`,
+`inline-citation`, `message`, `model-selector`, `plan`, `prompt-input`, `queue`, `reasoning`,
+`sources`, `stack-trace`, `subagent`, `suggestion`, `task`, `terminal`, `test-results`, `tool`.
+
+- Overlapping patterns replace the hand-written versions while keeping their existing exports and
+  props: `reasoning`, `tool`, `prompt-input`, and `tool-approval` (now built on `confirmation`).
+- House-only modules stay because the package needs them and AI Elements has no equivalent:
+  `response`, `citations`, `message-actions`, `prompt-queue`, `file-part`, `data-part`,
+  `chat-error`, `typing-indicator`.
+- `queue` is the AI Elements task list; `prompt-queue` stays the composer's queue of pending
+  prompts, so the two names do not collide.
+- `sources` is the AI Elements collapsible source list; `citations` keeps the numbered markers and
+  the resolver. Both export `Sources`, from separate modules.
+- Patterns are rebuilt on the house primitives (`trace`, `collapsible`, `hover-card`, `item`,
+  `dropdown-menu`, `input-group`, `attachment`, `message-scroller`, `empty`, `progress`, `badge`,
+  `button`, `tooltip`) and keep translation through `labels` props where copy is visible.
+- No new dependency is added. `chat` imports `response`, so it inherits the `react-markdown` peer
+  and is ESM-only like `response` and `file-part`.
+- `scripts/apply-house-style.mjs` now covers both `src/components/ui` and `src/components/ai`, with
+  import paths rewritten per family.
+
+Every module stays presentational: data in, events out, with `import type` from `ai` only
+([ADR 0002](0002-type-only-sdk-coupling.md), [ADR 0004](0004-presentational-only.md)).
+
+## Consequences
+
+- The published `components/ai/*` surface grows to 26 modules, and `verify:package` names every one
+  as an entrypoint except the ESM-only `response`, `chat` and `file-part`.
+- `chat` is the first AI module that composes other AI modules; its consumers install the
+  `react-markdown` peer too.
+- Future AI Elements updates are pulled by copying the pattern into `src/components/ai`, running
+  `pnpm style`, and adapting imports to `components/ui`; there is no registry script to upgrade.
+- The overlap between `sources`/`citations`, `queue`/`prompt-queue` and `tool-approval`/`confirmation`
+  is deliberate and documented here, because the names look similar at a glance.
+
+Tracks issue [#65](https://github.com/misiekhardcore/konopskidevui/issues/65).
