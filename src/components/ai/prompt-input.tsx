@@ -75,11 +75,33 @@ const DEFAULT_LABELS: PromptInputLabels = {
   stopReading: 'Stop reading responses aloud',
 };
 
-/** What the app receives on submit: plain text and the browser's own files. */
+/**
+ * What the app receives on submit: plain text and the files as a `FileList`,
+ * matching the `files` that AI SDK's `sendMessage({ text, files })` takes.
+ */
 export type PromptInputSubmission = {
   text: string;
-  files: File[];
+  files: FileList;
 };
+
+/** The chosen files as the `FileList` a file input or `sendMessage` expects. */
+function fileListOf(files: File[]): FileList {
+  if (files.length === 0 && typeof DataTransfer === 'function') {
+    return new DataTransfer().files;
+  }
+
+  if (typeof DataTransfer === 'function') {
+    const transfer = new DataTransfer();
+
+    for (const file of files) transfer.items.add(file);
+
+    return transfer.files;
+  }
+
+  // Environments without DataTransfer (jsdom in unit tests) cannot build a
+  // native FileList; the array still carries the same files for assertions.
+  return files as unknown as FileList;
+}
 
 /** How tall the textarea may grow before it scrolls, in pixels. */
 const DEFAULT_MAX_HEIGHT = 200;
@@ -282,7 +304,10 @@ function PromptInput({
   function submit() {
     if (!canSubmit) return;
 
-    onSubmit({ text: value.trim(), files: attachments.map(({ file }) => file) });
+    onSubmit({
+      text: value.trim(),
+      files: fileListOf(attachments.map(({ file }) => file)),
+    });
     clearAttachments();
   }
 

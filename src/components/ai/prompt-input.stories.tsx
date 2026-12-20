@@ -2,6 +2,7 @@ import * as React from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { PromptInput, type PromptInputProps } from './prompt-input';
+import { Suggestion } from './suggestion';
 
 import preview from '#.storybook/preview';
 
@@ -71,8 +72,11 @@ const meta = preview.meta({
   },
   args: {
     value: '',
-    onValueChange: () => {},
-    onSubmit: () => {},
+    onValueChange: fn(),
+    onSubmit: fn(),
+    onStop: fn(),
+    onListeningChange: fn(),
+    onReadAloudChange: fn(),
     status: 'ready',
     queue: false,
     maxHeight: 200,
@@ -90,34 +94,57 @@ function ComposerPlayground({
   queue,
   maxHeight,
   labels,
+  onValueChange,
+  onSubmit,
   onStop,
   voiceInput,
   readAloud,
+  onListeningChange,
+  onReadAloudChange,
   hint,
-}: Pick<
-  PromptInputProps,
-  'status' | 'queue' | 'maxHeight' | 'labels' | 'onStop' | 'voiceInput' | 'readAloud' | 'hint'
->) {
+}: PromptInputProps) {
   const [value, setValue] = React.useState('');
   const [sent, setSent] = React.useState('');
+  const [sentFiles, setSentFiles] = React.useState(0);
   // The speaker is opt-in twice over: the app asks for one by owning the state,
   // and the app does the speaking, because only the app has the responses.
   const [autoRead, setAutoRead] = React.useState(readAloud ?? false);
   const speaker =
-    readAloud === undefined ? {} : { readAloud: autoRead, onReadAloudChange: setAutoRead };
+    readAloud === undefined
+      ? {}
+      : {
+          readAloud: autoRead,
+          onReadAloudChange: (next: boolean) => {
+            setAutoRead(next);
+            onReadAloudChange?.(next);
+          },
+        };
   // The composer renders the microphone but cannot record, so the harness owns
   // the state a real app would drive its recorder from.
   const [dictating, setDictating] = React.useState(false);
-  const microphone = voiceInput ? { listening: dictating, onListeningChange: setDictating } : {};
+  const microphone = voiceInput
+    ? {
+        listening: dictating,
+        onListeningChange: (next: boolean) => {
+          setDictating(next);
+          onListeningChange?.(next);
+        },
+      }
+    : {};
 
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <PromptInput
         value={value}
-        onValueChange={setValue}
-        onSubmit={({ text }) => {
-          setSent(text);
+        onValueChange={(next) => {
+          setValue(next);
+          onValueChange(next);
+        }}
+        onSubmit={(submission) => {
+          setSent(submission.text);
+          setSentFiles(submission.files.length);
           setValue('');
+          onSubmit(submission);
         }}
         onStop={onStop}
         status={status}
@@ -132,8 +159,46 @@ function ComposerPlayground({
       {sent ? (
         <p data-slot="sent-prompt" className="text-sm text-muted-foreground">
           Sent: {sent}
+          {sentFiles > 0 ? ` (${sentFiles} ${sentFiles === 1 ? 'file' : 'files'})` : ''}
         </p>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * The AI SDK suggestion pattern: a suggestion click fills the draft, then Enter
+ * sends it through the same composer.
+ */
+function SuggestionComposer({
+  onValueChange,
+  onSubmit,
+}: Pick<PromptInputProps, 'onValueChange' | 'onSubmit'>) {
+  const [value, setValue] = React.useState('');
+  const [sent, setSent] = React.useState('');
+
+  return (
+    <div className="flex w-full max-w-xl flex-col gap-2">
+      <Suggestion
+        suggestions={['Summarise the release notes', 'Find the failing test']}
+        onSelect={(suggestion) => {
+          setValue(suggestion);
+          onValueChange(suggestion);
+        }}
+      />
+      <PromptInput
+        value={value}
+        onValueChange={(next) => {
+          setValue(next);
+          onValueChange(next);
+        }}
+        onSubmit={(submission) => {
+          setSent(submission.text);
+          setValue('');
+          onSubmit(submission);
+        }}
+      />
+      {sent ? <p className="text-sm text-muted-foreground">Sent: {sent}</p> : null}
     </div>
   );
 }
@@ -349,6 +414,44 @@ export const DictationError = meta.story({
       'aria-describedby',
       hint.id,
     );
+  },
+});
+
+/** A suggestion click fills the draft, and submitting hands text and files to the app. */
+export const WithSuggestions = meta.story({
+  render: (args) => (
+    <SuggestionComposer onValueChange={args.onValueChange} onSubmit={args.onSubmit} />
+  ),
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const textarea = canvas.getByRole('textbox', { name: 'Message' });
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Summarise the release notes' }));
+    await expect(textarea).toHaveValue('Summarise the release notes');
+    await expect(args.onValueChange).toHaveBeenCalledWith('Summarise the release notes');
+
+    await userEvent.click(textarea);
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onSubmit).toHaveBeenCalledWith(
+      expect.objectContaining({ text: 'Summarise the release notes' }),
+    );
+  },
+});
+
+/** A submitted attachment arrives as the `files` a `sendMessage` call takes. */
+export const SubmittingAttachments = meta.story({
+  render: (args) => <ComposerPlayground {...args} />,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+    const picker = canvasElement.querySelector('input[type="file"]');
+    const file = new File(['release notes'], 'notes.txt', { type: 'text/plain' });
+
+    await userEvent.upload(picker as HTMLInputElement, file);
+    await userEvent.type(canvas.getByRole('textbox', { name: 'Message' }), 'Summarise this');
+    await userEvent.click(canvas.getByRole('button', { name: 'Send message' }));
+
+    await expect(args.onSubmit).toHaveBeenCalledOnce();
+    await expect(canvas.getByText('Sent: Summarise this (1 file)')).toBeInTheDocument();
   },
 });
 

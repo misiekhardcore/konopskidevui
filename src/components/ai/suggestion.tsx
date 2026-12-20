@@ -12,10 +12,12 @@ const DEFAULT_LABELS: SuggestionLabels = {
   suggestions: 'Suggestions',
 };
 
-export type SuggestionProps = Omit<React.ComponentProps<'div'>, 'children'> & {
+export type SuggestionProps = Omit<React.ComponentProps<'div'>, 'children' | 'onSelect'> & {
   /** The prompts offered as one-click buttons, in the order they show. */
   suggestions: readonly string[];
   onSelect: (suggestion: string) => void;
+  /** Disable every suggestion, e.g. while the composer cannot send. */
+  disabled?: boolean;
   labels?: Partial<SuggestionLabels>;
 };
 
@@ -25,7 +27,14 @@ export type SuggestionProps = Omit<React.ComponentProps<'div'>, 'children'> & {
  * The row scrolls sideways when it runs out of room, and it shows nothing when
  * there are no suggestions, so it can sit above a composer unconditionally.
  */
-function Suggestion({ suggestions, onSelect, labels, className, ...props }: SuggestionProps) {
+function Suggestion({
+  suggestions,
+  onSelect,
+  disabled = false,
+  labels,
+  className,
+  ...props
+}: SuggestionProps) {
   if (suggestions.length === 0) return null;
 
   const text = { ...DEFAULT_LABELS, ...labels };
@@ -48,6 +57,7 @@ function Suggestion({ suggestions, onSelect, labels, className, ...props }: Sugg
           variant="outline"
           size="sm"
           className="shrink-0"
+          disabled={disabled}
           onClick={() => onSelect(suggestion)}
         >
           {suggestion}

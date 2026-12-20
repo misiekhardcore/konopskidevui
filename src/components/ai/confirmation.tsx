@@ -2,7 +2,7 @@ import { cn } from 'cn';
 import * as React from 'react';
 
 import { Button } from '../ui/button';
-import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '../ui/item';
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from '../ui/item';
 
 /** Every user-facing string, so the confirmation can be translated without a fork. */
 export type ConfirmationLabels = {
@@ -53,6 +53,7 @@ function Confirmation({
 
   return (
     <Item
+      role="group"
       variant="outline"
       size="sm"
       data-slot="confirmation"
@@ -77,27 +78,27 @@ function Confirmation({
         </div>
         {description ? <ItemDescription>{description}</ItemDescription> : null}
         {children}
+        {onConfirm || onCancel ? (
+          <div data-slot="confirmation-actions" className="mt-2 flex flex-wrap items-center gap-2">
+            {onCancel ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={pending}
+                onClick={() => void onCancel()}
+              >
+                {text.cancel}
+              </Button>
+            ) : null}
+            {onConfirm ? (
+              <Button type="button" size="sm" disabled={pending} onClick={() => void onConfirm()}>
+                {text.confirm}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </ItemContent>
-      {onConfirm || onCancel ? (
-        <ItemActions data-slot="confirmation-actions">
-          {onCancel ? (
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={pending}
-              onClick={() => void onCancel()}
-            >
-              {text.cancel}
-            </Button>
-          ) : null}
-          {onConfirm ? (
-            <Button type="button" size="sm" disabled={pending} onClick={() => void onConfirm()}>
-              {text.confirm}
-            </Button>
-          ) : null}
-        </ItemActions>
-      ) : null}
     </Item>
   );
 }

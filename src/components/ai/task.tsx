@@ -14,7 +14,7 @@ import {
   TraceTitle,
 } from '../ui/trace';
 
-export type TaskStepStatus = 'done' | 'running' | 'pending';
+export type TaskStepStatus = 'done' | 'running' | 'pending' | 'error';
 
 /** One step in a task the agent is carrying out. */
 export type TaskStep = {
@@ -32,12 +32,14 @@ export type TaskProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   onOpenChange?: (open: boolean) => void;
 };
 
-type LineStatus = 'running' | 'error' | undefined;
+type LineStatus = 'running' | 'error' | 'pending' | undefined;
 
 function stepStatus(status: TaskStepStatus, streaming: boolean): LineStatus {
   if (status === 'done') return undefined;
+  if (status === 'error') return 'error';
+  if (status === 'pending') return 'pending';
 
-  return status === 'running' && streaming ? 'running' : 'error';
+  return streaming ? 'running' : 'error';
 }
 
 /**

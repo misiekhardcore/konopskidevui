@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { MessageFooter } from '../ui/message';
 import { MessageAction } from './message';
 
 import type { ComponentProps } from 'react';
@@ -89,6 +90,8 @@ export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children' | 'onCo
   onRegenerate?: () => void | Promise<void>;
   /** Starts a new conversation from this message. The branch action is absent without it. */
   onBranch?: () => void | Promise<void>;
+  /** Disable the branch action while the app creates the branch. */
+  branching?: boolean;
   onEdit?: () => void | Promise<void>;
   /** Override the strings shown, one at a time. */
   labels?: Partial<MessageActionsLabels>;
@@ -103,6 +106,7 @@ export function MessageActions({
   onReadAloud,
   onRegenerate,
   onBranch,
+  branching = false,
   onEdit,
   labels,
   className,
@@ -144,7 +148,7 @@ export function MessageActions({
   }
 
   return (
-    <div
+    <MessageFooter
       data-slot="message-actions"
       className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-1', className)}
       {...props}
@@ -215,6 +219,7 @@ export function MessageActions({
         <MessageAction
           data-slot="message-branch"
           label={text.branch}
+          disabled={branching}
           onClick={() => void onBranch()}
         >
           <GitBranchIcon />
@@ -226,6 +231,6 @@ export function MessageActions({
           <Pencil />
         </MessageAction>
       )}
-    </div>
+    </MessageFooter>
   );
 }

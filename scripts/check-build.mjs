@@ -131,7 +131,7 @@ function checkExports(entries) {
   // `./components/*` resolves into `components/ui`, while the AI family has its
   // own entry. Keying on the first segment gave both families `button`.
   const samples = {
-    './components/ai/*': 'tool-approval',
+    './components/ai/*': 'tool',
     './components/*': 'button',
     './lib/*': 'utils',
     './hooks/*': 'use-mobile',

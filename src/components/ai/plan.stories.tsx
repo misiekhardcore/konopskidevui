@@ -1,4 +1,7 @@
-import { Plan } from './plan';
+import * as React from 'react';
+import { expect, userEvent, within } from 'storybook/test';
+
+import { Plan, type PlanStep } from './plan';
 
 import preview from '#.storybook/preview';
 
@@ -32,3 +35,38 @@ export const Done = meta.story({
 
 /** The plan can start collapsed. */
 export const Collapsed = meta.story({ args: { defaultOpen: false } });
+
+/** Streaming the plan as a data part replaces the same plan in place as steps advance. */
+export const Reactive = meta.story({
+  render: (args) => {
+    const [current, setCurrent] = React.useState(1);
+    const live: PlanStep[] = steps.map((step, index) => ({
+      title: step.title,
+      status: index < current ? 'done' : index === current ? 'running' : 'pending',
+    }));
+
+    return (
+      <div className="flex flex-col gap-3">
+        <Plan {...args} steps={live} streaming={current < steps.length} />
+        <button
+          type="button"
+          className="self-start text-sm underline"
+          onClick={() => setCurrent((value) => Math.min(value + 1, steps.length))}
+        >
+          Advance plan
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText('1 of 4 done')).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: 'Advance plan' }));
+    await expect(canvas.getByText('2 of 4 done')).toBeInTheDocument();
+    await expect(canvas.getByRole('button', { name: /Plan: migrate to Base UI/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+  },
+});

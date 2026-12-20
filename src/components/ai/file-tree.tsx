@@ -24,7 +24,7 @@ export type FileTreeFolder = {
 
 export type FileTreeNode = FileTreeFile | FileTreeFolder;
 
-export type FileTreeProps = Omit<React.ComponentProps<'div'>, 'children'> & {
+export type FileTreeProps = Omit<React.ComponentProps<'div'>, 'children' | 'onSelect'> & {
   /** The top-level files and folders, in the order they show. */
   files: readonly FileTreeNode[];
   /** The selected path, controlled by the app. */

@@ -56,3 +56,8 @@ export const Passing = meta.story({
 export const Running = meta.story({
   args: { suites: [], running: true },
 });
+
+/** A test command that failed before producing suites keeps its own error line. */
+export const CommandFailed = meta.story({
+  args: { suites: [], running: false, command: 'pnpm test', error: 'Vitest exited with code 1' },
+});

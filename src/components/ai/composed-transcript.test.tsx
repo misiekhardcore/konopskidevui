@@ -4,7 +4,8 @@ import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { reasoningParts, sourceParts, textParts, toolParts } from '../../testing/ai-parts';
-import { Message, MessageContent, MessageGroup } from '../ui/message';
+import { MessageGroup } from '../ui/message';
+import { Message, MessageContent } from './message';
 import { Reasoning } from './reasoning';
 import { Response } from './response';
 import { Sources } from './sources';
@@ -44,7 +45,7 @@ function AssistantMessage({ onApprove }: { onApprove?: (approval: { id: string }
 
   return (
     <MessageGroup>
-      <Message role="article" aria-label="Assistant message">
+      <Message from="assistant" role="article" aria-label="Assistant message">
         <MessageContent>
           <Reasoning part={reasoningParts.done} durationMs={4200} />
           <Tool part={part} open={open} onOpenChange={setOpen} onApprove={handleApprove} />

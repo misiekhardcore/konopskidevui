@@ -4,10 +4,8 @@ import { cn } from 'cn';
 import { MessageCircleDashedIcon, RotateCwIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { Bubble, BubbleContent } from '../ui/bubble';
 import { Button } from '../ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../ui/empty';
-import { Message, MessageContent } from '../ui/message';
 import {
   MessageScroller,
   MessageScrollerButton,
@@ -17,6 +15,7 @@ import {
   MessageScrollerViewport,
 } from '../ui/message-scroller';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import { Message, MessageContent } from './message';
 import { PromptInput } from './prompt-input';
 import { Reasoning } from './reasoning';
 import { Response } from './response';
@@ -25,8 +24,7 @@ import { Tool } from './tool';
 
 import type { PromptInputProps, PromptInputSubmission } from './prompt-input';
 import type { SourceItem } from './sources';
-import type { ToolPart } from './tool';
-import type { ToolApprovalDenial, ToolApprovalResponse } from './tool-approval';
+import type { ToolApprovalDenial, ToolApprovalResponse, ToolPart } from './tool';
 import type { UIMessage, ChatStatus } from 'ai';
 
 /** Every user-facing string, so the thread can be translated without a fork. */
@@ -199,12 +197,10 @@ function Chat({
                 <MessageScrollerContent className="p-4">
                   {messages.map((message) => (
                     <MessageScrollerItem key={message.id}>
-                      <Message align={message.role === 'user' ? 'end' : 'start'}>
-                        <MessageContent className={message.role === 'user' ? 'gap-2' : 'gap-4'}>
+                      <Message from={message.role}>
+                        <MessageContent>
                           {message.role === 'user' ? (
-                            <Bubble align="end" variant="muted">
-                              <BubbleContent>{textOf(message)}</BubbleContent>
-                            </Bubble>
+                            textOf(message)
                           ) : (
                             <AssistantParts
                               message={message}

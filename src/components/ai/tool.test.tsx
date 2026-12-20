@@ -277,6 +277,110 @@ describe('Tool', () => {
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
   });
 
+  it('carries the AI SDK request reason and an empty input without an empty block', async () => {
+    const part = {
+      ...toolParts['approval-requested'],
+      input: {},
+      approval: {
+        ...toolParts['approval-requested'].approval,
+        requestReason: 'This call reads the location saved in your account.',
+      },
+    } as unknown as ToolPart;
+    const { container } = render(<Tool part={part} />);
+
+    expect(
+      screen.getByText('This call reads the location saved in your account.'),
+    ).toBeInTheDocument();
+    expect(container.querySelector('[data-slot="code-block"]')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+  });
+
+  it('declines without a reason when none was given', async () => {
+    const onDeny = vi.fn();
+
+    render(<Tool part={toolParts['approval-requested']} onDeny={onDeny} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Decline' }));
+
+    expect(onDeny).toHaveBeenCalledWith({ id: 'approval_getWeather' });
+  });
+
+  it('announces the recorded decision when the part changes', () => {
+    const { rerender } = render(<Tool part={toolParts['approval-responded']} />);
+
+    expect(screen.getByText(/was approved/)).toBeInTheDocument();
+
+    rerender(<Tool part={toolParts['output-denied']} />);
+
+    expect(screen.getByText(/was declined/)).toBeInTheDocument();
+  });
+
+  it('shows the recorded denial reason and hides the actions', async () => {
+    render(<Tool part={toolParts['output-denied']} />);
+
+    await userEvent.click(screen.getByRole('button', { name: /getWeather/ }));
+
+    expect(screen.getByRole('status')).toHaveTextContent('was declined');
+    expect(screen.getByText('Do not look up my location.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull();
+  });
+
+  it('disables its actions while the decision is being recorded', async () => {
+    render(<Tool part={toolParts['approval-requested']} onApprove={() => new Promise(() => {})} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
+
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Decline' })).toBeDisabled();
+  });
+
+  it('names a dynamic tool in its approval body by its runtime name', async () => {
+    render(<Tool part={dynamicToolParts['approval-requested']} />);
+
+    expect(screen.getAllByText('lookup_order')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+  });
+
+  it('translates the approval strings too', () => {
+    render(
+      <Tool
+        part={toolParts['approval-requested']}
+        labels={{
+          approve: 'Zatwierdź',
+          decline: 'Odrzuć',
+          awaitingApproval: 'czeka na Twoją zgodę',
+        }}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Zatwierdź' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Odrzuć' })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('czeka na Twoją zgodę');
+  });
+
+  it('renders StackTrace for an error with stack frames', async () => {
+    const stack = `TypeError: Cannot read properties of undefined (reading 'email')
+    at loadProfile (/app/src/profile.ts:42:18)
+    at async handler (/app/src/server.ts:18:4)`;
+    const part = {
+      type: 'tool-getWeather',
+      toolCallId: 'call_getWeather',
+      state: 'output-error',
+      input: { location: 'Kraków' },
+      errorText: stack,
+    } as unknown as ToolPart;
+
+    render(<Tool part={part} />);
+
+    await userEvent.click(screen.getByRole('button', { name: /getWeather/ }));
+
+    expect(screen.getByRole('button', { name: /Failed: TypeError/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /loadProfile/ })).toHaveAttribute(
+      'href',
+      '#/app/src/profile.ts:42',
+    );
+  });
+
   it('renders under server rendering without a browser', () => {
     const view = renderToString(<Tool part={toolParts['input-streaming']} />);
 

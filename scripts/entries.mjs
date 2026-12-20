@@ -27,7 +27,6 @@ export const SRC = fileURLToPath(new URL('../src', import.meta.url));
 export const ESM_ONLY_MODULES = [
   'components/ui/video',
   // Reaches `@videojs/react` through the `Video` player it renders.
-  'components/ai/file-part',
   // `streamdown` is ESM only, so there is no `.cjs` copy.
   'components/ai/response',
   // Reaches `streamdown` through `response`, so it is ESM only too.

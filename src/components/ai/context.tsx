@@ -7,9 +7,14 @@ import { Progress } from '../ui/progress';
 
 /** Token usage for one turn, as the AI SDK reports it in message metadata. */
 export type ContextUsage = {
-  input: number;
-  output: number;
-  reasoning?: number;
+  /** `LanguageModelUsage.inputTokens` from the finish part of the stream. */
+  inputTokens?: number | null;
+  /** `LanguageModelUsage.outputTokens`, which includes reasoning tokens. */
+  outputTokens?: number | null;
+  /** A flat reasoning count for streams that report it without details. */
+  reasoningTokens?: number | null;
+  /** `LanguageModelUsage.outputTokenDetails`, where the SDK nests the reasoning count. */
+  outputTokenDetails?: { reasoningTokens?: number | null } | null;
   /** The model's context window, in tokens. */
   limit: number;
 };
@@ -54,18 +59,25 @@ function formatTokens(value: number) {
  * How much of the model's context window the turn used.
  *
  * The trigger shows the percentage and the preview breaks it down by input,
- * output and reasoning tokens. The limit is a prop because the AI SDK does not
- * send the model's window size.
+ * output and reasoning tokens. The fields follow the AI SDK's
+ * `LanguageModelUsage` (`inputTokens`, `outputTokens`, and the reasoning count
+ * under `outputTokenDetails`), so a turn's metadata can be passed straight in
+ * with the model's window size added as `limit`. The SDK does not send the
+ * window size, so the app supplies it. As in the SDK, output tokens already
+ * include reasoning tokens, so the used total is input plus output.
  */
 function Context({ usage, labels, className }: ContextProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
-  const reasoning = usage.reasoning ?? 0;
-  const used = usage.input + usage.output + reasoning;
+  const input = usage.inputTokens ?? 0;
+  const output = usage.outputTokens ?? 0;
+  const reasoningTokens =
+    usage.reasoningTokens ?? usage.outputTokenDetails?.reasoningTokens ?? undefined;
+  const used = input + output;
   const percent = usage.limit > 0 ? Math.min(100, Math.round((used / usage.limit) * 100)) : 0;
   const rows = [
-    { label: text.input, value: usage.input },
-    { label: text.output, value: usage.output },
-    ...(usage.reasoning === undefined ? [] : [{ label: text.reasoning, value: reasoning }]),
+    { label: text.input, value: input },
+    { label: text.output, value: output },
+    ...(reasoningTokens === undefined ? [] : [{ label: text.reasoning, value: reasoningTokens }]),
   ];
 
   return (

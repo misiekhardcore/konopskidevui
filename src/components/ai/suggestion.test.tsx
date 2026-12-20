@@ -21,6 +21,17 @@ describe('Suggestion', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it('disables every suggestion when the composer cannot send', async () => {
+    const onSelect = vi.fn();
+    render(<Suggestion suggestions={['Fix the build']} onSelect={onSelect} disabled />);
+
+    const suggestion = screen.getByRole('button', { name: 'Fix the build' });
+    expect(suggestion).toBeDisabled();
+
+    await userEvent.click(suggestion);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   it('translates the group name', () => {
     render(
       <Suggestion

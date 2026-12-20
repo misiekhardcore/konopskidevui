@@ -1,3 +1,5 @@
+import { expect, screen, userEvent, within } from 'storybook/test';
+
 import { InlineCitation } from './inline-citation';
 
 import preview from '#.storybook/preview';
@@ -19,6 +21,17 @@ const meta = preview.meta({
 /** The chip names the host; hover it to open the preview. */
 export const Default = meta.story({
   parameters: { chromatic: { disableSnapshot: false } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: /nextjs\.org/ });
+
+    await userEvent.hover(trigger);
+    await expect(await screen.findByText('Next.js App Router')).toBeInTheDocument();
+    await expect(screen.getByRole('link', { name: /nextjs\.org/ })).toHaveAttribute(
+      'href',
+      'https://nextjs.org/docs/app',
+    );
+  },
 });
 
 /** A source without a description shows its title and link only. */

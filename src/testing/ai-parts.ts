@@ -165,7 +165,7 @@ export const customPart = {
   kind: 'forecast.badge',
 } as const satisfies CustomContentUIPart;
 
-/** A reasoning file; `FilePart` renders it like a `file` part, named by media type. */
+/** A reasoning file from the SDK's part union; kept as a validator fixture only. */
 export const reasoningFilePart = {
   type: 'reasoning-file',
   mediaType: 'image/png',

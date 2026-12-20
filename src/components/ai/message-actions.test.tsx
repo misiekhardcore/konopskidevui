@@ -241,6 +241,26 @@ describe('MessageActions', () => {
     expect(onBranch).toHaveBeenCalledTimes(1);
   });
 
+  it('disables the branch action while the app is branching', async () => {
+    const onBranch = vi.fn();
+
+    render(<MessageActions onBranch={onBranch} branching />);
+
+    const branch = screen.getByRole('button', { name: 'Branch conversation' });
+    expect(branch).toBeDisabled();
+
+    await userEvent.click(branch);
+    expect(onBranch).not.toHaveBeenCalled();
+  });
+
+  it('renders as a message footer', () => {
+    render(<MessageActions copyValue="The answer" onCopy={() => {}} />);
+
+    const row = document.querySelector('[data-slot="message-actions"]');
+
+    expect(row).toHaveClass('group-has-data-[variant=ghost]/message:px-0');
+  });
+
   it('shows a labelled tooltip for every icon-only action', async () => {
     render(
       <MessageActions

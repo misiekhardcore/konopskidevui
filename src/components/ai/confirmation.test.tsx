@@ -43,6 +43,21 @@ describe('Confirmation', () => {
     expect(container.querySelector('[data-slot="confirmation-actions"]')).toBeNull();
   });
 
+  it('places the actions below the content, inside the item body', () => {
+    const { container } = render(
+      <Confirmation title="Run" onConfirm={() => {}} onCancel={() => {}}>
+        <p>Arguments go here</p>
+      </Confirmation>,
+    );
+
+    const content = screen.getByText('Arguments go here');
+    const actions = container.querySelector('[data-slot="confirmation-actions"]');
+
+    expect(actions).not.toBeNull();
+    expect(content.compareDocumentPosition(actions as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(actions?.closest('[data-slot="confirmation"]')).not.toBeNull();
+  });
+
   it('uses translated action labels', () => {
     render(
       <Confirmation

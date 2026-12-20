@@ -1,9 +1,25 @@
+import * as React from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { dynamicToolParts, toolParts } from '../../testing/ai-parts';
 import { Tool } from './tool';
 
+import type { ToolPart, ToolProps } from './tool';
+
 import preview from '#.storybook/preview';
+
+const stack = `TypeError: Cannot read properties of undefined (reading 'email')
+    at loadProfile (/app/src/profile.ts:42:18)
+    at async handler (/app/src/server.ts:18:4)
+    at async node_modules/next/dist/server/request.js:120:9`;
+
+const stackedErrorPart = {
+  type: 'tool-getWeather',
+  toolCallId: 'call_getWeather_stack',
+  state: 'output-error',
+  input: { location: 'Kraków' },
+  errorText: stack,
+} as unknown as ToolPart;
 
 const meta = preview.meta({
   title: 'AI/Tool',
@@ -16,7 +32,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'One tool call across its whole lifecycle, as a single collapsed row built on the trace disclosure: the tool name and the state’s one fact stay visible while arguments, output, errors and the approval card live in the body. An unanswered approval opens itself and holds the row open (ADR 0014).',
+          'One tool call across its whole lifecycle, as a single collapsed row built on the trace disclosure: the tool name and the state’s one fact stay visible while arguments, output, errors and the approval body live inside. Approvals use the confirmation card with its actions below the content, and a failed call whose error text carries stack frames renders the stack trace body. An unanswered approval opens itself and holds the row open (ADR 0014).',
       },
     },
   },
@@ -28,12 +44,7 @@ const meta = preview.meta({
     },
     labels: {
       control: 'object',
-      description: 'Override any user-facing string the row shows.',
-      table: { category: 'Content' },
-    },
-    approvalLabels: {
-      control: 'object',
-      description: 'Override any user-facing string the approval card shows.',
+      description: 'Override any user-facing string the row and approval body show.',
       table: { category: 'Content' },
     },
     open: {
@@ -60,16 +71,50 @@ const meta = preview.meta({
   },
   args: {
     part: toolParts['input-streaming'],
+    onOpenChange: fn(),
     onApprove: fn(),
     onDeny: fn(),
   },
 });
 
+/**
+ * The app owns the tool part, so this harness applies the decision the way the
+ * AI SDK round-trip does: the recorded answer replaces the pending request.
+ */
+function ApprovalPlayground({ part: initialPart, onApprove, onDeny, ...args }: ToolProps) {
+  const [part, setPart] = React.useState<ToolPart>(initialPart);
+
+  return (
+    <Tool
+      {...args}
+      part={part}
+      onApprove={(approval) => {
+        onApprove?.(approval);
+        setPart({
+          ...toolParts['approval-responded'],
+          approval: { id: approval.id, approved: true },
+        });
+      }}
+      onDeny={(denial) => {
+        onDeny?.(denial);
+        setPart({
+          ...toolParts['output-denied'],
+          approval: {
+            id: denial.id,
+            approved: false,
+            reason: denial.reason ?? 'Denied in the story.',
+          },
+        });
+      }}
+    />
+  );
+}
+
 /** While the input streams the row is already named, and the partial JSON is safe to open. */
 export const Running = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: /getWeather/ });
 
@@ -78,6 +123,7 @@ export const Running = meta.story({
     await userEvent.click(trigger);
 
     await expect(canvas.getByText('{"location":"Kra')).toBeInTheDocument();
+    await expect(args.onOpenChange).toHaveBeenCalledWith(true);
   },
 });
 
@@ -113,7 +159,7 @@ export const Available = meta.story({
 /** A pending approval is the one row that opens itself and will not collapse. */
 export const AwaitingApproval = meta.story({
   args: { part: toolParts['approval-requested'] },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: /getWeather/ });
 
@@ -123,12 +169,76 @@ export const AwaitingApproval = meta.story({
 
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByRole('button', { name: 'Approve' })).toBeInTheDocument();
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Approve' }));
+
+    await expect(args.onApprove).toHaveBeenCalledWith({ id: 'approval_getWeather' });
+  },
+});
+
+/** Approving and declining update the part in place, like the app answering the SDK. */
+export const ReactiveApproval = meta.story({
+  args: { part: toolParts['approval-requested'] },
+  render: (args) => <ApprovalPlayground {...args} />,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Approve' }));
+
+    await expect(args.onApprove).toHaveBeenCalledWith({ id: 'approval_getWeather' });
+    await expect(
+      canvas.getByRole('button', { name: /getWeather was approved/ }),
+    ).toBeInTheDocument();
+    await userEvent.click(canvas.getByRole('button', { name: /getWeather was approved/ }));
+    await expect(canvas.getByRole('status')).toHaveTextContent('was approved');
+    await expect(canvas.queryByRole('button', { name: 'Approve' })).toBeNull();
+  },
+});
+
+/** Declining carries the typed reason and shows the recorded denial. */
+export const ReactiveDenial = meta.story({
+  args: { part: toolParts['approval-requested'] },
+  render: (args) => <ApprovalPlayground {...args} />,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.type(
+      canvas.getByLabelText('Reason for declining (optional)'),
+      'Not my location.',
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Decline' }));
+
+    await expect(args.onDeny).toHaveBeenCalledWith({
+      id: 'approval_getWeather',
+      reason: 'Not my location.',
+    });
+    await userEvent.click(canvas.getByRole('button', { name: /getWeather was declined/ }));
+    await expect(canvas.getByRole('status')).toHaveTextContent('was declined');
+    await expect(canvas.getByText('Not my location.')).toBeInTheDocument();
+  },
+});
+
+/** While the app's answer is unsettled the buttons stay disabled. */
+export const Pending = meta.story({
+  args: { part: toolParts['approval-requested'], onApprove: fn(() => new Promise<void>(() => {})) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Approve' }));
+
+    await expect(canvas.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: 'Decline' })).toBeDisabled();
   },
 });
 
 /** A recorded decision collapses again, and the summary says what was decided. */
 export const Answered = meta.story({
   args: { part: toolParts['approval-responded'] },
+});
+
+/** A denial, read back with the reason the person gave. */
+export const Declined = meta.story({
+  args: { part: toolParts['output-denied'] },
 });
 
 /** A finished call: structured output reads as JSON in the code block chrome. */
@@ -148,6 +258,18 @@ export const Failed = meta.story({
   args: { part: toolParts['output-error'] },
 });
 
+/** A failed call with stack frames renders the StackTrace body. */
+export const FailedWithStack = meta.story({
+  args: { part: stackedErrorPart },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: /getWeather/ }));
+    await expect(canvas.getByRole('button', { name: /Failed: TypeError/ })).toBeInTheDocument();
+    await expect(canvas.getByRole('link', { name: /loadProfile/ })).toBeInTheDocument();
+  },
+});
+
 /** A provider-executed call is marked apart from one the client ran. */
 export const ProviderExecuted = meta.story({
   args: { part: dynamicToolParts['output-available'] },
@@ -164,4 +286,9 @@ export const DynamicTool = meta.story({
     // A dynamic tool's arguments are as readable as a typed tool's.
     await expect(canvas.getByText(/"orderId"/)).toBeInTheDocument();
   },
+});
+
+/** A dynamic tool's approval is named by its runtime name too. */
+export const DynamicApproval = meta.story({
+  args: { part: dynamicToolParts['approval-requested'] },
 });

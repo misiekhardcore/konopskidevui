@@ -1,4 +1,5 @@
 import { Subagent } from './subagent';
+import { Terminal } from './terminal';
 
 import preview from '#.storybook/preview';
 
@@ -25,3 +26,22 @@ export const Running = meta.story({ args: { status: 'running' } });
 
 /** A failed subagent shows the error treatment and its report. */
 export const Failed = meta.story({ args: { status: 'error' } });
+
+/** The subagent's own tool calls are the nested body under its summary line. */
+export const WithSteps = meta.story({
+  args: {
+    status: 'done',
+    children: (
+      <Terminal
+        commands={[
+          {
+            command: 'grep -rn cacheKey scripts',
+            output: 'scripts/optimize-images.ts:14: const cacheKey = process.env.COMMIT_SHA',
+            defaultOpen: true,
+          },
+          { command: 'ls public/images | wc -l', output: '1240' },
+        ]}
+      />
+    ),
+  },
+});

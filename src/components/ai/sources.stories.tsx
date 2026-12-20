@@ -1,3 +1,5 @@
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+
 import { Sources } from './sources';
 
 import preview from '#.storybook/preview';
@@ -16,12 +18,28 @@ const meta = preview.meta({
   component: Sources,
   tags: ['autodocs'],
   parameters: { layout: 'padded' },
+  argTypes: {
+    sources: { control: 'object', table: { category: 'Data' } },
+    defaultOpen: { control: 'boolean', table: { category: 'State' } },
+    labels: { control: 'object', table: { category: 'Content' } },
+    className: { control: false, table: { category: 'Styling' } },
+  },
   args: { sources },
 });
 
-/** A collapsible list of the links the agent used. */
+/** A collapsible list of the links the agent used; repeated URLs collapse. */
 export const Default = meta.story({
   parameters: { chromatic: { disableSnapshot: false } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const trigger = canvas.getByRole('button', { name: 'Used 2 sources' });
+
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(canvas.getAllByRole('link')).toHaveLength(2);
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await waitFor(() => expect(canvas.queryAllByRole('link')).toHaveLength(0));
+  },
 });
 
 /** The list can start folded to its count. */

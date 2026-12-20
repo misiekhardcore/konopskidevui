@@ -1,7 +1,7 @@
 # 0017 — AI Elements patterns join the AI family
 
 Date: 2026-12-20
-Status: Accepted, amended by [0018](0018-streamdown.md) and [0019](0019-ai-elements-citations.md)
+Status: Accepted, amended by [0018](0018-streamdown.md), [0019](0019-ai-elements-citations.md) and [0020](0020-ai-elements-review.md)
 
 ## Context
 
@@ -57,3 +57,7 @@ Every module stays presentational: data in, events out, with `import type` from 
 - `queue` stays separate from `prompt-queue`, and `tool-approval` wraps `confirmation`.
 
 Tracks issue [#65](https://github.com/misiekhardcore/konopskidevui/issues/65).
+
+Amended by [0020](0020-ai-elements-review.md): `data-part` and `file-part` are removed, and
+`tool-approval` is folded into `tool`; the family ships 26 modules, with `response`, `chat` and
+`message-actions` (the premade `MessageFooter` row) plus the AI Elements `message` composition.

@@ -56,7 +56,7 @@ their subpath:
 
 ```tsx
 import { ChartContainer } from '@konopskidev/ui/components/chart';
-import { ToolApproval } from '@konopskidev/ui/components/ai/tool-approval';
+import { Tool } from '@konopskidev/ui/components/ai/tool';
 ```
 
 > **Just released?** pnpm quarantines packages published in the last 24 hours. While you are the one
@@ -240,11 +240,12 @@ pnpm test src/client-directive.test.ts
 The AI family renders the AI SDK's message parts and follows the shadcn AI Elements patterns — all
 21 of them, from `message` and `prompt-input` to `chain-of-thought`, `plan`, `queue`, `confirmation`
 and `chat` — restyled on the house primitives and kept presentational. It covers a tool call and its
-approval, reasoning, a streamed answer, inline citations, the source list, files, app-defined data,
-message actions, the composer, the prompt queue, an error and a waiting indicator. A component
-takes the part itself — `<Tool part={part} />` — so it receives exactly what `useChat` hands
-over, and the published types follow the SDK's part shape rather than a wrapper this package
-maintains.
+approval, reasoning, a streamed answer, inline citations, the source list, message actions, the
+composer, the prompt queue, an error and a waiting indicator. Approval requests are part of the
+`Tool` component, as in AI Elements; `DataPart` and `FilePart` are not shipped, because the apps
+that consume the family render their own data and file parts. A component takes the part itself —
+`<Tool part={part} />` — so it receives exactly what `useChat` hands over, and the published types
+follow the SDK's part shape rather than a wrapper this package maintains.
 
 ```bash
 pnpm add @konopskidev/ui ai@^7
@@ -266,28 +267,30 @@ import { Tool } from '@konopskidev/ui/components/ai/tool';
 <Tool part={part} onApprove={({ id }) => addToolApprovalResponse({ id, approved: true })} />;
 ```
 
-| Module (under `components/ai/`) | Install alongside                    |
-| ------------------------------- | ------------------------------------ |
-| `response`                      | `pnpm add streamdown` (ESM only)     |
-| `chat`                          | `pnpm add streamdown` (ESM only)     |
-| `file-part`                     | `pnpm add @videojs/react` (ESM only) |
+| Module (under `components/ai/`) | Install alongside                |
+| ------------------------------- | -------------------------------- |
+| `response`                      | `pnpm add streamdown` (ESM only) |
+| `chat`                          | `pnpm add streamdown` (ESM only) |
 
 Every other module — `chain-of-thought`, `chat-error`, `checkpoint`, `confirmation`, `context`,
-`data-part`, `file-tree`, `inline-citation`, `message`, `message-actions`, `model-selector`, `plan`,
+`file-tree`, `inline-citation`, `message`, `message-actions`, `model-selector`, `plan`,
 `prompt-input`, `prompt-queue`, `queue`, `reasoning`, `sources`, `stack-trace`, `subagent`,
-`suggestion`, `task`, `terminal`, `test-results`, `tool`, `tool-approval`, `typing-indicator` — needs
-only `ai@^7`, for its types.
+`suggestion`, `task`, `terminal`, `test-results`, `tool`, `typing-indicator` — needs only `ai@^7`,
+for its types.
 
 The AI Elements patterns (issue
 [#65](https://github.com/misiekhardcore/konopskidevui/issues/65)) cover the conversation shell and
 its parts: `chat` (scroller + message parts), `message` (message row and `MessageAction`),
 `confirmation`, `checkpoint`, `context`, `file-tree`, `inline-citation`, `model-selector`,
 `suggestion`, `chain-of-thought`, `plan`, `queue`, `sources`, `stack-trace`, `subagent`, `task`,
-`terminal` and `test-results`, alongside `reasoning`, `tool`/`tool-approval` and `prompt-input`
+`terminal` and `test-results`, alongside `reasoning`, `tool` (with approvals) and `prompt-input`
 rebuilt on the same primitives. They share the house trace, collapsible, hover-card, item,
 dropdown-menu and input-group primitives. `response` renders markdown with Streamdown, so `response`
 and `chat` add `streamdown` as their markdown peer; the other patterns add no new dependency.
-`message-actions` stays the stateful action row and builds its icon buttons on `MessageAction`.
+`message` follows the AI Elements composition (`Message` with `from`, `MessageContent`,
+`MessageAction`); `message-actions` is the premade action row built on the house `MessageFooter`.
+`StackTrace` is the tool-call failure display (`output-error` with frames), while `ChatError` is the
+conversation-level error.
 
 The family is presentational: no `useChat`, no transport and no message state, so the app owns the
 conversation and this package owns how a part looks
@@ -323,7 +326,8 @@ list, so it can be mounted under every message. `labels` translates the count an
 
 `Response` renders a `text` part as GFM with Streamdown, which heals incomplete markdown while the
 part streams and splits it into memoized blocks. The house `prose-response` styles style Streamdown's
-elements, so an app does not need Streamdown's `@source` line.
+elements, but Streamdown adds its own Tailwind utility classes, so an app (and Storybook) must add
+`@source "../node_modules/streamdown/dist/*.js";` after the Tailwind import.
 
 ```tsx
 import { Response } from '@konopskidev/ui/components/ai/response';
@@ -346,7 +350,7 @@ import { PromptInput } from '@konopskidev/ui/components/ai/prompt-input';
 <PromptInput
   value={draft}
   onValueChange={setDraft}
-  onSubmit={({ text, files }) => send(text, files)}
+  onSubmit={({ text, files }) => sendMessage({ text, files })}
   status={status}
   voiceInput={speechSupported}
   listening={listening}
@@ -552,7 +556,7 @@ missing or duplicated, an `exports` target that does not exist, or a stylesheet 
 `attw` runs with `--profile node16`, so both the `import` and `require` branches are validated. A
 wildcard subpath is reported as a wildcard and proves nothing, so every AI module is named as an
 entrypoint as well; that is the check which resolves the declarations referencing `ai` types.
-`./styles.css` and the ESM-only modules (`video`, `response`, `chat`, `file-part`, `lib/highlighter`,
+`./styles.css` and the ESM-only modules (`video`, `response`, `chat`, `lib/highlighter`,
 `hooks/use-highlighted-code`) are excluded, and publint validates the stylesheet as a plain asset.
 
 ## Adding a component

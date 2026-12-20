@@ -2,7 +2,63 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
-import { MessageAction } from './message';
+import { Message, MessageAction, MessageContent } from './message';
+
+describe('Message', () => {
+  it('renders a user message as an end-aligned muted bubble', () => {
+    const { container } = render(
+      <Message from="user">
+        <MessageContent>Hello there</MessageContent>
+      </Message>,
+    );
+
+    const message = container.querySelector('[data-slot="message"]');
+    const bubble = container.querySelector('[data-slot="bubble"]');
+
+    expect(message).toHaveAttribute('data-from', 'user');
+    expect(message).toHaveAttribute('data-align', 'end');
+    expect(bubble).toHaveTextContent('Hello there');
+    expect(bubble).toHaveAttribute('data-align', 'end');
+    expect(bubble).toHaveAttribute('data-variant', 'muted');
+  });
+
+  it('renders an assistant message as a plain column without a bubble', () => {
+    const { container } = render(
+      <Message from="assistant">
+        <MessageContent>
+          <p>The answer</p>
+        </MessageContent>
+      </Message>,
+    );
+
+    const message = container.querySelector('[data-slot="message"]');
+
+    expect(message).toHaveAttribute('data-from', 'assistant');
+    expect(message).toHaveAttribute('data-align', 'start');
+    expect(container.querySelector('[data-slot="bubble"]')).toBeNull();
+    expect(screen.getByText('The answer')).toBeInTheDocument();
+  });
+
+  it('lets the caller override the side the role picks', () => {
+    const { container } = render(
+      <Message from="user" align="start">
+        <MessageContent>Hello</MessageContent>
+      </Message>,
+    );
+
+    expect(container.querySelector('[data-slot="message"]')).toHaveAttribute('data-align', 'start');
+  });
+
+  it('forwards wrapper props to the message root', () => {
+    render(
+      <Message from="assistant" role="article" aria-label="Assistant message">
+        <MessageContent>Answer</MessageContent>
+      </Message>,
+    );
+
+    expect(screen.getByRole('article', { name: 'Assistant message' })).toBeInTheDocument();
+  });
+});
 
 describe('MessageAction', () => {
   it('renders an icon button named by its label', async () => {

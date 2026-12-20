@@ -1,4 +1,5 @@
-import { fn } from 'storybook/test';
+import * as React from 'react';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { FileTree } from './file-tree';
 
@@ -32,12 +33,48 @@ const meta = preview.meta({
   component: FileTree,
   tags: ['autodocs'],
   parameters: { layout: 'padded' },
+  argTypes: {
+    files: { control: 'object', table: { category: 'Data' } },
+    selected: { control: 'text', table: { category: 'State' } },
+    defaultSelected: { control: 'text', table: { category: 'State' } },
+    onSelect: { control: false, table: { category: 'Handlers' } },
+    className: { control: false, table: { category: 'Styling' } },
+  },
   args: { files, onSelect: fn() },
 });
 
 /** Folders open and close; files can be picked. */
 export const Default = meta.story({
   parameters: { chromatic: { disableSnapshot: false } },
+});
+
+/** Selecting a file updates the highlight and publishes its path. */
+export const Reactive = meta.story({
+  render: (args) => {
+    const [selected, setSelected] = React.useState<string>();
+
+    return (
+      <FileTree
+        {...args}
+        selected={selected}
+        onSelect={(path) => {
+          setSelected(path);
+          args.onSelect?.(path);
+        }}
+      />
+    );
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'button.tsx' }));
+
+    await expect(canvas.getByRole('button', { name: 'button.tsx' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await expect(args.onSelect).toHaveBeenCalledWith('components/button.tsx');
+  },
 });
 
 /** The initially selected file is highlighted. */

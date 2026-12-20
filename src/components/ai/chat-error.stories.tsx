@@ -1,3 +1,5 @@
+import { expect, fn, userEvent, within } from 'storybook/test';
+
 import { ChatError } from './chat-error';
 
 import preview from '#.storybook/preview';
@@ -21,7 +23,7 @@ const meta = preview.meta({
     onDismiss: { control: false, table: { category: 'Handlers' } },
     className: { control: false, table: { category: 'Styling' } },
   },
-  args: {},
+  args: { error: '', onRetry: fn(), onDismiss: fn() },
 });
 
 const PROVIDER_MESSAGE = 'Upstream service unavailable: quota exhausted (429, request 4f2c)';
@@ -32,8 +34,16 @@ export const Default = meta.story({
   parameters: { chromatic: { disableSnapshot: false } },
   args: {
     error: PROVIDER_MESSAGE,
-    onRetry: () => {},
-    onDismiss: () => {},
+    onRetry: fn(),
+    onDismiss: fn(),
+  },
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }));
+    await expect(args.onRetry).toHaveBeenCalledOnce();
+    await userEvent.click(canvas.getByRole('button', { name: 'Dismiss' }));
+    await expect(args.onDismiss).toHaveBeenCalledOnce();
   },
 });
 
@@ -41,6 +51,8 @@ export const Default = meta.story({
 export const ProviderMessage = meta.story({
   args: {
     error: 'Request rejected: quota exhausted for this billing period (429).',
+    onRetry: undefined,
+    onDismiss: undefined,
   },
 });
 
@@ -48,14 +60,17 @@ export const ProviderMessage = meta.story({
 export const RetryOnly = meta.story({
   args: {
     error: PROVIDER_MESSAGE,
-    onRetry: () => {},
+    onRetry: fn(),
+    onDismiss: undefined,
   },
 });
 
 /** An error with no message of its own still reads as a sentence. */
 export const Fallback = meta.story({
   args: {
-    onRetry: () => {},
+    error: undefined,
+    onRetry: fn(),
+    onDismiss: undefined,
     labels: {},
   },
 });

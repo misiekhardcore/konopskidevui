@@ -128,7 +128,7 @@ function ModelSelector({
               data-slot="model-selector-effort"
               aria-label={`${text.effort}: ${currentEffort.name}`}
             >
-              <span className="text-muted-foreground">{text.effortLabel}</span>
+              <span className="text-muted-foreground">{text.effortLabel}:</span>{' '}
               {currentEffort.name}
               <ChevronDownIcon />
             </Button>
