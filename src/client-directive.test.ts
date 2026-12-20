@@ -68,7 +68,11 @@ function radixPrimitives(source: string): string[] {
 
 function needsClient(source: string): boolean {
   return (
-    /\buse[A-Z]\w*\s*\(/.test(source) || radixPrimitives(source).some((name) => name !== 'Slot')
+    /\buse[A-Z]\w*\s*\(/.test(source) ||
+    radixPrimitives(source).some((name) => name !== 'Slot') ||
+    // A component map holds functions, which a server module cannot hand to a
+    // client component; the module that builds one is a client boundary too.
+    /\bcomponents\s*=\s*\{/.test(source)
   );
 }
 

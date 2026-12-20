@@ -2,10 +2,10 @@ import { render, screen, within } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 
-import { sourceParts, textParts } from '../../testing/ai-parts';
+import { textParts } from '../../testing/ai-parts';
 import { Response } from './response';
 
-import type { CitationResolver, ResponsePart } from './response';
+import type { ResponsePart } from './response';
 
 function textPart(text: string, state: ResponsePart['state'] = 'done'): ResponsePart {
   return { type: 'text', text, state };
@@ -111,143 +111,24 @@ The **forecast** is *clear* and [sourced](https://example.com/krakow-forecast).
     expect(document.querySelector('[data-slot="response"]')).toHaveAttribute('data-state', 'done');
   });
 
-  it('resolves a marker against the message sources', () => {
-    render(<Response part={textPart('The forecast is clear [1].')} parts={[sourceParts.url]} />);
+  it('leaves bracket citation text to the app as plain prose', () => {
+    const { container } = render(<Response part={textPart('The forecast is clear [1].')} />);
 
-    const marker = screen.getByRole('link', { name: 'Kraków forecast, 1' });
-
-    expect(marker).toHaveAttribute('href', 'https://example.com/krakow-forecast');
-    expect(marker).toHaveTextContent('1');
-  });
-
-  it('resolves a marker inside emphasis, so the prose can cite anywhere', () => {
-    render(
-      <Response
-        part={textPart('The forecast is **clear [1]** today.')}
-        parts={[sourceParts.url]}
-      />,
-    );
-
-    const emphasis = document.querySelector('strong') as HTMLElement;
-
-    expect(emphasis).toHaveTextContent('clear 1');
-    expect(within(emphasis).getByRole('link', { name: 'Kraków forecast, 1' })).toBeInTheDocument();
-  });
-
-  it('keeps a marker whose source has not arrived literal, then upgrades it', () => {
-    const { container, rerender } = render(
-      <Response part={textPart('The forecast is clear [2].')} parts={[sourceParts.url]} />,
-    );
-
-    expect(container).toHaveTextContent('[2]');
-    expect(screen.queryByRole('link', { name: /Weather data policy/ })).toBeNull();
-
-    rerender(
-      <Response
-        part={textPart('The forecast is clear [2].')}
-        parts={[sourceParts.url, sourceParts.document]}
-      />,
-    );
-
-    // A document has no page of its own, so its marker is a note until the app
-    // says where it serves the file.
-    expect(screen.getByRole('note', { name: 'Weather data policy, 2' })).toBeInTheDocument();
-  });
-
-  it('keeps unfamiliar and malformed markers as text, never as citations', () => {
-    const { container } = render(
-      <Response
-        part={textPart('See [abc], [0], [3] and a half-typed [1.')}
-        parts={[sourceParts.url]}
-      />,
-    );
-
-    expect(container).toHaveTextContent('See [abc], [0], [3] and a half-typed 1.');
-    expect(screen.queryByRole('link', { name: /Kraków forecast/ })).toBeNull();
-  });
-
-  it('takes a resolver for a provider with its own marker syntax', () => {
-    const resolveCitation: CitationResolver = (text, citations) => {
-      const citation = citations.find(({ marker }) => marker === 1);
-      const start = text.indexOf('{{1}}');
-
-      return citation && start !== -1 ? [{ start, end: start + '{{1}}'.length, citation }] : [];
-    };
-
-    render(
-      <Response
-        part={textPart('The forecast is clear {{1}}.')}
-        parts={[sourceParts.url]}
-        resolveCitation={resolveCitation}
-      />,
-    );
-
-    expect(screen.getByRole('link', { name: 'Kraków forecast, 1' })).toBeInTheDocument();
-  });
-
-  it('applies the marker override inside the prose', () => {
-    render(
-      <Response
-        part={textPart('The forecast is clear [1].')}
-        parts={[sourceParts.url]}
-        renderMarker={(citation) => <button type="button">{`cited: ${citation.title}`}</button>}
-      />,
-    );
-
-    expect(screen.getByRole('button', { name: 'cited: Kraków forecast' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Kraków forecast, 1' })).toBeNull();
-  });
-
-  it('applies the document resolver inside the prose', () => {
-    render(
-      <Response
-        part={textPart('The policy says so [1].')}
-        parts={[sourceParts.document]}
-        documentHref={(citation) => `/documents/${citation.sourceId}`}
-      />,
-    );
-
-    const marker = screen.getByRole('link', { name: 'Weather data policy, 1' });
-
-    expect(marker).toHaveAttribute('href', '/documents/source_policy');
-    expect(marker).toHaveAttribute('download', 'weather-data-policy.pdf');
-  });
-
-  it('never resolves a marker inside code', () => {
-    render(
-      <Response
-        part={textPart('Write `cite [1]` like this:\n\n```md\nUse [1] to cite.\n```')}
-        parts={[sourceParts.url]}
-      />,
-    );
-
-    expect(screen.getByText('cite [1]').tagName).toBe('CODE');
-    expect(document.querySelector('[data-slot="code-block"]')).toHaveTextContent(
-      'Use [1] to cite.',
-    );
-    expect(screen.queryByRole('link', { name: 'Kraków forecast, 1' })).toBeNull();
+    expect(container).toHaveTextContent('The forecast is clear [1].');
+    expect(screen.queryByRole('link')).toBeNull();
   });
 
   it('keeps the rendered tree mounted while a chunk is appended', () => {
-    const { rerender } = render(
-      <Response part={textPart('The forecast is [1]', 'streaming')} parts={[sourceParts.url]} />,
-    );
+    const { rerender } = render(<Response part={textPart('The forecast is', 'streaming')} />);
 
     const paragraph = document.querySelector('[data-slot="response"] > p');
-    const marker = screen.getByRole('link', { name: 'Kraków forecast, 1' });
 
-    rerender(
-      <Response
-        part={textPart('The forecast is [1] and clear.', 'streaming')}
-        parts={[sourceParts.url]}
-      />,
-    );
+    rerender(<Response part={textPart('The forecast is clear.', 'streaming')} />);
 
-    // The paragraph and the marker are the same DOM nodes, not re-created:
-    // selection, scroll and focus survive the chunk.
+    // The paragraph is the same DOM node, not re-created: selection, scroll and
+    // focus survive the chunk.
     expect(document.querySelector('[data-slot="response"] > p')).toBe(paragraph);
-    expect(screen.getByRole('link', { name: 'Kraków forecast, 1' })).toBe(marker);
-    expect(paragraph).toHaveTextContent('The forecast is 1 and clear.');
+    expect(paragraph).toHaveTextContent('The forecast is clear.');
   });
 
   it('appends a new block without remounting the ones already rendered', () => {
@@ -296,11 +177,8 @@ The **forecast** is *clear* and [sourced](https://example.com/krakow-forecast).
   });
 
   it('renders under server rendering without a browser', () => {
-    const view = renderToString(
-      <Response part={textPart('The forecast is clear [1].')} parts={[sourceParts.url]} />,
-    );
+    const view = renderToString(<Response part={textPart('The forecast is clear.')} />);
 
-    expect(view).toContain('The forecast is clear');
-    expect(view).toContain('Kraków forecast');
+    expect(view).toContain('The forecast is clear.');
   });
 });

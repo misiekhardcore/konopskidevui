@@ -93,7 +93,7 @@ function AssistantParts({
     <>
       {message.parts.map((part, index) => {
         if (part.type === 'text') {
-          return <Response key={index} part={part} parts={message.parts} />;
+          return <Response key={index} part={part} />;
         }
 
         if (part.type === 'reasoning') {

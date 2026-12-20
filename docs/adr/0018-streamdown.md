@@ -23,12 +23,9 @@ with `remend` before parsing, splits the text into memoized blocks, and sanitize
 2. **The hand-written incomplete-link pass is removed.** Streamdown's `remend` heals a half-typed link
    into an incomplete link (`data-incomplete="true"`, no unfinished URL as `href`) until the
    destination completes. A malformed marker such as `[1.` is healed to text, never to a citation.
-3. **The citation pass and the code block chrome stay.** `remarkCitations` runs after Streamdown's
-   default remark plugins and inserts a `span` with `data-citation`. The default rehype list is
-   supplied without `rehype-raw`, because raw HTML is off as it was with `react-markdown` and
-   `rehype-raw` drops the `data-citation` attribute from the sanitized tree. The sanitize schema
-   allows `data-citation` on `span`; `controls`, `lineNumbers` and `linkSafety` are off, and `strong`
-   and `pre` render house elements.
+3. **The code block chrome and the house prose stay.** `controls`, `lineNumbers` and `linkSafety`
+   are off, and `strong` and `pre` render house elements. Citations are no longer inside `response`
+   ([ADR 0019](0019-ai-elements-citations.md)).
 4. **No Streamdown `@source` line is needed.** The house `prose-response` styles style the rendered
    elements, and `streamdown/styles.css` is not imported.
 
@@ -36,8 +33,8 @@ with `remend` before parsing, splits the text into memoized blocks, and sanitize
 
 - `response` and `chat` need `pnpm add streamdown` instead of `react-markdown remark-gfm`; the
   install pulls Streamdown's dependencies (`marked`, `remend`, `rehype-*`, `remark-*`).
-- The fence and half-typed-link handling is no longer this library's code; the citation pass, the
-  code block chrome, and the house prose styles remain.
+- The fence and half-typed-link handling is no longer this library's code; the code block chrome and
+  the house prose styles remain.
 - `strong` and `pre` are overridden so Streamdown's default `<span>` strong and code block wrapper
   do not replace the house markup.
 

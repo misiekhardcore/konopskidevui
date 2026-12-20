@@ -1,16 +1,15 @@
 import * as React from 'react';
 import { expect, within } from 'storybook/test';
 
-import { sourceParts } from '../../testing/ai-parts';
 import { Response } from './response';
 
-import type { CitationResolver, ResponsePart, ResponseProps } from './response';
+import type { ResponsePart, ResponseProps } from './response';
 
 import preview from '#.storybook/preview';
 
 const answer = `## The forecast
 
-Kraków is **21 °C** and *clear*, according to the [forecast](https://example.com/krakow-forecast) [1].
+Kraków is **21 °C** and *clear*, according to the [forecast](https://example.com/krakow-forecast).
 
 - A light jacket for the morning
 - Sunglasses for the afternoon
@@ -102,7 +101,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A text part, rendered as GFM with Streamdown while it streams. Markers in the prose resolve against the message’s sources with the documented `[n]` syntax, and a fenced block uses the library’s code block chrome without a highlighting peer.',
+          'A text part, rendered as GFM with Streamdown while it streams, with a fenced block using the library’s code block chrome without a highlighting peer.',
       },
     },
   },
@@ -112,33 +111,16 @@ const meta = preview.meta({
       description: 'The SDK text part, as `useChat` hands it over.',
       table: { category: 'Data' },
     },
-    parts: {
-      control: false,
-      description: 'The message’s parts; only its sources are read.',
-      table: { category: 'Data' },
-    },
-    resolveCitation: {
-      control: false,
-      description: 'How to find the markers; `[n]` when omitted.',
-      table: { category: 'Rendering' },
-    },
-    renderMarker: {
-      control: false,
-      description: 'Replace the whole marker inside the prose.',
-      table: { category: 'Rendering' },
-    },
-    documentHref: {
-      control: false,
-      description: 'Where the app serves a document, so its markers download.',
-      table: { category: 'Rendering' },
-    },
+    dir: { control: false, table: { category: 'Rendering' } },
     className: { control: false, table: { category: 'Styling' } },
   },
-  args: { part: part(answer), parts: [sourceParts.url] },
+  args: { part: part(answer) },
 });
 
 /** Every GFM block an answer uses, rendered as one finished part. */
-export const Markdown = meta.story();
+export const Markdown = meta.story({
+  parameters: { chromatic: { disableSnapshot: false } },
+});
 
 /**
  * A part in flight: every block arrives in turn, so a block that is new fades in
@@ -158,63 +140,6 @@ export const Streaming = meta.story({
 
     await expect(getComputedStyle(last, '::after').content).not.toBe('none');
     // The motion itself is a review item, not a timing assertion (ADR 0015).
-  },
-});
-
-/**
- * Both markers in one paragraph, resolved to the two sources the message carries:
- * a page is a link, and a document with no page of its own is a note.
- */
-export const Citations = meta.story({
-  // The one composition Chromatic snapshots for this component: a marker's
-  // alignment and its weight against the prose are what a snapshot can judge.
-  parameters: { chromatic: { disableSnapshot: false } },
-  args: {
-    part: part('The forecast is clear [1], and the policy agrees [2].'),
-    parts: [sourceParts.url, sourceParts.document],
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    await expect(canvas.getByRole('link', { name: 'Kraków forecast, 1' })).toBeInTheDocument();
-    await expect(canvas.getByRole('note', { name: 'Weather data policy, 2' })).toBeInTheDocument();
-  },
-});
-
-/** A provider's own marker syntax is a resolver, not a fork of the component. */
-export const ProviderSyntax = meta.story({
-  args: {
-    part: part('The forecast is clear {{1}}.'),
-    parts: [sourceParts.url],
-    resolveCitation: ((text, citations) => {
-      const citation = citations.find(({ marker }) => marker === 1);
-      const start = text.indexOf('{{1}}');
-
-      return citation && start !== -1 ? [{ start, end: start + '{{1}}'.length, citation }] : [];
-    }) satisfies CitationResolver,
-  },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole('link', { name: 'Kraków forecast, 1' }),
-    ).toBeInTheDocument();
-  },
-});
-
-/** The app's own marker, usually its router's link, inside the prose. */
-export const CustomMarker = meta.story({
-  args: {
-    part: part('The forecast is clear [1].'),
-    parts: [sourceParts.url],
-    renderMarker: (citation) => (
-      <a href={citation.url} className="text-sm underline underline-offset-4">
-        {`See: ${citation.title}`}
-      </a>
-    ),
-  },
-  play: async ({ canvasElement }) => {
-    await expect(
-      within(canvasElement).getByRole('link', { name: 'See: Kraków forecast' }),
-    ).toBeInTheDocument();
   },
 });
 

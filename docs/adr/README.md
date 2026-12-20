@@ -19,12 +19,13 @@ These cover the AI component family: what it is, what it may depend on, what it 
 | [0010](0010-composer-emits-files.md)      | The composer emits `File[]`; the app converts                       | Accepted                        |
 | [0011](0011-release-and-guards.md)        | `0.10.0`, README section, both families guarded                     | Accepted                        |
 | [0012](0012-data-part-fallback.md)        | `data-part` is a fallback plus a `render` prop, no registry         | Accepted                        |
-| [0013](0013-inline-citations.md)          | Citations are a list and an inline marker (amends 0008)             | Accepted                        |
+| [0013](0013-inline-citations.md)          | Citations are a list and an inline marker (amends 0008)             | Superseded by 0019              |
 | [0014](0014-tool-call-is-a-disclosure.md) | One collapsed row per tool call, opened on demand                   | Accepted                        |
 | [0015](0015-streaming-motion.md)          | Streaming growth is eased in CSS; appended blocks fade in           | Accepted                        |
 | [0016](0016-ai-sdk-7.md)                  | AI SDK 7 is the supported major; `reasoning-file` joins `file-part` | Accepted                        |
 | [0017](0017-ai-elements.md)               | All 21 AI Elements patterns join the AI family                      | Accepted                        |
 | [0018](0018-streamdown.md)                | Streamdown replaces `react-markdown` in `response`                  | Accepted                        |
+| [0019](0019-ai-elements-citations.md)     | Citations follow AI Elements: host chip and source list             | Accepted                        |
 
 ## Verification that gated the release
 

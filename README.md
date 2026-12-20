@@ -272,9 +272,9 @@ import { Tool } from '@konopskidev/ui/components/ai/tool';
 | `chat`                          | `pnpm add streamdown` (ESM only)     |
 | `file-part`                     | `pnpm add @videojs/react` (ESM only) |
 
-Every other module — `chain-of-thought`, `chat-error`, `checkpoint`, `citations`, `confirmation`,
-`context`, `data-part`, `file-tree`, `inline-citation`, `message`, `message-actions`, `model-selector`,
-`plan`, `prompt-input`, `prompt-queue`, `queue`, `reasoning`, `sources`, `stack-trace`, `subagent`,
+Every other module — `chain-of-thought`, `chat-error`, `checkpoint`, `confirmation`, `context`,
+`data-part`, `file-tree`, `inline-citation`, `message`, `message-actions`, `model-selector`, `plan`,
+`prompt-input`, `prompt-queue`, `queue`, `reasoning`, `sources`, `stack-trace`, `subagent`,
 `suggestion`, `task`, `terminal`, `test-results`, `tool`, `tool-approval`, `typing-indicator` — needs
 only `ai@^7`, for its types.
 
@@ -297,69 +297,43 @@ family, the type-only SDK coupling, the peer split and the release shape — liv
 
 ### AI citations
 
-An AI answer cites pages and documents, and the citation family renders the same sources twice: as the
-numbered markers inside the prose, and as the list under the answer. Both read the message's parts, so
-both number from one in arrival order and collapse a source the provider streams twice.
-`InlineCitation` is the AI Elements source chip: a standalone source shows its host and previews the
-link, and a resolved citation with a `marker` shows its number, preview, document download or note.
-`Sources` renders both the AI Elements link list for explicit sources and the part-derived citation
-list; the `citations` entrypoint re-exports it for compatibility.
+Citations follow the AI Elements pattern: the app owns them. `InlineCitation` is a source chip for a
+page — it shows the host and opens a hover card with the title, description and link. `Sources` is
+the collapsible list of links under a reply, with a count and one entry per URL. The library does not
+parse marker syntax, number sources or serve documents: the app picks the `source-url` parts and
+places the citations where it wants them.
 
 ```tsx
-import { Sources } from '@konopskidev/ui/components/ai/citations';
-import { getCitations } from '@konopskidev/ui/lib/citations';
+import { InlineCitation } from '@konopskidev/ui/components/ai/inline-citation';
+import { Sources } from '@konopskidev/ui/components/ai/sources';
 
-// The resolver is plain JavaScript, so a server component can call it too.
-const citations = getCitations(message.parts);
+const sources = message.parts.filter((part) => part.type === 'source-url');
 
-export function Answer({ message }: { message: UIMessage }) {
-  return (
-    <>
-      <AnswerProse parts={message.parts} citations={citations} />
-      <Sources
-        parts={message.parts}
-        documentHref={(citation) => `/documents/${encodeURIComponent(citation.sourceId)}`}
-      />
-    </>
-  );
-}
+<p>
+  The forecast is clear. <InlineCitation source={sources[0]} />
+</p>;
+<Sources sources={sources} />;
 ```
 
-A `source-url` part carries the page, so its marker is a link to it and previews the title and the URL
-on hover and on keyboard focus. A `source-document` part carries only a name, a media type and an
-optional filename, so its marker is a note — focusable for the preview, never a dead link.
-`documentHref` is how an app says where it serves those files: each document marker then becomes an
-`<a download>` pointing at what the resolver returns, and a citation the resolver leaves `undefined`
-stays a note. A page citation is never turned into a download, whatever the resolver answers.
-
-`renderMarker` replaces a marker entirely, for an app's own router link or analytics wrapper; `labels`
-translates the heading; and the list renders nothing at all for an answer that cited nothing, so it can
-be mounted under every message.
+A `source-url` part has the shape `InlineCitation` takes: `url`, and optional `title` and
+`description`. `Sources` collapses a page the provider streams twice, and renders nothing for an empty
+list, so it can be mounted under every message. `labels` translates the count and the new-tab note.
 
 ### AI answers
 
 `Response` renders a `text` part as GFM with Streamdown, which heals incomplete markdown while the
-part streams, splits it into memoized blocks, and resolves the same `[n]` markers as the citation
-list. Pass the message's parts so the prose can point at them; a marker whose source has not arrived
-yet stays literal and upgrades when it does. The house `prose-response` styles style Streamdown's
+part streams and splits it into memoized blocks. The house `prose-response` styles style Streamdown's
 elements, so an app does not need Streamdown's `@source` line.
 
 ```tsx
 import { Response } from '@konopskidev/ui/components/ai/response';
 
-<Response
-  part={part}
-  parts={message.parts}
-  documentHref={(citation) => `/documents/${encodeURIComponent(citation.sourceId)}`}
-  renderMarker={(citation) => <MyRouterLink citation={citation} />}
-/>;
+<Response part={part} />;
 ```
 
-A provider with its own marker syntax passes `resolveCitation` instead of forking the component;
-`renderMarker` is the same override the citation list takes. Fenced code uses the code block chrome
-without syntax highlighting. While the part streams, new blocks fade and rise, the box eases to its
-new height where the engine supports `interpolate-size`, and `prefers-reduced-motion` leaves the caret
-still.
+Fenced code uses the code block chrome without syntax highlighting. While the part streams, new
+blocks fade and rise, the box eases to its new height where the engine supports `interpolate-size`,
+and `prefers-reduced-motion` leaves the caret still.
 
 ### AI composer
 
