@@ -28,9 +28,9 @@ export const ESM_ONLY_MODULES = [
   'components/ui/video',
   // Reaches `@videojs/react` through the `Video` player it renders.
   'components/ai/file-part',
-  // `react-markdown` and `remark-gfm` are ESM only, so there is no `.cjs` copy.
+  // `streamdown` is ESM only, so there is no `.cjs` copy.
   'components/ai/response',
-  // Reaches `react-markdown` through `response`, so it is ESM only too.
+  // Reaches `streamdown` through `response`, so it is ESM only too.
   'components/ai/chat',
   'lib/highlighter',
   'hooks/use-highlighted-code',

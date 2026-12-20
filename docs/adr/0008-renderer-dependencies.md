@@ -1,6 +1,6 @@
 # 0008 — What each renderer stands on
 
-- **Status:** Accepted, amended by [0013](0013-inline-citations.md)
+- **Status:** Accepted, amended by [0013](0013-inline-citations.md); decision 1 superseded by [0018](0018-streamdown.md)
 - **Date:** 2026-11-26
 
 ## Context

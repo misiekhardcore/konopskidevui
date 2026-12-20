@@ -32,22 +32,22 @@ Some components are built on a heavy library. Those are **optional peers**: they
 with the package, and you add the one a component needs — the manual half of what `shadcn add` does
 for a copied component.
 
-| Component                                       | Install alongside                               |
-| ----------------------------------------------- | ----------------------------------------------- |
-| `chart`                                         | `pnpm add recharts`                             |
-| `carousel`                                      | `pnpm add embla-carousel-react`                 |
-| `drawer`                                        | `pnpm add vaul`                                 |
-| `calendar`                                      | `pnpm add react-day-picker`                     |
-| `resizable`                                     | `pnpm add react-resizable-panels`               |
-| `command`                                       | `pnpm add cmdk`                                 |
-| `sonner`                                        | `pnpm add sonner`                               |
-| `input-otp`                                     | `pnpm add input-otp`                            |
-| `combobox`                                      | `pnpm add @base-ui/react`                       |
-| `message-scroller`, `questionnaire`             | `pnpm add @shadcn/react`                        |
-| `video`                                         | `pnpm add @videojs/react` (ESM only)            |
-| `lib/highlighter`, `hooks/use-highlighted-code` | `pnpm add shiki` (ESM only)                     |
-| `components/ai/response`                        | `pnpm add react-markdown remark-gfm` (ESM only) |
-| `components/ai/*`                               | `pnpm add ai@^7` (types only)                   |
+| Component                                       | Install alongside                    |
+| ----------------------------------------------- | ------------------------------------ |
+| `chart`                                         | `pnpm add recharts`                  |
+| `carousel`                                      | `pnpm add embla-carousel-react`      |
+| `drawer`                                        | `pnpm add vaul`                      |
+| `calendar`                                      | `pnpm add react-day-picker`          |
+| `resizable`                                     | `pnpm add react-resizable-panels`    |
+| `command`                                       | `pnpm add cmdk`                      |
+| `sonner`                                        | `pnpm add sonner`                    |
+| `input-otp`                                     | `pnpm add input-otp`                 |
+| `combobox`                                      | `pnpm add @base-ui/react`            |
+| `message-scroller`, `questionnaire`             | `pnpm add @shadcn/react`             |
+| `video`                                         | `pnpm add @videojs/react` (ESM only) |
+| `lib/highlighter`, `hooks/use-highlighted-code` | `pnpm add shiki` (ESM only)          |
+| `components/ai/response`                        | `pnpm add streamdown` (ESM only)     |
+| `components/ai/*`                               | `pnpm add ai@^7` (types only)        |
 
 Those twelve components, and the AI family, are **not** in the root barrel: a barrel that re-exported
 them would make every consumer resolve `recharts` on `import { Button } from '@konopskidev/ui'`, and
@@ -266,11 +266,11 @@ import { Tool } from '@konopskidev/ui/components/ai/tool';
 <Tool part={part} onApprove={({ id }) => addToolApprovalResponse({ id, approved: true })} />;
 ```
 
-| Module (under `components/ai/`) | Install alongside                               |
-| ------------------------------- | ----------------------------------------------- |
-| `response`                      | `pnpm add react-markdown remark-gfm` (ESM only) |
-| `chat`                          | `pnpm add react-markdown remark-gfm` (ESM only) |
-| `file-part`                     | `pnpm add @videojs/react` (ESM only)            |
+| Module (under `components/ai/`) | Install alongside                    |
+| ------------------------------- | ------------------------------------ |
+| `response`                      | `pnpm add streamdown` (ESM only)     |
+| `chat`                          | `pnpm add streamdown` (ESM only)     |
+| `file-part`                     | `pnpm add @videojs/react` (ESM only) |
 
 Every other module — `chain-of-thought`, `chat-error`, `checkpoint`, `citations`, `confirmation`,
 `context`, `data-part`, `file-tree`, `inline-citation`, `message`, `message-actions`, `model-selector`,
@@ -285,8 +285,9 @@ its parts: `chat` (scroller + message parts), `message` (message row and `Messag
 `suggestion`, `chain-of-thought`, `plan`, `queue`, `sources`, `stack-trace`, `subagent`, `task`,
 `terminal` and `test-results`, alongside `reasoning`, `tool`/`tool-approval` and `prompt-input`
 rebuilt on the same primitives. They share the house trace, collapsible, hover-card, item,
-dropdown-menu and input-group primitives and add no new dependencies. `message-actions` stays the
-stateful action row and now builds its icon buttons on `MessageAction`.
+dropdown-menu and input-group primitives. `response` renders markdown with Streamdown, so `response`
+and `chat` add `streamdown` as their markdown peer; the other patterns add no new dependency.
+`message-actions` stays the stateful action row and builds its icon buttons on `MessageAction`.
 
 The family is presentational: no `useChat`, no transport and no message state, so the app owns the
 conversation and this package owns how a part looks
@@ -337,9 +338,11 @@ be mounted under every message.
 
 ### AI answers
 
-`Response` renders a `text` part as GFM, keeps it mounted while chunks are appended, and resolves the
-same `[n]` markers as the citation list. Pass the message's parts so the prose can point at them; a
-marker whose source has not arrived yet stays literal and upgrades when it does.
+`Response` renders a `text` part as GFM with Streamdown, which heals incomplete markdown while the
+part streams, splits it into memoized blocks, and resolves the same `[n]` markers as the citation
+list. Pass the message's parts so the prose can point at them; a marker whose source has not arrived
+yet stays literal and upgrades when it does. The house `prose-response` styles style Streamdown's
+elements, so an app does not need Streamdown's `@source` line.
 
 ```tsx
 import { Response } from '@konopskidev/ui/components/ai/response';
@@ -354,9 +357,9 @@ import { Response } from '@konopskidev/ui/components/ai/response';
 
 A provider with its own marker syntax passes `resolveCitation` instead of forking the component;
 `renderMarker` is the same override the citation list takes. Fenced code uses the code block chrome
-without syntax highlighting, so the install adds no highlighting engine. While the part streams, new
-blocks fade and rise, the box eases to its new height where the engine supports `interpolate-size`,
-and `prefers-reduced-motion` leaves the caret still.
+without syntax highlighting. While the part streams, new blocks fade and rise, the box eases to its
+new height where the engine supports `interpolate-size`, and `prefers-reduced-motion` leaves the caret
+still.
 
 ### AI composer
 

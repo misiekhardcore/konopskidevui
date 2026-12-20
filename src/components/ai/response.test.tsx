@@ -80,13 +80,16 @@ The **forecast** is *clear* and [sourced](https://example.com/krakow-forecast).
     expect(document.querySelector('[data-slot="code-block"]')).toBeNull();
   });
 
-  it('keeps a half-typed link literal until it completes', () => {
-    const { container } = render(
+  it('heals a half-typed link without pointing at the unfinished URL', () => {
+    render(
       <Response part={textPart('See [the forecast](https://example.com/krak', 'streaming')} />,
     );
 
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(container).toHaveTextContent('[the forecast](https://example.com/krak');
+    const link = screen.getByRole('link', { name: 'the forecast' });
+
+    expect(link).toHaveTextContent('the forecast');
+    expect(link).toHaveAttribute('data-incomplete', 'true');
+    expect(link.getAttribute('href')).not.toBe('https://example.com/krak');
   });
 
   it('renders nothing for a part with no text', () => {
@@ -151,7 +154,7 @@ The **forecast** is *clear* and [sourced](https://example.com/krakow-forecast).
     expect(screen.getByRole('note', { name: 'Weather data policy, 2' })).toBeInTheDocument();
   });
 
-  it('keeps unfamiliar and malformed markers as literal characters', () => {
+  it('keeps unfamiliar and malformed markers as text, never as citations', () => {
     const { container } = render(
       <Response
         part={textPart('See [abc], [0], [3] and a half-typed [1.')}
@@ -159,7 +162,7 @@ The **forecast** is *clear* and [sourced](https://example.com/krakow-forecast).
       />,
     );
 
-    expect(container).toHaveTextContent('See [abc], [0], [3] and a half-typed [1.');
+    expect(container).toHaveTextContent('See [abc], [0], [3] and a half-typed 1.');
     expect(screen.queryByRole('link', { name: /Kraków forecast/ })).toBeNull();
   });
 
@@ -272,22 +275,24 @@ The **forecast** is *clear* and [sourced](https://example.com/krakow-forecast).
     expect(container.textContent).toBe('The forecast is clear.');
   });
 
-  it('turns a completed link into a link only once it is complete', () => {
-    const { container, rerender } = render(
+  it('turns the healed link into a real link once the destination completes', () => {
+    const { rerender } = render(
       <Response part={textPart('See [the forecast](https://example.com/kra', 'streaming')} />,
     );
 
-    expect(screen.queryByRole('link')).toBeNull();
-    expect(container).toHaveTextContent('[the forecast](https://example.com/kra');
+    expect(screen.getByRole('link', { name: 'the forecast' })).toHaveAttribute(
+      'data-incomplete',
+      'true',
+    );
 
     rerender(
       <Response part={textPart('See [the forecast](https://example.com/krakow).', 'streaming')} />,
     );
 
-    expect(screen.getByRole('link', { name: 'the forecast' })).toHaveAttribute(
-      'href',
-      'https://example.com/krakow',
-    );
+    const link = screen.getByRole('link', { name: 'the forecast' });
+
+    expect(link).toHaveAttribute('href', 'https://example.com/krakow');
+    expect(link).toHaveAttribute('data-incomplete', 'false');
   });
 
   it('renders under server rendering without a browser', () => {

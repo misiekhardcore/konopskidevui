@@ -102,7 +102,7 @@ const meta = preview.meta({
     docs: {
       description: {
         component:
-          'A text part, rendered as GFM while it streams. Markers in the prose resolve against the message’s sources with the documented `[n]` syntax, and a fenced block uses the library’s code block chrome without a highlighting peer.',
+          'A text part, rendered as GFM with Streamdown while it streams. Markers in the prose resolve against the message’s sources with the documented `[n]` syntax, and a fenced block uses the library’s code block chrome without a highlighting peer.',
       },
     },
   },

@@ -136,12 +136,11 @@
     "react": "19.0.0",
     "react-day-picker": "10.0.2",
     "react-dom": "19.0.0",
-    "react-markdown": "10.1.0",
     "react-resizable-panels": "4.15.0",
     "recharts": "3.8.0",
-    "remark-gfm": "4.0.1",
     "shiki": "4.5.0",
     "sonner": "2.0.8",
+    "streamdown": "2.8.3",
     "tailwindcss": "4.0.0",
     "vaul": "1.1.2"
   },
@@ -173,22 +172,19 @@
     "react-day-picker": {
       "optional": true
     },
-    "react-markdown": {
-      "optional": true
-    },
     "react-resizable-panels": {
       "optional": true
     },
     "recharts": {
       "optional": true
     },
-    "remark-gfm": {
-      "optional": true
-    },
     "shiki": {
       "optional": true
     },
     "sonner": {
+      "optional": true
+    },
+    "streamdown": {
       "optional": true
     },
     "tailwindcss": {
@@ -252,14 +248,13 @@
     "react": "19.3.1",
     "react-day-picker": "10.0.3",
     "react-dom": "19.3.1",
-    "react-markdown": "10.1.0",
     "react-resizable-panels": "4.27.5",
     "recharts": "3.11.3",
-    "remark-gfm": "4.0.1",
     "shadcn": "4.24.1",
     "shiki": "4.6.1",
     "sonner": "2.0.8",
     "storybook": "^11.1.0-alpha.2",
+    "streamdown": "2.8.3",
     "tailwindcss": "4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "8.76.0",
