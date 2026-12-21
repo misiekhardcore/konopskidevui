@@ -2,11 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.20.0] - 2026-12-21
+
+### Refactoring
+
+- **ai:** Finish AI Elements audit follow-up (#68)
+
 ## [0.19.0] - 2026-12-21
 
 ### Chores
 
 - Enforce eslint rules (#67)
+- Release v0.19.0
 
 
 ### Features
