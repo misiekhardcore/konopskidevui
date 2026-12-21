@@ -1,11 +1,11 @@
 'use client';
 
+import { getToolName } from 'ai';
 import { WrenchIcon } from 'lucide-react';
 import * as React from 'react';
 
 import { useControllableOpen } from '../../hooks/use-controllable-open';
 import { formatPayload, jsonText } from '../../lib/format-payload';
-import { toolNameOf } from '../../lib/tool-part';
 import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from '../ui/code-block';
 import { Input } from '../ui/input';
 import {
@@ -21,19 +21,16 @@ import {
 import { Confirmation } from './confirmation';
 import { StackTrace } from './stack-trace';
 
-import type { ToolPart } from '../../lib/tool-part';
 import type { LineStatus } from './task';
+import type { DynamicToolUIPart, ToolUIPart } from 'ai';
 
-export type { ToolPart };
+export type ToolPart = ToolUIPart | DynamicToolUIPart;
 
 /** An answer to a request, carrying the id the app hands back to the SDK. */
 export type ToolApprovalResponse = { id: string };
 
 /** A denial, which may also carry the reason the person typed. */
 export type ToolApprovalDenial = { id: string; reason?: string };
-
-/** The approval labels are part of the tool's labels after the two modules merged. */
-export type ToolApprovalLabels = ToolLabels;
 
 /** Every user-facing string, so the row can be translated without a fork. */
 export type ToolLabels = {
@@ -87,6 +84,11 @@ export type ToolProps = Omit<React.ComponentProps<'div'>, 'children' | 'part'> &
   onApprove?: (approval: ToolApprovalResponse) => void | Promise<void>;
   /** Called with the approval id and the typed reason, when one was given. */
   onDeny?: (denial: ToolApprovalDenial) => void | Promise<void>;
+  /**
+   * Why the person viewing the transcript cannot answer a pending approval,
+   * such as lost access. The request then renders read-only, with no actions.
+   */
+  approvalUnavailable?: React.ReactNode;
 };
 
 /** The partial JSON a still-streaming call has produced, as text and never parsed. */
@@ -170,14 +172,16 @@ function Tool({
   onOpenChange,
   onApprove,
   onDeny,
+  approvalUnavailable,
   className,
   ...props
 }: ToolProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const requested = part.state === 'approval-requested';
+  const unavailable = requested && Boolean(approvalUnavailable);
   const [rememberedOpen, requestOpenChange] = useControllableOpen({ open, onOpenChange });
   const expanded = requested || rememberedOpen;
-  const name = toolNameOf(part, text.unnamedTool);
+  const name = getToolName(part).trim() || text.unnamedTool;
   const fact = stateFactOf(part, text);
   const providerExecuted = part.providerExecuted === true;
   const approval = part.approval;
@@ -207,13 +211,14 @@ function Tool({
   if (part.state === 'input-streaming') lineStatus = 'running';
   else if (part.state === 'output-error') lineStatus = 'error';
 
-  let approvalStatus = text.declined;
+  let approvalStatus: React.ReactNode = text.declined;
   if (pending) approvalStatus = text.submitting;
+  else if (unavailable) approvalStatus = approvalUnavailable;
   else if (requested) approvalStatus = text.awaitingApproval;
   else if (approval?.approved) approvalStatus = text.approved;
 
   async function respond(decision: 'approve' | 'deny') {
-    if (!approval) return;
+    if (!approval || unavailable) return;
 
     setPending(true);
 
@@ -237,8 +242,8 @@ function Tool({
     ) : (
       outputText
     );
-  const onConfirmCallback = requested ? () => respond('approve') : undefined;
-  const onCancelCallback = requested ? () => respond('deny') : undefined;
+  const onConfirmCallback = requested && !unavailable ? () => respond('approve') : undefined;
+  const onCancelCallback = requested && !unavailable ? () => respond('deny') : undefined;
   return (
     <Trace className={className} {...props} data-slot="tool" data-state={part.state}>
       <TraceCollapsible open={expanded} onOpenChange={handleOpenChange}>
@@ -282,6 +287,7 @@ function Tool({
             <Confirmation
               data-slot="tool-approval"
               data-state={part.state}
+              data-unavailable={unavailable || undefined}
               title={name}
               icon={<WrenchIcon />}
               status={approvalStatus}
@@ -317,7 +323,7 @@ function Tool({
                 </p>
               )}
 
-              {!!requested && (
+              {!!requested && !unavailable && (
                 <div data-slot="tool-approval-actions" className="flex flex-col gap-1.5">
                   <label htmlFor={reasonId} className="text-xs font-medium text-muted-foreground">
                     {text.reason}

@@ -1,5 +1,6 @@
 'use client';
 
+import { isToolUIPart } from 'ai';
 import { cn } from 'cn';
 import { MessageCircleDashedIcon, RotateCwIcon } from 'lucide-react';
 import * as React from 'react';
@@ -19,12 +20,11 @@ import { Message, MessageContent } from './message';
 import { PromptInput } from './prompt-input';
 import { Reasoning } from './reasoning';
 import { Response } from './response';
-import { Sources } from './sources';
+import { Sources, sourceItemsOf } from './sources';
 import { Tool } from './tool';
 
 import type { PromptInputProps, PromptInputSubmission } from './prompt-input';
-import type { SourceItem } from './sources';
-import type { ToolApprovalDenial, ToolApprovalResponse, ToolPart } from './tool';
+import type { ToolApprovalDenial, ToolApprovalResponse } from './tool';
 import type { UIMessage, ChatStatus } from 'ai';
 
 /** Every user-facing string, so the thread can be translated without a fork. */
@@ -70,12 +70,6 @@ function textOf(message: UIMessage) {
   return message.parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
 }
 
-function sourceItemsOf(message: UIMessage): SourceItem[] {
-  return message.parts.flatMap((part) =>
-    part.type === 'source-url' ? [{ url: part.url, title: part.title }] : [],
-  );
-}
-
 function AssistantParts({
   message,
   onApprove,
@@ -98,12 +92,8 @@ function AssistantParts({
           return <Reasoning key={index} part={part} />;
         }
 
-        if (part.type === 'dynamic-tool' || part.type.startsWith('tool-')) {
-          const toolPart = part as ToolPart;
-
-          return (
-            <Tool key={toolPart.toolCallId} part={toolPart} onApprove={onApprove} onDeny={onDeny} />
-          );
+        if (isToolUIPart(part)) {
+          return <Tool key={part.toolCallId} part={part} onApprove={onApprove} onDeny={onDeny} />;
         }
 
         return null;

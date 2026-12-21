@@ -8,7 +8,7 @@ These cover the AI component family: what it is, what it may depend on, what it 
 | ADR                                       | Decision                                                            | Status                                |
 | ----------------------------------------- | ------------------------------------------------------------------- | ------------------------------------- |
 | [0001](0001-ai-component-family.md)       | AI components are a separate source family, kind and import path    | Accepted                              |
-| [0002](0002-type-only-sdk-coupling.md)    | Components take parts; `ai` is coupled by type only                 | Accepted                              |
+| [0002](0002-type-only-sdk-coupling.md)    | Components take parts; `ai` is coupled by type only                 | Accepted, amended by 0021             |
 | [0003](0003-one-sdk-major.md)             | Only the current SDK major (`^6`, amended by 0016)                  | Accepted                              |
 | [0004](0004-presentational-only.md)       | The family never calls `useChat`                                    | Accepted                              |
 | [0005](0005-v1-inventory.md)              | v1 covers every part type; eleven modules, in build order           | Accepted, amended by 0012, 0019       |
@@ -27,6 +27,7 @@ These cover the AI component family: what it is, what it may depend on, what it 
 | [0018](0018-streamdown.md)                | Streamdown replaces `react-markdown` in `response`                  | Accepted                              |
 | [0019](0019-ai-elements-citations.md)     | Citations follow AI Elements: host chip and source list             | Accepted                              |
 | [0020](0020-ai-elements-review.md)        | Review: drop data/file parts, merge tool approval, AI SDK input     | Accepted                              |
+| [0021](0021-runtime-ai-helpers.md)        | AI components use the SDK's runtime helpers                         | Accepted                              |
 
 ## Verification that gated the release
 

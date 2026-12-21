@@ -19,8 +19,8 @@ focus outline.
    0012 and amends ADRs 0005 and 0017.
 2. **`tool-approval` is folded into `tool`.** A tool part carrying an approval renders the
    confirmation card inside the tool row, with the approve/decline buttons below the content like
-   `ChatError`. The types `ToolApprovalResponse`, `ToolApprovalDenial` and `ToolApprovalLabels` are
-   exported from `tool`. This amends ADRs 0006, 0009, 0014 and 0017.
+   `ChatError`. The types `ToolApprovalResponse` and `ToolApprovalDenial` are exported from `tool`;
+   the approval labels are part of `ToolLabels`. This amends ADRs 0006, 0009, 0014 and 0017.
 3. **`StackTrace` is the failed-tool display, not a replacement for `ChatError`.** A tool part in
    `output-error` whose `errorText` carries stack frames renders `StackTrace` in its body; the error
    message is the frame source the AI SDK's `onError` returns. `ChatError` stays the
@@ -52,5 +52,7 @@ focus outline.
   `FilePart`/`DataPart` render their own components.
 - Approval bodies and tool errors have richer AI SDK input, and `Context` usage can be passed from
   `message.metadata.usage` with the model's `limit` added.
+- The app checks a tool part with `isToolUIPart` from `ai` and reads a message's sources with
+  `sourceItemsOf` from `components/ai/sources`, instead of keeping its own copies.
 - Apps that use `response` or `chat` import `@konopskidev/ui/streamdown.css` after
   `@konopskidev/ui/styles.css`.
