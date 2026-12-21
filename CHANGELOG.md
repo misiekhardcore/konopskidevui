@@ -2,11 +2,23 @@
 
 All notable changes to this project are documented in this file.
 
+## [0.19.0] - 2026-12-21
+
+### Chores
+
+- Enforce eslint rules (#67)
+
+
+### Features
+
+- **ai:** Adopt shadcn AI Elements patterns (#66)
+
 ## [0.18.0] - 2026-12-19
 
 ### Chores
 
 - Migrate to stroybook 11 (#63)
+- Release v0.18.0
 
 ## [0.17.0] - 2026-12-19
 
