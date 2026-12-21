@@ -1,6 +1,6 @@
 # 0013 — Citations are a list and an inline marker
 
-- **Status:** Accepted
+- **Status:** Accepted, superseded by [0019](0019-ai-elements-citations.md)
 - **Date:** 2026-11-26 — amends [ADR 0008](0008-renderer-dependencies.md)
 
 ## Context

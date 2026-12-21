@@ -32,22 +32,22 @@ Some components are built on a heavy library. Those are **optional peers**: they
 with the package, and you add the one a component needs — the manual half of what `shadcn add` does
 for a copied component.
 
-| Component                                       | Install alongside                               |
-| ----------------------------------------------- | ----------------------------------------------- |
-| `chart`                                         | `pnpm add recharts`                             |
-| `carousel`                                      | `pnpm add embla-carousel-react`                 |
-| `drawer`                                        | `pnpm add vaul`                                 |
-| `calendar`                                      | `pnpm add react-day-picker`                     |
-| `resizable`                                     | `pnpm add react-resizable-panels`               |
-| `command`                                       | `pnpm add cmdk`                                 |
-| `sonner`                                        | `pnpm add sonner`                               |
-| `input-otp`                                     | `pnpm add input-otp`                            |
-| `combobox`                                      | `pnpm add @base-ui/react`                       |
-| `message-scroller`, `questionnaire`             | `pnpm add @shadcn/react`                        |
-| `video`                                         | `pnpm add @videojs/react` (ESM only)            |
-| `lib/highlighter`, `hooks/use-highlighted-code` | `pnpm add shiki` (ESM only)                     |
-| `components/ai/response`                        | `pnpm add react-markdown remark-gfm` (ESM only) |
-| `components/ai/*`                               | `pnpm add ai@^7` (types only)                   |
+| Component                                       | Install alongside                    |
+| ----------------------------------------------- | ------------------------------------ |
+| `chart`                                         | `pnpm add recharts`                  |
+| `carousel`                                      | `pnpm add embla-carousel-react`      |
+| `drawer`                                        | `pnpm add vaul`                      |
+| `calendar`                                      | `pnpm add react-day-picker`          |
+| `resizable`                                     | `pnpm add react-resizable-panels`    |
+| `command`                                       | `pnpm add cmdk`                      |
+| `sonner`                                        | `pnpm add sonner`                    |
+| `input-otp`                                     | `pnpm add input-otp`                 |
+| `combobox`                                      | `pnpm add @base-ui/react`            |
+| `message-scroller`, `questionnaire`             | `pnpm add @shadcn/react`             |
+| `video`                                         | `pnpm add @videojs/react` (ESM only) |
+| `lib/highlighter`, `hooks/use-highlighted-code` | `pnpm add shiki` (ESM only)          |
+| `components/ai/response`                        | `pnpm add streamdown` (ESM only)     |
+| `components/ai/*`                               | `pnpm add ai@^7` (types only)        |
 
 Those twelve components, and the AI family, are **not** in the root barrel: a barrel that re-exported
 them would make every consumer resolve `recharts` on `import { Button } from '@konopskidev/ui'`, and
@@ -56,7 +56,7 @@ their subpath:
 
 ```tsx
 import { ChartContainer } from '@konopskidev/ui/components/chart';
-import { ToolApproval } from '@konopskidev/ui/components/ai/tool-approval';
+import { Tool } from '@konopskidev/ui/components/ai/tool';
 ```
 
 > **Just released?** pnpm quarantines packages published in the last 24 hours. While you are the one
@@ -73,10 +73,23 @@ The package does **not** import `tailwindcss` itself — the app owns that, so i
 @import '@konopskidev/ui/styles.css';
 ```
 
-No `@source` line is needed. Tailwind does not scan `node_modules`, so the published stylesheet
-registers the package's own modules with `@source` — the path is relative to that file, so it cannot
-drift from your install. Before that existed, a wrong consumer-side path failed silently: every
-component rendered unstyled with no error in the build or the console.
+No `@source` line is needed for the package's own styles. Tailwind does not scan `node_modules`, so
+the published stylesheet registers the package's own modules with `@source` — the path is relative
+to that file, so it cannot drift from your install. Before that existed, a wrong consumer-side path
+failed silently: every component rendered unstyled with no error in the build or the console.
+
+One exception: `components/ai/response` (and `chat`, which renders it) is built on Streamdown.
+Streamdown's stylesheet is an opt-in export, `@konopskidev/ui/streamdown.css`, which imports
+`streamdown/styles.css`; it is not part of `@konopskidev/ui/styles.css`, because `streamdown` is an
+optional peer. An app that uses those components imports it after the library stylesheet and adds
+`@source "../node_modules/streamdown/dist/*.js";` after the Tailwind import:
+
+```css
+@import 'tailwindcss';
+@import '@konopskidev/ui/styles.css';
+@import '@konopskidev/ui/streamdown.css';
+@source '../node_modules/streamdown/dist/*.js';
+```
 
 Dark mode is the `.dark` class on `<html>`, which is where `ThemeProvider` writes it. A `.dark` on a
 descendant (including `<body>`) still re-themes the components inside it, because the tokens
@@ -237,11 +250,15 @@ pnpm test src/client-directive.test.ts
 
 ### AI components
 
-The AI family renders the AI SDK's message parts: a tool call and its approval, reasoning, a streamed
-answer with citations, the source list, files, app-defined data, message actions, the composer, the
-prompt queue, an error and a waiting indicator. A component takes the part itself — `<Tool part={part} />` — so it
-receives exactly what `useChat` hands over, and the published types follow the SDK's part shape
-rather than a wrapper this package maintains.
+The AI family renders the AI SDK's message parts and follows the shadcn AI Elements patterns — all
+21 of them, from `message` and `prompt-input` to `chain-of-thought`, `plan`, `queue`, `confirmation`
+and `chat` — restyled on the house primitives and kept presentational. It covers a tool call and its
+approval, reasoning, a streamed answer, inline citations, the source list, message actions, the
+composer, the prompt queue, an error and a waiting indicator. Approval requests are part of the
+`Tool` component, as in AI Elements; `DataPart` and `FilePart` are not shipped, because the apps
+that consume the family render their own data and file parts. A component takes the part itself —
+`<Tool part={part} />` — so it receives exactly what `useChat` hands over, and the published types
+follow the SDK's part shape rather than a wrapper this package maintains.
 
 ```bash
 pnpm add @konopskidev/ui ai@^7
@@ -259,17 +276,34 @@ peer table above it is deep-import only, never part of the root barrel
 import { Response } from '@konopskidev/ui/components/ai/response';
 import { Tool } from '@konopskidev/ui/components/ai/tool';
 
-<Response part={part} parts={message.parts} />;
+<Response part={part} />;
 <Tool part={part} onApprove={({ id }) => addToolApprovalResponse({ id, approved: true })} />;
 ```
 
-| Module (under `components/ai/`) | Install alongside                               |
-| ------------------------------- | ----------------------------------------------- |
-| `response`                      | `pnpm add react-markdown remark-gfm` (ESM only) |
-| `file-part`                     | `pnpm add @videojs/react` (ESM only)            |
+| Module (under `components/ai/`) | Install alongside                |
+| ------------------------------- | -------------------------------- |
+| `response`                      | `pnpm add streamdown` (ESM only) |
+| `chat`                          | `pnpm add streamdown` (ESM only) |
 
-Every other module — `chat-error`, `citations`, `data-part`, `message-actions`, `prompt-input`,
-`prompt-queue`, `reasoning`, `tool`, `tool-approval`, `typing-indicator` — needs only `ai@^7`, for its types.
+Every other module — `chain-of-thought`, `chat-error`, `checkpoint`, `confirmation`, `context`,
+`file-tree`, `inline-citation`, `message`, `message-actions`, `model-selector`, `plan`,
+`prompt-input`, `prompt-queue`, `queue`, `reasoning`, `sources`, `stack-trace`, `subagent`,
+`suggestion`, `task`, `terminal`, `test-results`, `tool`, `typing-indicator` — needs only `ai@^7`,
+for its types.
+
+The AI Elements patterns (issue
+[#65](https://github.com/misiekhardcore/konopskidevui/issues/65)) cover the conversation shell and
+its parts: `chat` (scroller + message parts), `message` (message row and `MessageAction`),
+`confirmation`, `checkpoint`, `context`, `file-tree`, `inline-citation`, `model-selector`,
+`suggestion`, `chain-of-thought`, `plan`, `queue`, `sources`, `stack-trace`, `subagent`, `task`,
+`terminal` and `test-results`, alongside `reasoning`, `tool` (with approvals) and `prompt-input`
+rebuilt on the same primitives. They share the house trace, collapsible, hover-card, item,
+dropdown-menu and input-group primitives. `response` renders markdown with Streamdown, so `response`
+and `chat` add `streamdown` as their markdown peer; the other patterns add no new dependency.
+`message` follows the AI Elements composition (`Message` with `from`, `MessageContent`,
+`MessageAction`); `message-actions` is the premade action row built on the house `MessageFooter`.
+`StackTrace` is the tool-call failure display (`output-error` with frames), while `ChatError` is the
+conversation-level error.
 
 The family is presentational: no `useChat`, no transport and no message state, so the app owns the
 conversation and this package owns how a part looks
@@ -279,61 +313,46 @@ family, the type-only SDK coupling, the peer split and the release shape — liv
 
 ### AI citations
 
-An AI answer cites pages and documents, and the citation family renders the same sources twice: as the
-numbered markers inside the prose, and as the list under the answer. Both read the message's parts, so
-both number from one in arrival order and collapse a source the provider streams twice.
+Citations follow the AI Elements pattern: the app owns them. `InlineCitation` is a source chip for a
+page — it shows the host and opens a hover card with the title, description and link. `Sources` is
+the collapsible list of links under a reply, with a count and one entry per URL. The library does not
+parse marker syntax, number sources or serve documents: the app picks the `source-url` parts and
+places the citations where it wants them.
 
 ```tsx
-import { Sources } from '@konopskidev/ui/components/ai/citations';
-import { getCitations } from '@konopskidev/ui/lib/citations';
+import { InlineCitation } from '@konopskidev/ui/components/ai/inline-citation';
+import { Sources } from '@konopskidev/ui/components/ai/sources';
 
-// The resolver is plain JavaScript, so a server component can call it too.
-const citations = getCitations(message.parts);
+const sources = message.parts.filter((part) => part.type === 'source-url');
 
-export function Answer({ message }: { message: UIMessage }) {
-  return (
-    <>
-      <AnswerProse parts={message.parts} citations={citations} />
-      <Sources
-        parts={message.parts}
-        documentHref={(citation) => `/documents/${encodeURIComponent(citation.sourceId)}`}
-      />
-    </>
-  );
-}
+<p>
+  The forecast is clear. <InlineCitation source={sources[0]} />
+</p>;
+<Sources sources={sources} />;
 ```
 
-A `source-url` part carries the page, so its marker is a link to it and previews the title and the URL
-on hover and on keyboard focus. A `source-document` part carries only a name, a media type and an
-optional filename, so its marker is a note — focusable for the preview, never a dead link.
-`documentHref` is how an app says where it serves those files: each document marker then becomes an
-`<a download>` pointing at what the resolver returns, and a citation the resolver leaves `undefined`
-stays a note. A page citation is never turned into a download, whatever the resolver answers.
-
-`renderMarker` replaces a marker entirely, for an app's own router link or analytics wrapper; `labels`
-translates the heading; and the list renders nothing at all for an answer that cited nothing, so it can
-be mounted under every message.
+A `source-url` part has the shape `InlineCitation` takes: `url`, and optional `title` and
+`description`. `Sources` collapses a page the provider streams twice, and renders nothing for an empty
+list, so it can be mounted under every message. `labels` translates the count and the new-tab note.
 
 ### AI answers
 
-`Response` renders a `text` part as GFM, keeps it mounted while chunks are appended, and resolves the
-same `[n]` markers as the citation list. Pass the message's parts so the prose can point at them; a
-marker whose source has not arrived yet stays literal and upgrades when it does.
+`Response` renders a `text` part as GFM with Streamdown, which heals incomplete markdown while the
+part streams and splits it into memoized blocks. Its stylesheet is the opt-in
+`@konopskidev/ui/streamdown.css` export, which imports `streamdown/styles.css`; an app imports it
+after `@konopskidev/ui/styles.css`. Streamdown's own Tailwind utility classes still need scanning:
+an app (and Storybook) must add `@source "../node_modules/streamdown/dist/*.js";` after the
+Tailwind import. `Response` renders plain house elements for headings, lists, tables, quotes,
+rules, inline code and images, so Streamdown's default utilities on those blocks do not override
+the house `prose-response` styles.
 
 ```tsx
 import { Response } from '@konopskidev/ui/components/ai/response';
 
-<Response
-  part={part}
-  parts={message.parts}
-  documentHref={(citation) => `/documents/${encodeURIComponent(citation.sourceId)}`}
-  renderMarker={(citation) => <MyRouterLink citation={citation} />}
-/>;
+<Response part={part} />;
 ```
 
-A provider with its own marker syntax passes `resolveCitation` instead of forking the component;
-`renderMarker` is the same override the citation list takes. Fenced code uses the code block chrome
-without syntax highlighting, so the install adds no highlighting engine. While the part streams, new
+Fenced code uses the code block chrome without syntax highlighting. While the part streams, new
 blocks fade and rise, the box eases to its new height where the engine supports `interpolate-size`,
 and `prefers-reduced-motion` leaves the caret still.
 
@@ -348,7 +367,7 @@ import { PromptInput } from '@konopskidev/ui/components/ai/prompt-input';
 <PromptInput
   value={draft}
   onValueChange={setDraft}
-  onSubmit={({ text, files }) => send(text, files)}
+  onSubmit={({ text, files }) => sendMessage({ text, files })}
   status={status}
   voiceInput={speechSupported}
   listening={listening}
@@ -554,14 +573,15 @@ missing or duplicated, an `exports` target that does not exist, or a stylesheet 
 `attw` runs with `--profile node16`, so both the `import` and `require` branches are validated. A
 wildcard subpath is reported as a wildcard and proves nothing, so every AI module is named as an
 entrypoint as well; that is the check which resolves the declarations referencing `ai` types.
-`./styles.css` and the ESM-only modules (`video`, `response`, `file-part`, `lib/highlighter`,
-`hooks/use-highlighted-code`) are excluded, and publint validates the stylesheet as a plain asset.
+`./styles.css`, `./streamdown.css` and the ESM-only modules (`video`, `response`, `chat`,
+`lib/highlighter`, `hooks/use-highlighted-code`) are excluded, and publint validates the
+stylesheets as plain assets.
 
 ## Adding a component
 
 ```bash
 pnpm dlx shadcn@latest add <component>   # components.json is already configured
-pnpm style                                # apply the house style
+pnpm style                                # apply the house style (ui and ai families)
 pnpm format
 ```
 

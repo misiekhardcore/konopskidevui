@@ -61,13 +61,7 @@ export const textParts = {
     text: 'The forecast for Kraków is 21 °C and clear.',
     state: 'done',
   },
-  /** A finished answer that cites both source kinds, for a message-level suite. */
-  cited: {
-    type: 'text',
-    text: 'The forecast for Kraków is 21 °C and clear [1], and the data policy says how it was gathered [2].',
-    state: 'done',
-  },
-} as const satisfies Record<'streaming' | 'done' | 'cited', TextUIPart>;
+} as const satisfies Record<'streaming' | 'done', TextUIPart>;
 
 export const reasoningParts = {
   streaming: {
@@ -171,7 +165,7 @@ export const customPart = {
   kind: 'forecast.badge',
 } as const satisfies CustomContentUIPart;
 
-/** A reasoning file; `FilePart` renders it like a `file` part, named by media type. */
+/** A reasoning file from the SDK's part union; kept as a validator fixture only. */
 export const reasoningFilePart = {
   type: 'reasoning-file',
   mediaType: 'image/png',

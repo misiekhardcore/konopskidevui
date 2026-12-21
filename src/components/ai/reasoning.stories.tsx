@@ -1,4 +1,5 @@
-import { expect, userEvent, within } from 'storybook/test';
+import * as React from 'react';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { reasoningParts } from '../../testing/ai-parts';
 import { Reasoning } from './reasoning';
@@ -51,6 +52,7 @@ const meta = preview.meta({
   },
   args: {
     part: reasoningParts.streaming,
+    onOpenChange: fn(),
   },
 });
 
@@ -58,12 +60,15 @@ const meta = preview.meta({
 export const Thinking = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
-  play: async ({ canvasElement }) => {
+  play: async ({ args, canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = canvas.getByRole('button', { name: /Thinking/ });
 
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getByText(/so I need the forecast/)).toBeInTheDocument();
+
+    await userEvent.click(trigger);
+    await expect(args.onOpenChange).toHaveBeenCalledWith(false);
   },
 });
 
@@ -91,6 +96,41 @@ export const UnknownDuration = meta.story({
 
     await expect(canvas.getByRole('button', { name: 'Thought' })).toBeInTheDocument();
     await expect(canvas.queryByText(/4\.2s/)).toBeNull();
+  },
+});
+
+/** The row reacts to the part settling: streaming opens it, then it folds to Thought. */
+export const Reactive = meta.story({
+  render: (args) => {
+    const [part, setPart] = React.useState(args.part);
+
+    return (
+      <div className="flex flex-col gap-3">
+        <Reasoning {...args} part={part} />
+        <button
+          type="button"
+          className="self-start text-sm underline"
+          onClick={() =>
+            setPart(part.state === 'streaming' ? reasoningParts.done : reasoningParts.streaming)
+          }
+        >
+          {part.state === 'streaming' ? 'Finish thinking' : 'Think again'}
+        </button>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByRole('button', { name: /Thinking/ })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Finish thinking' }));
+    await expect(canvas.getByRole('button', { name: 'Thought' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
   },
 });
 

@@ -5,6 +5,10 @@
  */
 @import 'tailwindcss';
 @import '../src/styles/globals.css';
+@import '../src/styles/streamdown.css';
+
+/* Streamdown carries its own utility classes; Tailwind has to scan them. */
+@source '../node_modules/streamdown/dist/*.js';
 
 /*
  * Storybook is the app shell for the preview iframe and the docs pages: it has

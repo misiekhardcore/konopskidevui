@@ -4,10 +4,11 @@ import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { reasoningParts, sourceParts, textParts, toolParts } from '../../testing/ai-parts';
-import { Message, MessageContent, MessageGroup } from '../ui/message';
-import { Sources } from './citations';
+import { MessageGroup } from '../ui/message';
+import { Message, MessageContent } from './message';
 import { Reasoning } from './reasoning';
 import { Response } from './response';
+import { Sources } from './sources';
 import { Tool } from './tool';
 
 import type { ToolPart } from './tool';
@@ -18,19 +19,16 @@ import type { ToolPart } from './tool';
  * rather than as a set of widgets that happen to share a screen.
  *
  * This suite asserts composition, not any module's internals: document order,
- * one layout owner, one numbering for the citations, focus that walks the
+ * one layout owner, the source list under the answer, focus that walks the
  * message once, and an approval that updates its card without disturbing the
  * answer around it.
  */
 
-/** The message's parts, exactly as the SDK hands them over. */
-const PARTS = [
-  reasoningParts.done,
-  toolParts['approval-requested'],
-  textParts.cited,
-  sourceParts.url,
-  sourceParts.document,
-] as const;
+/** The pages the app hands to the source list, as AI Elements recommends. */
+const SOURCES = [
+  { url: sourceParts.url.url, title: sourceParts.url.title },
+  { url: 'https://example.com/weather-data-policy', title: 'Weather data policy' },
+];
 
 /**
  * The app's job, done the way an app does it: hold the part, answer the SDK,
@@ -47,12 +45,12 @@ function AssistantMessage({ onApprove }: { onApprove?: (approval: { id: string }
 
   return (
     <MessageGroup>
-      <Message role="article" aria-label="Assistant message">
+      <Message from="assistant" role="article" aria-label="Assistant message">
         <MessageContent>
           <Reasoning part={reasoningParts.done} durationMs={4200} />
           <Tool part={part} open={open} onOpenChange={setOpen} onApprove={handleApprove} />
-          <Response part={textParts.cited} parts={PARTS} />
-          <Sources parts={PARTS} />
+          <Response part={textParts.done} />
+          <Sources sources={SOURCES} />
         </MessageContent>
       </Message>
     </MessageGroup>
@@ -103,34 +101,24 @@ describe('composed assistant transcript', () => {
     expect(reasoning).toHaveTextContent('Thought for 4.2s');
     expect(tool).toHaveTextContent('getWeather');
     expect(response).toHaveTextContent('The forecast for Kraków is 21 °C and clear');
-    expect(sources).toHaveTextContent('Sources');
+    expect(sources).toHaveTextContent('Used 2 sources');
   });
 
-  it('resolves the prose markers against the very list rendered beneath them', () => {
+  it('lists the message sources as links under the answer', () => {
     render(<AssistantMessage />);
 
     const article = message();
-    const response = article.querySelector('[data-slot="response"]');
+    const sources = within(article).getByRole('button', { name: 'Used 2 sources' });
 
-    if (!(response instanceof HTMLElement)) throw new Error('the message has no response');
+    expect(sources).toHaveAttribute('aria-expanded', 'true');
 
-    const citedPage = within(response).getByRole('link', { name: 'Kraków forecast, 1' });
-    const citedDocument = within(response).getByRole('note', { name: 'Weather data policy, 2' });
-    const list = within(article).getByRole('list', { name: 'Sources' });
-    const [pageSource, documentSource] = within(list).getAllByRole('listitem');
+    const links = within(article).getAllByRole('link');
 
-    // The marker answers the same source the list shows under the same number.
-    expect(within(pageSource).getByRole('link', { name: 'Kraków forecast, 1' })).toHaveAttribute(
-      'href',
-      'https://example.com/krakow-forecast',
-    );
-    expect(citedPage).toHaveAttribute('href', 'https://example.com/krakow-forecast');
-    expect(
-      within(documentSource).getByRole('note', { name: 'Weather data policy, 2' }),
-    ).toHaveTextContent('2');
-    expect(citedDocument).toHaveTextContent('2');
-    expect(pageSource).toHaveTextContent('Kraków forecast');
-    expect(documentSource).toHaveTextContent('weather-data-policy.pdf');
+    expect(links).toHaveLength(2);
+    expect(links[0]).toHaveAttribute('href', 'https://example.com/krakow-forecast');
+    expect(links[0]).toHaveAccessibleName(/Kraków forecast/);
+    expect(links[1]).toHaveAttribute('href', 'https://example.com/weather-data-policy');
+    expect(links[1]).toHaveAccessibleName(/Weather data policy/);
   });
 
   it('updates the approval card on approve without unmounting the answer around it', async () => {
@@ -141,10 +129,8 @@ describe('composed assistant transcript', () => {
     const article = message();
     const response = article.querySelector('[data-slot="response"]');
     const reasoning = article.querySelector('[data-slot="reasoning"]');
+    const sources = article.querySelector('[data-slot="sources"]');
     const paragraph = response?.querySelector('p');
-    const marker = within(response as HTMLElement).getByRole('link', {
-      name: 'Kraków forecast, 1',
-    });
 
     await userEvent.click(screen.getByRole('button', { name: 'Approve' }));
 
@@ -156,9 +142,7 @@ describe('composed assistant transcript', () => {
     // The decision reached the card; nothing around it was thrown away.
     expect(article.querySelector('[data-slot="response"]')).toBe(response);
     expect(response?.querySelector('p')).toBe(paragraph);
-    expect(within(response as HTMLElement).getByRole('link', { name: 'Kraków forecast, 1' })).toBe(
-      marker,
-    );
+    expect(article.querySelector('[data-slot="sources"]')).toBe(sources);
     expect(article.querySelector('[data-slot="reasoning"]')).toBe(reasoning);
   });
 
@@ -176,8 +160,8 @@ describe('composed assistant transcript', () => {
 
     // One live region announces the approval; the answer cannot talk over it.
     expect(within(article).getAllByRole('status')).toHaveLength(1);
-    // One source list, named once, is the message's only list.
-    expect(within(article).getAllByRole('list')).toHaveLength(1);
+    // One source list, with one link per source.
+    expect(within(article).getAllByRole('link')).toHaveLength(2);
   });
 
   it('walks the message once, in reading order, without collision', async () => {

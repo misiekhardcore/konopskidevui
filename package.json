@@ -81,6 +81,18 @@
         "default": "./dist/hooks/*.cjs"
       }
     },
+    "./components/ai/response": {
+      "import": {
+        "types": "./dist/components/ai/response.d.ts",
+        "default": "./dist/components/ai/response.js"
+      }
+    },
+    "./components/ai/chat": {
+      "import": {
+        "types": "./dist/components/ai/chat.d.ts",
+        "default": "./dist/components/ai/chat.js"
+      }
+    },
     "./components/video": {
       "import": {
         "types": "./dist/components/ui/video.d.ts",
@@ -100,6 +112,7 @@
       }
     },
     "./styles.css": "./dist/styles/globals.css",
+    "./streamdown.css": "./dist/styles/streamdown.css",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -116,9 +129,9 @@
     "test:stories": "vitest run --project=storybook",
     "test:coverage": "vitest run --coverage",
     "test:visual": "node --env-file-if-exists=.env node_modules/chromatic/dist/bin.cjs",
-    "verify:package": "publint && attw --pack . --profile node16 --exclude-entrypoints ./styles.css ./components/video ./lib/highlighter ./hooks/use-highlighted-code ./components/ai/file-part ./components/ai/response --include-entrypoints ./components/ai/chat-error ./components/ai/citations ./components/ai/data-part ./components/ai/message-actions ./components/ai/prompt-input ./components/ai/prompt-queue ./components/ai/reasoning ./components/ai/tool ./components/ai/tool-approval ./components/ai/typing-indicator",
+    "verify:package": "publint && attw --pack . --profile node16 --exclude-entrypoints ./styles.css ./streamdown.css ./components/video ./lib/highlighter ./hooks/use-highlighted-code ./components/ai/response ./components/ai/chat --include-entrypoints ./components/ai/chain-of-thought ./components/ai/chat-error ./components/ai/checkpoint ./components/ai/confirmation ./components/ai/context ./components/ai/file-tree ./components/ai/inline-citation ./components/ai/message ./components/ai/message-actions ./components/ai/model-selector ./components/ai/plan ./components/ai/prompt-input ./components/ai/prompt-queue ./components/ai/queue ./components/ai/reasoning ./components/ai/sources ./components/ai/stack-trace ./components/ai/subagent ./components/ai/suggestion ./components/ai/task ./components/ai/terminal ./components/ai/test-results ./components/ai/tool ./components/ai/typing-indicator",
     "verify": "pnpm lint && pnpm tsc && pnpm test && pnpm build && pnpm test:package && pnpm verify:package",
-    "style": "node scripts/apply-house-style.mjs && prettier --write \"src/components/ui/**/*.tsx\"",
+    "style": "node scripts/apply-house-style.mjs && prettier --write \"src/components/ui/**/*.tsx\" \"src/components/ai/**/*.tsx\"",
     "barrel": "node scripts/generate-barrel.mjs",
     "prepare": "husky",
     "test:package": "node scripts/test-package.mjs"
@@ -136,12 +149,11 @@
     "react": "19.0.0",
     "react-day-picker": "10.0.2",
     "react-dom": "19.0.0",
-    "react-markdown": "10.1.0",
     "react-resizable-panels": "4.15.0",
     "recharts": "3.8.0",
-    "remark-gfm": "4.0.1",
     "shiki": "4.5.0",
     "sonner": "2.0.8",
+    "streamdown": "2.8.3",
     "tailwindcss": "4.0.0",
     "vaul": "1.1.2"
   },
@@ -173,22 +185,19 @@
     "react-day-picker": {
       "optional": true
     },
-    "react-markdown": {
-      "optional": true
-    },
     "react-resizable-panels": {
       "optional": true
     },
     "recharts": {
       "optional": true
     },
-    "remark-gfm": {
-      "optional": true
-    },
     "shiki": {
       "optional": true
     },
     "sonner": {
+      "optional": true
+    },
+    "streamdown": {
       "optional": true
     },
     "tailwindcss": {
@@ -252,14 +261,13 @@
     "react": "19.3.1",
     "react-day-picker": "10.0.3",
     "react-dom": "19.3.1",
-    "react-markdown": "10.1.0",
     "react-resizable-panels": "4.27.5",
     "recharts": "3.11.3",
-    "remark-gfm": "4.0.1",
     "shadcn": "4.24.1",
     "shiki": "4.6.1",
     "sonner": "2.0.8",
     "storybook": "^11.1.0-alpha.2",
+    "streamdown": "2.8.3",
     "tailwindcss": "4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "8.76.0",

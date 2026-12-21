@@ -33,12 +33,10 @@
 
   /*
    * Always underlined: primary-on-body text is 2.04:1 against the surrounding
-   * copy, so colour alone cannot mark these as links (WCAG 1.4.1). A citation
-   * marker is a link too, but it is a chip in the sentence rather than prose, so
-   * the response leaves it to its own component.
+   * copy, so colour alone cannot mark these as links (WCAG 1.4.1).
    */
   .prose-article a,
-  .prose-response a:not([data-slot='citation-marker-trigger']) {
+  .prose-response a {
     @apply text-primary underline underline-offset-4;
   }
 
@@ -185,7 +183,7 @@
   }
 
   /* The link treatment above is shared; chat prose sets its links a little heavier. */
-  .prose-response a:not([data-slot='citation-marker-trigger']) {
+  .prose-response a {
     @apply font-medium;
   }
 

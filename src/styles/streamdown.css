@@ -1,0 +1,20 @@
+/*
+ * @konopskidev/ui — Streamdown stylesheet (opt-in)
+ * ================================================
+ *
+ * This file is the package's `"./streamdown.css"` export. It is separate from
+ * `"./styles.css"` because `streamdown` is an optional peer: an app that never
+ * uses `Response` or `Chat` must not need the package installed.
+ *
+ * An app that renders those components imports it after the library stylesheet:
+ *
+ *   @import 'tailwindcss';
+ *   @import '@konopskidev/ui/styles.css';
+ *   @import '@konopskidev/ui/streamdown.css';
+ *   @source '../node_modules/streamdown/dist/*.js';
+ *
+ * The stylesheet stays upstream: its animation keyframes are stamped by
+ * Streamdown through `data-sd-animate`, so they follow the installed version
+ * instead of being copied into this package.
+ */
+@import 'streamdown/styles.css';

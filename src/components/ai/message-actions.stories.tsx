@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { expect, fn, userEvent, within } from 'storybook/test';
 
 import { MessageActions } from './message-actions';
 
@@ -9,10 +10,16 @@ import preview from '#.storybook/preview';
 /** The app owns the speech, so the story harness owns the read-aloud flag. */
 function MessageActionsPlayground({ isReading, onReadAloud, ...args }: MessageActionsProps) {
   const [reading, setReading] = React.useState(isReading ?? false);
+  const [vote, setVote] = React.useState(args.feedback ?? null);
 
   return (
     <MessageActions
       {...args}
+      feedback={vote}
+      onFeedbackChange={(next) => {
+        setVote(next);
+        args.onFeedbackChange?.(next);
+      }}
       isReading={reading}
       onReadAloud={() => {
         setReading((on) => !on);
@@ -47,24 +54,34 @@ const meta = preview.meta({
     onReadAloud: { control: false, table: { category: 'Handlers' } },
     onRegenerate: { control: false, table: { category: 'Handlers' } },
     onBranch: { control: false, table: { category: 'Handlers' } },
+    branching: { control: 'boolean', table: { category: 'Props' } },
     onEdit: { control: false, table: { category: 'Handlers' } },
     className: { control: false, table: { category: 'Styling' } },
   },
-  args: {},
+  args: {
+    copyValue: 'The capital of Poland is Kraków.',
+    onCopy: fn(),
+    feedback: null,
+    onFeedbackChange: fn(),
+    isReading: false,
+    onReadAloud: fn(),
+    onRegenerate: fn(),
+    onBranch: fn(),
+    branching: false,
+    onEdit: fn(),
+  },
 });
 
 /** Every action wired at once, the row at its fullest. */
 export const Default = meta.story({
   parameters: { chromatic: { disableSnapshot: false } },
-  args: {
-    copyValue: 'The capital of Poland is Kraków.',
-    onCopy: () => {},
-    feedback: null,
-    onFeedbackChange: () => {},
-    onReadAloud: () => {},
-    onRegenerate: () => {},
-    onBranch: () => {},
-    onEdit: () => {},
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Branch conversation' }));
+    await expect(args.onBranch).toHaveBeenCalledOnce();
+    await userEvent.click(canvas.getByRole('button', { name: 'Helpful' }));
+    await expect(args.onFeedbackChange).toHaveBeenCalledWith('up');
   },
 });
 
@@ -72,9 +89,13 @@ export const Default = meta.story({
 export const Voted = meta.story({
   args: {
     copyValue: 'The capital of Poland is Kraków.',
-    onCopy: () => {},
+    onCopy: fn(),
     feedback: 'up',
-    onFeedbackChange: () => {},
+    onFeedbackChange: fn(),
+    onReadAloud: fn(),
+    onRegenerate: fn(),
+    onBranch: fn(),
+    onEdit: fn(),
   },
 });
 
@@ -82,7 +103,12 @@ export const Voted = meta.story({
 export const CopyOnly = meta.story({
   args: {
     copyValue: 'The capital of Poland is Kraków.',
-    onCopy: () => {},
+    onCopy: fn(),
+    onFeedbackChange: undefined,
+    onReadAloud: undefined,
+    onRegenerate: undefined,
+    onBranch: undefined,
+    onEdit: undefined,
   },
 });
 
@@ -90,8 +116,12 @@ export const CopyOnly = meta.story({
 export const ReadAloud = meta.story({
   args: {
     copyValue: 'The capital of Poland is Kraków.',
-    onCopy: () => {},
-    onReadAloud: () => {},
+    onCopy: fn(),
+    onFeedbackChange: undefined,
+    onReadAloud: fn(),
+    onRegenerate: undefined,
+    onBranch: undefined,
+    onEdit: undefined,
   },
 });
 
@@ -99,36 +129,66 @@ export const ReadAloud = meta.story({
 export const ReadingAloud = meta.story({
   args: {
     copyValue: 'The capital of Poland is Kraków.',
-    onCopy: () => {},
+    onCopy: fn(),
+    onFeedbackChange: undefined,
     isReading: true,
-    onReadAloud: () => {},
+    onReadAloud: fn(),
+    onRegenerate: undefined,
+    onBranch: undefined,
+    onEdit: undefined,
   },
 });
 
 /**
- * Read aloud wired to local state, so pressing the speaker starts and stops the
- * reading the way an app would. The story speaks nothing; the app owns the voice.
+ * Read aloud, feedback and branch wired to local state, so pressing them reacts
+ * the way an app would. The story speaks nothing; the app owns the voice.
  */
-export const ReadAloudInteractive = meta.story({
-  args: {
-    copyValue: 'The capital of Poland is Kraków.',
-    onCopy: () => {},
-    onReadAloud: () => {},
-  },
+export const Interactive = meta.story({
   render: (args) => <MessageActionsPlayground {...args} />,
+  play: async ({ args, canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Helpful' }));
+    await expect(canvas.getByRole('button', { name: 'Helpful' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(args.onFeedbackChange).toHaveBeenCalledWith('up');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Read aloud' }));
+    await expect(canvas.getByRole('button', { name: 'Stop reading aloud' })).toBeInTheDocument();
+    await expect(args.onReadAloud).toHaveBeenCalledOnce();
+  },
 });
 
 /** Regenerate and edit, for a message the reader can act on but not rate. */
 export const RegenerateAndEdit = meta.story({
   args: {
-    onRegenerate: () => {},
-    onEdit: () => {},
+    copyValue: undefined,
+    onCopy: undefined,
+    onFeedbackChange: undefined,
+    onReadAloud: undefined,
+    onRegenerate: fn(),
+    onBranch: undefined,
+    onEdit: fn(),
   },
 });
 
-/** Branch only, for a message a reader continues in a new conversation. */
+/** Branch only, disabled while the app is branching. */
 export const Branch = meta.story({
   args: {
-    onBranch: () => {},
+    copyValue: undefined,
+    onCopy: undefined,
+    onFeedbackChange: undefined,
+    onReadAloud: undefined,
+    onRegenerate: undefined,
+    onBranch: fn(),
+    branching: true,
+    onEdit: undefined,
+  },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(canvasElement).getByRole('button', { name: 'Branch conversation' }),
+    ).toBeDisabled();
   },
 });

@@ -47,6 +47,20 @@ describe('MessageActions', () => {
     expect(screen.queryByRole('button', { name: 'Helpful' })).toBeNull();
   });
 
+  it('translates the visible labels', () => {
+    render(
+      <MessageActions
+        copyValue="Hello"
+        onCopy={() => {}}
+        onRegenerate={() => {}}
+        labels={{ copy: 'Kopiuj', regenerate: 'Wygeneruj ponownie' }}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Kopiuj' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Wygeneruj ponownie' })).toBeInTheDocument();
+  });
+
   it('writes the message text when copy is pressed', async () => {
     const write = vi.fn();
 
@@ -227,6 +241,26 @@ describe('MessageActions', () => {
     expect(onBranch).toHaveBeenCalledTimes(1);
   });
 
+  it('disables the branch action while the app is branching', async () => {
+    const onBranch = vi.fn();
+
+    render(<MessageActions onBranch={onBranch} branching />);
+
+    const branch = screen.getByRole('button', { name: 'Branch conversation' });
+    expect(branch).toBeDisabled();
+
+    await userEvent.click(branch);
+    expect(onBranch).not.toHaveBeenCalled();
+  });
+
+  it('renders as a message footer', () => {
+    render(<MessageActions copyValue="The answer" onCopy={() => {}} />);
+
+    const row = document.querySelector('[data-slot="message-actions"]');
+
+    expect(row).toHaveClass('group-has-data-[variant=ghost]/message:px-0');
+  });
+
   it('shows a labelled tooltip for every icon-only action', async () => {
     render(
       <MessageActions
@@ -241,12 +275,12 @@ describe('MessageActions', () => {
     );
 
     const actions = [
-      ['Copy message', 'Copy to clipboard'],
+      ['Copy message', 'Copy message'],
       ['Helpful', 'Helpful'],
       ['Not helpful', 'Not helpful'],
       ['Read aloud', 'Read aloud'],
       ['Regenerate message', 'Regenerate message'],
-      ['Branch conversation', 'Branch conversation from here'],
+      ['Branch conversation', 'Branch conversation'],
       ['Edit message', 'Edit message'],
     ];
 

@@ -14,14 +14,38 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
-import { Button } from '../ui/button';
-import { Toggle } from '../ui/toggle';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '../ui/tooltip';
+import { MessageFooter } from '../ui/message';
+import { MessageAction } from './message';
 
 import type { ComponentProps } from 'react';
 
 /** The vote a reader can record on a message. */
 export type MessageFeedbackVote = 'up' | 'down';
+
+/** Every user-facing string, so the action row can be translated without a fork. */
+export type MessageActionsLabels = {
+  copy: string;
+  copied: string;
+  helpful: string;
+  notHelpful: string;
+  readAloud: string;
+  stopReading: string;
+  regenerate: string;
+  branch: string;
+  edit: string;
+};
+
+const DEFAULT_LABELS: MessageActionsLabels = {
+  copy: 'Copy message',
+  copied: 'Copied to clipboard',
+  helpful: 'Helpful',
+  notHelpful: 'Not helpful',
+  readAloud: 'Read aloud',
+  stopReading: 'Stop reading aloud',
+  regenerate: 'Regenerate message',
+  branch: 'Branch conversation',
+  edit: 'Edit message',
+};
 
 /** How long the copy control stays in its confirmed state. */
 const CONFIRMATION_MS = 2000;
@@ -66,10 +90,14 @@ export type MessageActionsProps = Omit<ComponentProps<'div'>, 'children' | 'onCo
   onRegenerate?: () => void | Promise<void>;
   /** Starts a new conversation from this message. The branch action is absent without it. */
   onBranch?: () => void | Promise<void>;
+  /** Disable the branch action while the app creates the branch. */
+  branching?: boolean;
   onEdit?: () => void | Promise<void>;
+  /** Override the strings shown, one at a time. */
+  labels?: Partial<MessageActionsLabels>;
 };
 
-export function MessageActions({
+function MessageActions({
   copyValue,
   onCopy,
   feedback,
@@ -78,10 +106,13 @@ export function MessageActions({
   onReadAloud,
   onRegenerate,
   onBranch,
+  branching = false,
   onEdit,
+  labels,
   className,
   ...props
 }: MessageActionsProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
   const [copied, setCopied] = useState(false);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -117,157 +148,94 @@ export function MessageActions({
   }
 
   return (
-    <TooltipProvider>
-      <div
-        data-slot="message-actions"
-        className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-2', className)}
-        {...props}
-      >
-        {copies && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                data-slot="message-copy"
-                data-copied={copied || undefined}
-                aria-label="Copy message"
-                variant="ghost"
-                size="icon-xs"
-                onClick={() => void handleCopy()}
-              >
-                {copied ? (
-                  <CheckIcon className="h-3.5 w-3.5" />
-                ) : (
-                  <CopyIcon className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Copy to clipboard</TooltipContent>
-          </Tooltip>
-        )}
-
-        {copies && (
+    <MessageFooter
+      data-slot="message-actions"
+      className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-1', className)}
+      {...props}
+    >
+      {copies && (
+        <>
+          <MessageAction
+            data-slot="message-copy"
+            data-copied={copied || undefined}
+            label={text.copy}
+            onClick={() => void handleCopy()}
+          >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+          </MessageAction>
           <span data-slot="message-copy-status" role="status" className="sr-only">
-            {copied ? 'Copied to clipboard' : ''}
+            {copied ? text.copied : ''}
           </span>
-        )}
+        </>
+      )}
 
-        {onFeedbackChange && (
-          // Two separate buttons fed by one vote: both read their pressed state
-          // from `feedback`, so they can never both be pressed and a new vote
-          // replaces the previous one.
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                data-slot="message-feedback-up"
-                pressed={feedback === 'up'}
-                aria-label="Helpful"
-                className="size-6 min-w-6 px-0"
-                onPressedChange={(pressed) => onFeedbackChange(pressed ? 'up' : null)}
-              >
-                <ThumbsUpIcon className="h-3.5 w-3.5" />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Helpful</TooltipContent>
-          </Tooltip>
-        )}
+      {onFeedbackChange && (
+        // Two separate buttons fed by one vote: both read their pressed state
+        // from `feedback`, so they can never both be pressed and a new vote
+        // replaces the previous one.
+        <MessageAction
+          data-slot="message-feedback-up"
+          label={text.helpful}
+          aria-pressed={feedback === 'up'}
+          onClick={() => onFeedbackChange(feedback === 'up' ? null : 'up')}
+        >
+          <ThumbsUpIcon className={feedback === 'up' ? 'fill-current' : undefined} />
+        </MessageAction>
+      )}
 
-        {onFeedbackChange && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Toggle
-                size="sm"
-                data-slot="message-feedback-down"
-                pressed={feedback === 'down'}
-                aria-label="Not helpful"
-                className="size-6 min-w-6 px-0"
-                onPressedChange={(pressed) => onFeedbackChange(pressed ? 'down' : null)}
-              >
-                <ThumbsDownIcon className="h-3.5 w-3.5" />
-              </Toggle>
-            </TooltipTrigger>
-            <TooltipContent>Not helpful</TooltipContent>
-          </Tooltip>
-        )}
+      {onFeedbackChange && (
+        <MessageAction
+          data-slot="message-feedback-down"
+          label={text.notHelpful}
+          aria-pressed={feedback === 'down'}
+          onClick={() => onFeedbackChange(feedback === 'down' ? null : 'down')}
+        >
+          <ThumbsDownIcon className={feedback === 'down' ? 'fill-current' : undefined} />
+        </MessageAction>
+      )}
 
-        {onReadAloud && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                data-slot="message-read-aloud"
-                data-read-aloud={isReading || undefined}
-                aria-label={isReading ? 'Stop reading aloud' : 'Read aloud'}
-                onClick={() => void onReadAloud()}
-              >
-                {isReading ? (
-                  <SquareIcon className="h-3.5 w-3.5" />
-                ) : (
-                  <Volume2Icon className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>{isReading ? 'Stop reading aloud' : 'Read aloud'}</TooltipContent>
-          </Tooltip>
-        )}
+      {onReadAloud && (
+        <MessageAction
+          data-slot="message-read-aloud"
+          data-read-aloud={isReading || undefined}
+          label={isReading ? text.stopReading : text.readAloud}
+          onClick={() => void onReadAloud()}
+        >
+          {isReading ? <SquareIcon /> : <Volume2Icon />}
+        </MessageAction>
+      )}
 
-        {onRegenerate && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                data-slot="message-regenerate"
-                aria-label="Regenerate message"
-                onClick={() => void onRegenerate()}
-              >
-                <RefreshCw className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Regenerate message</TooltipContent>
-          </Tooltip>
-        )}
+      {onRegenerate && (
+        <MessageAction
+          data-slot="message-regenerate"
+          label={text.regenerate}
+          onClick={() => void onRegenerate()}
+        >
+          <RefreshCw />
+        </MessageAction>
+      )}
 
-        {onBranch && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                data-slot="message-branch"
-                aria-label="Branch conversation"
-                onClick={() => void onBranch()}
-              >
-                <GitBranchIcon className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Branch conversation from here</TooltipContent>
-          </Tooltip>
-        )}
+      {onBranch && (
+        <MessageAction
+          data-slot="message-branch"
+          label={text.branch}
+          disabled={branching}
+          onClick={() => void onBranch()}
+        >
+          <GitBranchIcon />
+        </MessageAction>
+      )}
 
-        {onEdit && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                data-slot="message-edit"
-                aria-label="Edit message"
-                onClick={() => void onEdit()}
-              >
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>Edit message</TooltipContent>
-          </Tooltip>
-        )}
-      </div>
-    </TooltipProvider>
+      {onEdit && (
+        <MessageAction data-slot="message-edit" label={text.edit} onClick={() => void onEdit()}>
+          <Pencil />
+        </MessageAction>
+      )}
+    </MessageFooter>
   );
 }
+
+// Lets the AI message content keep this row under a user bubble instead of inside it.
+(MessageActions as typeof MessageActions & { __messageFooter?: boolean }).__messageFooter = true;
+
+export { MessageActions };

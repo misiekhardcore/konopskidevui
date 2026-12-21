@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 
+import { fill } from '../../lib/fill-template';
 import {
   Attachment,
   AttachmentAction,
@@ -24,8 +25,12 @@ import {
   AttachmentMedia,
   AttachmentTitle,
 } from '../ui/attachment';
-import { Button } from '../ui/button';
-import { Textarea } from '../ui/textarea';
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from '../ui/input-group';
 
 /** The chat status the composer reads: busy is `submitted` or `streaming`. */
 export type PromptInputStatus = 'ready' | 'submitted' | 'streaming' | 'error';
@@ -70,11 +75,33 @@ const DEFAULT_LABELS: PromptInputLabels = {
   stopReading: 'Stop reading responses aloud',
 };
 
-/** What the app receives on submit: plain text and the browser's own files. */
+/**
+ * What the app receives on submit: plain text and the files as a `FileList`,
+ * matching the `files` that AI SDK's `sendMessage({ text, files })` takes.
+ */
 export type PromptInputSubmission = {
   text: string;
-  files: File[];
+  files: FileList;
 };
+
+/** The chosen files as the `FileList` a file input or `sendMessage` expects. */
+function fileListOf(files: File[]): FileList {
+  if (files.length === 0 && typeof DataTransfer === 'function') {
+    return new DataTransfer().files;
+  }
+
+  if (typeof DataTransfer === 'function') {
+    const transfer = new DataTransfer();
+
+    for (const file of files) transfer.items.add(file);
+
+    return transfer.files;
+  }
+
+  // Environments without DataTransfer (jsdom in unit tests) cannot build a
+  // native FileList; the array still carries the same files for assertions.
+  return files as unknown as FileList;
+}
 
 /** How tall the textarea may grow before it scrolls, in pixels. */
 const DEFAULT_MAX_HEIGHT = 200;
@@ -104,11 +131,6 @@ function formatFileSize(bytes: number): string {
 /** `text/plain · 2.4 KB`, so two files of the same name still read differently. */
 function describeFile(file: File): string {
   return `${file.type || 'File'} · ${formatFileSize(file.size)}`;
-}
-
-/** An action's accessible name, with the file's name where the label asks for it. */
-function actionLabelOf(template: string, name: string): string {
-  return template.replace('{name}', name);
 }
 
 export type PromptInputProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'children'> & {
@@ -170,21 +192,21 @@ export type PromptInputProps = Omit<React.ComponentProps<'div'>, 'onSubmit' | 'c
 };
 
 /**
- * A chat composer: the draft is the app's state, Enter submits it and
- * Shift+Enter inserts a newline, and the send control becomes stop while the
- * answer streams. Opt-in `queue` mode keeps send beside stop while `submitted`
- * or `streaming`, so the app can queue a prompt through `onSubmit`. Files
- * chosen from the picker or pasted into the textarea are
- * previewed as attachments and handed back as browser files, so the app — not
- * this component — decides how they become SDK file parts. Opt-in speech
- * controls add a microphone that toggles the app's own dictation through
+ * A chat composer built on the input group: the draft is the app's state, Enter
+ * submits it and Shift+Enter inserts a newline, and the send control becomes
+ * stop while the answer streams. Opt-in `queue` mode keeps send beside stop
+ * while `submitted` or `streaming`, so the app can queue a prompt through
+ * `onSubmit`. Files chosen from the picker or pasted into the textarea sit in
+ * the input group as attachments and are handed back as browser files, so the
+ * app — not this component — decides how they become SDK file parts. Opt-in
+ * speech controls add a microphone that toggles the app's own dictation through
  * `listening`, and a speaker that toggles whether the app reads its responses
  * aloud; the composer records and speaks nothing itself. While listening, the
  * textarea is read-only, and an optional `hint` renders under the field,
- * linked to the textarea and microphone through `aria-describedby`. It renders a plain
- * container rather than a `<form>`, so it can sit inside the app's own form and
- * submit through `onSubmit`, never through a native form submission. The
- * textarea grows with its content up to a limit and then scrolls.
+ * linked to the textarea and microphone through `aria-describedby`. It renders
+ * a plain container rather than a `<form>`, so it can sit inside the app's own
+ * form and submit through `onSubmit`, never through a native form submission.
+ * The textarea grows with its content up to a limit and then scrolls.
  */
 function PromptInput({
   value,
@@ -282,7 +304,10 @@ function PromptInput({
   function submit() {
     if (!canSubmit) return;
 
-    onSubmit({ text: value.trim(), files: attachments.map(({ file }) => file) });
+    onSubmit({
+      text: value.trim(),
+      files: fileListOf(attachments.map(({ file }) => file)),
+    });
     clearAttachments();
   }
 
@@ -311,140 +336,148 @@ function PromptInput({
       className={cn('flex w-full min-w-0 flex-col gap-2', className)}
       {...props}
     >
-      {attachments.length > 0 && (
-        <AttachmentGroup role="group" aria-label={text.attachments}>
-          {attachments.map(({ id, file, url }) => {
-            const isImage = file.type.startsWith('image/');
+      <InputGroup>
+        {attachments.length > 0 && (
+          <InputGroupAddon align="block-start" className="flex-wrap">
+            <AttachmentGroup role="group" aria-label={text.attachments}>
+              {attachments.map(({ id, file, url }) => {
+                const isImage = file.type.startsWith('image/');
 
-            return (
-              <Attachment key={id} size="sm">
-                <AttachmentMedia variant={isImage ? 'image' : 'icon'}>
-                  {isImage ? <img src={url} alt="" /> : <FileIcon aria-hidden="true" />}
-                </AttachmentMedia>
-                <AttachmentContent>
-                  <AttachmentTitle>{file.name}</AttachmentTitle>
-                  <AttachmentDescription>{describeFile(file)}</AttachmentDescription>
-                </AttachmentContent>
-                <AttachmentActions>
-                  <AttachmentAction
-                    aria-label={actionLabelOf(text.remove, file.name)}
-                    onClick={() => removeAttachment(id)}
-                  >
-                    <XIcon aria-hidden="true" />
-                  </AttachmentAction>
-                </AttachmentActions>
-              </Attachment>
-            );
-          })}
-        </AttachmentGroup>
-      )}
+                return (
+                  <Attachment key={id} size="sm">
+                    <AttachmentMedia variant={isImage ? 'image' : 'icon'}>
+                      {isImage ? <img src={url} alt="" /> : <FileIcon aria-hidden="true" />}
+                    </AttachmentMedia>
+                    <AttachmentContent>
+                      <AttachmentTitle>{file.name}</AttachmentTitle>
+                      <AttachmentDescription>{describeFile(file)}</AttachmentDescription>
+                    </AttachmentContent>
+                    <AttachmentActions>
+                      <AttachmentAction
+                        aria-label={fill(text.remove, { name: file.name })}
+                        onClick={() => removeAttachment(id)}
+                      >
+                        <XIcon aria-hidden="true" />
+                      </AttachmentAction>
+                    </AttachmentActions>
+                  </Attachment>
+                );
+              })}
+            </AttachmentGroup>
+          </InputGroupAddon>
+        )}
 
-      <label htmlFor={inputId} className="sr-only">
-        {text.message}
-      </label>
-      <Textarea
-        ref={textareaRef}
-        id={inputId}
-        autoHeight
-        value={value}
-        readOnly={listening}
-        aria-describedby={describedBy}
-        onChange={(event) => onValueChange(event.target.value)}
-        onKeyDown={handleKeyDown}
-        onPaste={handlePaste}
-        style={{ maxHeight }}
-        className="min-h-20 resize-none overflow-y-auto"
-      />
+        <label htmlFor={inputId} className="sr-only">
+          {text.message}
+        </label>
+        <InputGroupTextarea
+          ref={textareaRef}
+          id={inputId}
+          autoHeight
+          value={value}
+          readOnly={listening}
+          aria-describedby={describedBy}
+          onChange={(event) => onValueChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+          style={{ maxHeight }}
+          className="min-h-20 overflow-y-auto"
+        />
 
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {allowAttachments && (
-            <>
-              <input
-                ref={pickerRef}
-                type="file"
-                multiple
-                tabIndex={-1}
-                aria-label={text.attach}
-                className="sr-only"
-                onChange={(event) => {
-                  addFiles([...(event.target.files ?? [])]);
-                  // The same file can be picked again after it was removed.
-                  event.target.value = '';
-                }}
-              />
-              <Button
+        <InputGroupAddon align="block-end" className="flex-wrap gap-2">
+          <div className="flex items-center gap-1">
+            {allowAttachments && (
+              <>
+                <input
+                  ref={pickerRef}
+                  type="file"
+                  multiple
+                  tabIndex={-1}
+                  aria-label={text.attach}
+                  className="sr-only"
+                  onChange={(event) => {
+                    addFiles([...(event.target.files ?? [])]);
+                    // The same file can be picked again after it was removed.
+                    event.target.value = '';
+                  }}
+                />
+                <InputGroupButton
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  data-slot="prompt-input-attach"
+                  aria-label={text.attach}
+                  onClick={() => pickerRef.current?.click()}
+                >
+                  <PaperclipIcon aria-hidden="true" />
+                </InputGroupButton>
+              </>
+            )}
+            {voiceInput && (
+              <InputGroupButton
                 type="button"
                 variant="ghost"
-                size="icon"
-                data-slot="prompt-input-attach"
-                aria-label={text.attach}
-                onClick={() => pickerRef.current?.click()}
+                size="icon-sm"
+                data-slot="prompt-input-voice"
+                aria-label={listening ? text.stopVoice : text.voice}
+                aria-pressed={listening}
+                aria-describedby={describedBy}
+                onClick={() => requestListening(!listening)}
               >
-                <PaperclipIcon aria-hidden="true" />
-              </Button>
-            </>
-          )}
-          {voiceInput && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              data-slot="prompt-input-voice"
-              aria-label={listening ? text.stopVoice : text.voice}
-              aria-pressed={listening}
-              aria-describedby={describedBy}
-              onClick={() => requestListening(!listening)}
-            >
-              {listening ? (
-                <MicAudioLinesIcon aria-hidden="true" />
-              ) : (
-                <MicIcon aria-hidden="true" />
-              )}
-            </Button>
-          )}
-          {onReadAloudChange && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              data-slot="prompt-input-read"
-              aria-label={readAloud ? text.stopReading : text.read}
-              aria-pressed={readAloud}
-              onClick={() => onReadAloudChange(!readAloud)}
-            >
-              {readAloud ? <Volume2Icon aria-hidden="true" /> : <VolumeXIcon aria-hidden="true" />}
-            </Button>
-          )}
-        </div>
+                {listening ? (
+                  <MicAudioLinesIcon aria-hidden="true" />
+                ) : (
+                  <MicIcon aria-hidden="true" />
+                )}
+              </InputGroupButton>
+            )}
+            {onReadAloudChange && (
+              <InputGroupButton
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                data-slot="prompt-input-read"
+                aria-label={readAloud ? text.stopReading : text.read}
+                aria-pressed={readAloud}
+                onClick={() => onReadAloudChange(!readAloud)}
+              >
+                {readAloud ? (
+                  <Volume2Icon aria-hidden="true" />
+                ) : (
+                  <VolumeXIcon aria-hidden="true" />
+                )}
+              </InputGroupButton>
+            )}
+          </div>
 
-        <div className="flex items-center gap-2">
-          {(streaming || queueing) && (
-            <Button
-              type="button"
-              variant="destructive"
-              size="icon"
-              data-slot="prompt-input-stop"
-              aria-label={text.stop}
-              onClick={onStop}
-            >
-              <SquareIcon aria-hidden="true" />
-            </Button>
-          )}
-          {(!streaming || queueing) && (
-            <Button
-              type="button"
-              size="icon"
-              data-slot="prompt-input-send"
-              aria-label={queueing ? text.queue : text.send}
-              onClick={submit}
-              disabled={!canSubmit}
-            >
-              <SendIcon aria-hidden="true" />
-            </Button>
-          )}
-        </div>
-      </div>
+          <div className="ml-auto flex items-center gap-1">
+            {(streaming || queueing) && (
+              <InputGroupButton
+                type="button"
+                variant="destructive"
+                size="icon-sm"
+                data-slot="prompt-input-stop"
+                aria-label={text.stop}
+                onClick={onStop}
+              >
+                <SquareIcon aria-hidden="true" />
+              </InputGroupButton>
+            )}
+            {(!streaming || queueing) && (
+              <InputGroupButton
+                type="button"
+                size="icon-sm"
+                data-slot="prompt-input-send"
+                aria-label={queueing ? text.queue : text.send}
+                onClick={submit}
+                disabled={!canSubmit}
+              >
+                <SendIcon aria-hidden="true" />
+              </InputGroupButton>
+            )}
+          </div>
+        </InputGroupAddon>
+      </InputGroup>
 
       {hint && (
         <p id={hintId} data-slot="prompt-input-hint" className="text-sm text-muted-foreground">

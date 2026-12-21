@@ -30,6 +30,15 @@ function readableValue(this: unknown, _key: string, value: unknown, ancestors: u
  * show an AI part's data share this formatter, so a part never takes the
  * message down over a BigInt or a cycle.
  */
+/** A payload as JSON text, or `null` when there is nothing to show. */
+export function jsonText(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+
+  const text = formatPayload(value);
+
+  return !text || text === '{}' ? null : text;
+}
+
 export function formatPayload(value: unknown): string | undefined {
   const ancestors: unknown[] = [];
 

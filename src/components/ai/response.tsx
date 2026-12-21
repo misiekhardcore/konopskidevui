@@ -2,10 +2,8 @@
 
 import { cn } from 'cn';
 import * as React from 'react';
-import Markdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import { Streamdown } from 'streamdown';
 
-import { getCitations } from '../../lib/citations';
 import {
   CodeBlock,
   CodeBlockActions,
@@ -14,48 +12,22 @@ import {
   CodeBlockHeader,
   CodeBlockTitle,
 } from '../ui/code-block';
-import { CitationMarker } from './citations';
 
-import type { Citation, SourceInputPart } from '../../lib/citations';
-import type { CitationRender, DocumentHref } from './citations';
 import type { TextUIPart } from 'ai';
-import type { Components } from 'react-markdown';
+import type { Components } from 'streamdown';
 
 /** The SDK's text part, as `useChat` hands it over. */
 export type ResponsePart = TextUIPart;
 
-/** One marker the prose contains, resolved to the source it points at. */
-export type CitationMatch = {
-  /** Where the marker starts in the text node being scanned. */
-  start: number;
-  /** Where it ends; the half-open slice the citation replaces. */
-  end: number;
-  citation: Citation;
-};
-
-/**
- * How a provider's markers are found in a text node.
- *
- * The default understands `[n]`; a provider with its own syntax passes one of
- * these instead of forking the component.
- */
-export type CitationResolver = (
-  text: string,
-  citations: readonly Citation[],
-) => readonly CitationMatch[];
-
 // `part` is also a DOM attribute, so it has to leave the forwarded props or the
 // element's `part?: string` would be intersected into the text part.
-export type ResponseProps = Omit<React.ComponentProps<'div'>, 'children' | 'part'> & {
+export type ResponseProps = Omit<
+  React.ComponentProps<'div'>,
+  'children' | 'part' | 'dir' | 'onAnimationStart' | 'onAnimationEnd'
+> & {
   part: ResponsePart;
-  /** The message's parts: the markers inside the prose resolve against its sources. */
-  parts?: readonly SourceInputPart[];
-  /** How to find the markers; the documented `[n]` syntax when omitted. */
-  resolveCitation?: CitationResolver;
-  /** Replace the marker's whole rendering; the same override the sources list takes. */
-  renderMarker?: CitationRender;
-  /** Where the app serves a document, so its markers become downloads. */
-  documentHref?: DocumentHref;
+  /** Text direction; `auto` detects it per block. */
+  dir?: 'auto' | 'ltr' | 'rtl';
 };
 
 /** The little of the markdown tree this module reads. */
@@ -65,23 +37,7 @@ type MarkdownNode = {
   tagName?: string;
   properties?: Record<string, unknown>;
   children?: MarkdownNode[];
-  data?: unknown;
-  position?: {
-    start: { offset?: number };
-    end: { offset?: number };
-  };
 };
-
-/** An inline fragment that may not hold blocks, so raw text can be appended to it. */
-const INLINE_CONTAINERS = new Set([
-  'paragraph',
-  'heading',
-  'tableCell',
-  'emphasis',
-  'strong',
-  'link',
-  'delete',
-]);
 
 /** A node's text, however deeply nested: a fence's code is a text node inside it. */
 function textOf(node: MarkdownNode | undefined): string {
@@ -110,212 +66,6 @@ function languageOf(node: MarkdownNode | undefined): string | null {
 }
 
 /**
- * True when the character at `index` is inside a code span on the line that
- * starts at `lineStart`. A matched backtick run opens and closes one; an
- * unmatched run is literal text and opens nothing.
- */
-function insideCodeSpan(text: string, lineStart: number, index: number): boolean {
-  let open = 0;
-
-  for (let cursor = lineStart; cursor < index; cursor += 1) {
-    if (text[cursor] !== '`') continue;
-
-    let run = 0;
-
-    while (text[cursor] === '`') {
-      run += 1;
-      cursor += 1;
-    }
-
-    if (open === 0) open = run;
-    else if (open === run) open = 0;
-  }
-
-  return open !== 0;
-}
-
-/** True when `index` sits inside a fenced block that has not been closed yet. */
-function insideFence(text: string, index: number): boolean {
-  let fence: string | null = null;
-
-  for (const line of text.slice(0, index).split('\n')) {
-    const marker = /^\s*(`{3,}|~{3,})/.exec(line)?.[1];
-
-    if (!marker) continue;
-
-    if (!fence) fence = marker[0];
-    else if (marker[0] === fence) fence = null;
-  }
-
-  return fence !== null;
-}
-
-/**
- * The trailing inline link the stream has not finished typing.
- *
- * Markdown closes an unclosed destination at the end of the input, so a provider
- * that is halfway through `[text](https://…` would flash a link to a URL it has
- * not finished producing — and GFM would autolink the bare URL inside it. An
- * image link is the same shape, and a candidate inside a fence or a code span is
- * left alone.
- */
-const INCOMPLETE_LINK = /!?\[[^\]\n]*\]\([^)\n]*\s*$/;
-
-type LiteralTail = { start: number; value: string };
-
-/** The flag the literal tail carries, so the marker pass does not scan inside it. */
-function isLiteral(node: MarkdownNode): boolean {
-  return Boolean((node.data as { literal?: unknown } | undefined)?.literal);
-}
-
-function incompleteLinkOf(text: string): LiteralTail | null {
-  const match = INCOMPLETE_LINK.exec(text);
-
-  if (!match) return null;
-
-  const bracket = match[0].indexOf('[') + match.index;
-
-  if (insideFence(text, bracket)) return null;
-  if (insideCodeSpan(text, text.lastIndexOf('\n', bracket) + 1, bracket)) return null;
-
-  return { start: match.index, value: match[0] };
-}
-
-/** The documented marker syntax: one-based, in the citation list's own numbering. */
-const resolveMarkers: CitationResolver = (text, citations) => {
-  const byMarker = new Map(citations.map((citation) => [citation.marker, citation]));
-  const matches: CitationMatch[] = [];
-
-  for (const match of text.matchAll(/\[(\d+)\]/g)) {
-    const citation = byMarker.get(Number(match[1]));
-
-    if (citation) {
-      matches.push({ start: match.index, end: match.index + match[0].length, citation });
-    }
-  }
-
-  return matches;
-};
-
-/**
- * Turns each resolved marker into its own node, before the tree reaches React.
- *
- * Only a marker the resolver answers for is replaced: an unresolved marker, a
- * half-typed one and a malformed one stay the characters the model produced,
- * and the next render upgrades one whose source has arrived. A link's label and
- * a code block are never scanned, so a citation cannot nest inside a link and a
- * fence's example syntax stays example syntax.
- */
-function remarkCitations({
-  citations,
-  resolve,
-}: {
-  citations: readonly Citation[];
-  resolve: CitationResolver;
-}) {
-  const scan = (node: MarkdownNode) => {
-    if (!node.children || node.type === 'link' || node.type === 'linkReference') return;
-
-    const next: MarkdownNode[] = [];
-
-    for (const child of node.children) {
-      if (child.type !== 'text' || !child.value || isLiteral(child)) {
-        scan(child);
-        next.push(child);
-        continue;
-      }
-
-      let cursor = 0;
-
-      for (const match of resolve(child.value, citations)) {
-        const { start, end, citation } = match;
-
-        if (start < cursor || end <= start || end > child.value.length) continue;
-
-        if (start > cursor) next.push({ type: 'text', value: child.value.slice(cursor, start) });
-
-        next.push({
-          type: 'citation',
-          data: { hName: 'span', hProperties: { 'data-citation': citation.sourceId } },
-          children: [{ type: 'text', value: child.value.slice(start, end) }],
-        });
-
-        cursor = end;
-      }
-
-      if (cursor === 0) {
-        next.push(child);
-      } else if (cursor < child.value.length) {
-        next.push({ type: 'text', value: child.value.slice(cursor) });
-      }
-    }
-
-    node.children = next;
-  };
-
-  return (tree: MarkdownNode) => scan(tree);
-}
-
-/** The deepest last node that may hold inline content, for the literal tail. */
-function inlineContainerAt(node: MarkdownNode): MarkdownNode | null {
-  if (INLINE_CONTAINERS.has(node.type ?? '')) return node;
-
-  const last = node.children?.[node.children.length - 1];
-
-  return last ? inlineContainerAt(last) : null;
-}
-
-/**
- * Replaces the trailing half-typed link with the exact characters the model
- * produced, after the parser has run.
- *
- * The parser cannot be told to leave it alone — it closes the destination at the
- * end of the input and autolinks the URL inside it — so the tree is cut at the
- * fragment's first character and that fragment is appended back as one text
- * node, which no later pass will parse.
- */
-function remarkLiteralTail(tail: LiteralTail) {
-  return (tree: MarkdownNode) => {
-    const cut = (node: MarkdownNode) => {
-      if (!node.children) return;
-
-      const kept: MarkdownNode[] = [];
-
-      for (const child of node.children) {
-        const start = child.position?.start.offset;
-        const end = child.position?.end.offset;
-
-        if (start === undefined || end === undefined || end <= tail.start) {
-          kept.push(child);
-        } else if (start >= tail.start) {
-          continue;
-        } else if (child.type === 'text' && child.value !== undefined) {
-          kept.push({ ...child, value: child.value.slice(0, tail.start - start) });
-        } else {
-          cut(child);
-          kept.push(child);
-        }
-      }
-
-      node.children = kept;
-    };
-
-    cut(tree);
-
-    const last = tree.children?.[tree.children.length - 1];
-    const container =
-      last && (last.position?.end.offset ?? 0) > tail.start ? inlineContainerAt(last) : null;
-
-    // The fragment began a block of its own: it keeps a block of its own.
-    // The `literal` flag keeps the marker pass from parsing inside it.
-    const literal = { type: 'text', value: tail.value, data: { literal: true } };
-
-    if (container) container.children?.push(literal);
-    else tree.children?.push({ type: 'paragraph', children: [literal] });
-  };
-}
-
-/**
  * A fenced block is the library's code block chrome, never a bare `<pre>`.
  *
  * The chrome is markup only: the language is a title and the copy button takes
@@ -339,35 +89,58 @@ function MarkdownPre({ node }: { node?: MarkdownNode; children?: React.ReactNode
   );
 }
 
-/** What a marker needs from the response to render itself. */
-const CitationContext = React.createContext<{
-  citations: readonly Citation[];
-  renderMarker?: CitationRender;
-  documentHref?: DocumentHref;
-}>({ citations: [] });
-
-/** The marker node the citation pass inserts; every other span is left alone. */
-function MarkdownSpan({
-  node,
+/** Streamdown renders strong as a span; the house prose styles target `<strong>`. */
+const MarkdownStrong = ({
   children,
+  node,
   ...props
-}: Omit<React.ComponentProps<'span'>, 'children'> & {
-  children?: React.ReactNode;
-  node?: MarkdownNode;
-}) {
-  const sourceId = node?.properties?.['data-citation'];
-  const { citations, renderMarker, documentHref } = React.useContext(CitationContext);
-  const citation =
-    typeof sourceId === 'string'
-      ? citations.find((candidate) => candidate.sourceId === sourceId)
-      : undefined;
+}: React.ComponentProps<'strong'> & { node?: MarkdownNode }) => {
+  // `node` is Streamdown's markdown node, not a DOM attribute, so it must not
+  // reach the element.
+  void node;
 
-  if (citation) {
-    return <CitationMarker citation={citation} render={renderMarker} documentHref={documentHref} />;
+  return <strong {...props}>{children}</strong>;
+};
+
+/**
+ * Streamdown's default components carry Tailwind utility classes on headings,
+ * lists, tables and other blocks. Tailwind's utilities layer outranks the house
+ * `prose-response` component layer, so those defaults would override the house
+ * prose styles. Rendering plain elements removes those utilities at the source;
+ * the house prose styles then style the markdown as intended.
+ */
+function markdownElement<Tag extends keyof React.JSX.IntrinsicElements>(tag: Tag) {
+  function MarkdownElement({
+    node,
+    ...props
+  }: React.ComponentProps<Tag> & { node?: MarkdownNode }) {
+    void node;
+
+    return React.createElement(tag, props);
   }
 
-  return <span {...props}>{children}</span>;
+  return MarkdownElement;
 }
+
+const MarkdownH1 = markdownElement('h1');
+const MarkdownH2 = markdownElement('h2');
+const MarkdownH3 = markdownElement('h3');
+const MarkdownH4 = markdownElement('h4');
+const MarkdownH5 = markdownElement('h5');
+const MarkdownH6 = markdownElement('h6');
+const MarkdownUl = markdownElement('ul');
+const MarkdownOl = markdownElement('ol');
+const MarkdownLi = markdownElement('li');
+const MarkdownTable = markdownElement('table');
+const MarkdownThead = markdownElement('thead');
+const MarkdownTbody = markdownElement('tbody');
+const MarkdownTr = markdownElement('tr');
+const MarkdownTh = markdownElement('th');
+const MarkdownTd = markdownElement('td');
+const MarkdownBlockquote = markdownElement('blockquote');
+const MarkdownHr = markdownElement('hr');
+const MarkdownCode = markdownElement('code');
+const MarkdownImg = markdownElement('img');
 
 /**
  * Module scope on purpose: a fresh component function on every chunk would be a
@@ -376,50 +149,52 @@ function MarkdownSpan({
  */
 const COMPONENTS: Components = {
   pre: MarkdownPre,
-  span: MarkdownSpan,
+  strong: MarkdownStrong,
+  h1: MarkdownH1,
+  h2: MarkdownH2,
+  h3: MarkdownH3,
+  h4: MarkdownH4,
+  h5: MarkdownH5,
+  h6: MarkdownH6,
+  ul: MarkdownUl,
+  ol: MarkdownOl,
+  li: MarkdownLi,
+  table: MarkdownTable,
+  thead: MarkdownThead,
+  tbody: MarkdownTbody,
+  tr: MarkdownTr,
+  th: MarkdownTh,
+  td: MarkdownTd,
+  blockquote: MarkdownBlockquote,
+  hr: MarkdownHr,
+  code: MarkdownCode,
+  img: MarkdownImg,
 };
 
 /**
  * The model's answer, as GFM markdown.
  *
- * A `text` part arrives in chunks, so the renderer has to survive each one: the
- * tree keeps its block identity while text is appended, and the citation markers
- * in the prose resolve against the message's source parts.
+ * Streamdown heals incomplete markdown while the part streams and splits the
+ * text into memoized blocks so finished blocks keep their DOM. Citations are
+ * the app's choice: it places `InlineCitation` chips where the prose cites a
+ * page, as AI Elements recommends.
  */
-function Response({
-  part,
-  parts = [],
-  resolveCitation = resolveMarkers,
-  renderMarker,
-  documentHref,
-  className,
-  ...props
-}: ResponseProps) {
+function Response({ part, className, ...props }: ResponseProps) {
   if (part.text.trim().length === 0) return null;
 
-  const citations = getCitations(parts);
-  const tail = incompleteLinkOf(part.text);
-  const plugins: NonNullable<React.ComponentProps<typeof Markdown>['remarkPlugins']> = [remarkGfm];
-
-  // The literal tail runs before the marker pass, so a half-typed link can never
-  // have a marker resolved inside it.
-  if (tail) plugins.push([remarkLiteralTail, tail]);
-
-  plugins.push([remarkCitations, { citations, resolve: resolveCitation }]);
-
   return (
-    <div
+    <Streamdown
       data-slot="response"
       data-state={part.state}
-      className={cn('prose-response flex min-w-0 flex-col gap-3', className)}
+      className={cn('prose-response flex min-w-0 flex-col gap-3 space-y-0', className)}
+      components={COMPONENTS}
+      controls={false}
+      lineNumbers={false}
+      linkSafety={{ enabled: false }}
       {...props}
     >
-      <CitationContext.Provider value={{ citations, renderMarker, documentHref }}>
-        <Markdown remarkPlugins={plugins} components={COMPONENTS}>
-          {part.text}
-        </Markdown>
-      </CitationContext.Provider>
-    </div>
+      {part.text}
+    </Streamdown>
   );
 }
 
