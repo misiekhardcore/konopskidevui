@@ -28,6 +28,7 @@ These cover the AI component family: what it is, what it may depend on, what it 
 | [0019](0019-ai-elements-citations.md)     | Citations follow AI Elements: host chip and source list             | Accepted                              |
 | [0020](0020-ai-elements-review.md)        | Review: drop data/file parts, merge tool approval, AI SDK input     | Accepted                              |
 | [0021](0021-runtime-ai-helpers.md)        | AI components use the SDK's runtime helpers                         | Accepted                              |
+| [0022](0022-streamdown-source.md)         | `streamdown.css` registers Streamdown as a Tailwind source          | Accepted                              |
 
 ## Verification that gated the release
 

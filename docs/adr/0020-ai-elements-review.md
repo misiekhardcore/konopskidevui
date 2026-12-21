@@ -1,7 +1,7 @@
 # 0020 — AI Elements review refinements
 
 Date: 2026-12-20
-Status: Accepted
+Status: Accepted, amended by [0022](0022-streamdown-source.md)
 
 ## Context
 

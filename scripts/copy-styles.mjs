@@ -9,12 +9,15 @@
  * siblings by relative path (`./tokens.css`, `./prose.css`, …), so a lone copy
  * would resolve to nothing.
  *
- * The `@source` block is appended to the **copy** only. Tailwind resolves
+ * The `@source` blocks are appended to the **copies** only. Tailwind resolves
  * `@source` against the file that declares it, so inside `dist/styles` these
  * paths point at the package's own `dist` — a consumer no longer has to know
  * where the package lives in `node_modules`, and the registration cannot drift
  * from the build. Keeping it out of `src/styles` matters because Storybook
  * compiles that file directly, from a checkout where `dist` may not exist.
+ *
+ * `streamdown.css` gets its own block for the optional Streamdown peer, whose
+ * files live next to this package in `node_modules`.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,6 +38,24 @@ const SOURCE_REGISTRATION = `
 @source '../hooks';
 `;
 
+const STREAMDOWN_SOURCE_REGISTRATION = `
+/*
+ * Register Streamdown's own modules as Tailwind sources.
+ *
+ * Streamdown is an optional peer, linked next to this package in node_modules.
+ * The relative path resolves from a consumer's install, so an app that imports
+ * \`@konopskidev/ui/streamdown.css\` does not add its own \`@source\` line.
+ * Streamdown's stylesheet only carries its keyframes; its utilities are class
+ * names in the installed dist modules.
+ */
+@source '../../../../streamdown/dist/*.js';
+`;
+
+const APPENDED_SOURCES = {
+  'globals.css': SOURCE_REGISTRATION,
+  'streamdown.css': STREAMDOWN_SOURCE_REGISTRATION,
+};
+
 export function copyStyles() {
   fs.rmSync(target, { recursive: true, force: true });
   fs.mkdirSync(target, { recursive: true });
@@ -43,7 +64,7 @@ export function copyStyles() {
 
   for (const file of files) {
     const contents = fs.readFileSync(path.join(source, file), 'utf8');
-    const output = file === 'globals.css' ? contents + SOURCE_REGISTRATION : contents;
+    const output = contents + (APPENDED_SOURCES[file] ?? '');
 
     fs.writeFileSync(path.join(target, file), output);
   }

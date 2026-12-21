@@ -94,6 +94,15 @@ function checkStyles() {
     errors.push('dist/styles/globals.css: missing the package @source registration');
   }
 
+  const streamdown = path.join(dist, 'styles', 'streamdown.css');
+
+  if (
+    fs.existsSync(streamdown) &&
+    !fs.readFileSync(streamdown, 'utf8').includes("@source '../../../../streamdown/dist/*.js'")
+  ) {
+    errors.push('dist/styles/streamdown.css: missing the Streamdown @source registration');
+  }
+
   for (const file of fs.readdirSync(path.join(root, 'src', 'styles'))) {
     if (!file.endsWith('.css')) continue;
     if (!fs.existsSync(path.join(dist, 'styles', file))) {

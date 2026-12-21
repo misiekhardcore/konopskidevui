@@ -81,14 +81,13 @@ failed silently: every component rendered unstyled with no error in the build or
 One exception: `components/ai/response` (and `chat`, which renders it) is built on Streamdown.
 Streamdown's stylesheet is an opt-in export, `@konopskidev/ui/streamdown.css`, which imports
 `streamdown/styles.css`; it is not part of `@konopskidev/ui/styles.css`, because `streamdown` is an
-optional peer. An app that uses those components imports it after the library stylesheet and adds
-`@source "../node_modules/streamdown/dist/*.js";` after the Tailwind import:
+optional peer. An app that uses those components imports it after the library stylesheet; the
+published export registers Streamdown's installed modules as a Tailwind source itself:
 
 ```css
 @import 'tailwindcss';
 @import '@konopskidev/ui/styles.css';
 @import '@konopskidev/ui/streamdown.css';
-@source '../node_modules/streamdown/dist/*.js';
 ```
 
 Dark mode is the `.dark` class on `<html>`, which is where `ThemeProvider` writes it. A `.dark` on a
@@ -342,12 +341,11 @@ list, so it can be mounted under every message. `labels` translates the count an
 
 `Response` renders a `text` part as GFM with Streamdown, which heals incomplete markdown while the
 part streams and splits it into memoized blocks. Its stylesheet is the opt-in
-`@konopskidev/ui/streamdown.css` export, which imports `streamdown/styles.css`; an app imports it
-after `@konopskidev/ui/styles.css`. Streamdown's own Tailwind utility classes still need scanning:
-an app (and Storybook) must add `@source "../node_modules/streamdown/dist/*.js";` after the
-Tailwind import. `Response` renders plain house elements for headings, lists, tables, quotes,
-rules, inline code and images, so Streamdown's default utilities on those blocks do not override
-the house `prose-response` styles.
+`@konopskidev/ui/streamdown.css` export, which imports `streamdown/styles.css` and registers
+Streamdown's installed modules as a Tailwind source; an app imports it after
+`@konopskidev/ui/styles.css` and adds no `@source` line. `Response` renders plain house elements
+for headings, lists, tables, quotes, rules, inline code and images, so Streamdown's default
+utilities on those blocks do not override the house `prose-response` styles.
 
 ```tsx
 import { Response } from '@konopskidev/ui/components/ai/response';

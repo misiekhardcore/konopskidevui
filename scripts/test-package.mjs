@@ -11,10 +11,10 @@
  *   3. The barrel resolves with **only** the core dependencies installed. The
  *      heavy peers are deliberately absent, so a stray re-export of `chart` or
  *      `drawer` fails here instead of in a consumer's install.
- *   4. A Tailwind build that imports nothing but `@konopskidev/ui/styles.css`
- *      emits the components' utilities — the `@source` line inside the published
- *      stylesheet. It used to need a consumer-side path, and getting that path
- *      wrong failed silently.
+ *   4. A Tailwind build that imports only the package stylesheets emits the
+ *      components' utilities and Streamdown's utilities — the `@source` lines
+ *      inside the published stylesheets. It used to need consumer-side paths,
+ *      and getting those paths wrong failed silently.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -73,6 +73,9 @@ function install() {
     fs.mkdirSync(path.dirname(to), { recursive: true });
     fs.symlinkSync(from, to, 'dir');
   }
+
+  const streamdown = path.join(consumer, 'node_modules', 'streamdown');
+  fs.symlinkSync(fs.realpathSync(path.join(repo, 'node_modules', 'streamdown')), streamdown, 'dir');
 }
 
 function run(file) {
@@ -152,8 +155,11 @@ console.log('cjs: require resolves without a transform');
 async function checkTailwind() {
   const entry = path.join(consumer, 'app.css');
 
-  // No `@source`: the published stylesheet registers the package's own modules.
-  fs.writeFileSync(entry, `@import 'tailwindcss';\n@import '@konopskidev/ui/styles.css';\n`);
+  // No `@source`: the published stylesheets register their own modules.
+  fs.writeFileSync(
+    entry,
+    `@import 'tailwindcss';\n@import '@konopskidev/ui/styles.css';\n@import '@konopskidev/ui/streamdown.css';\n`,
+  );
 
   await build({
     root: consumer,
@@ -176,7 +182,7 @@ async function checkTailwind() {
   const css = fs.readFileSync(path.join(consumer, 'css-out', 'assets', cssFile), 'utf8');
 
   // Used only by the components, never by this repository's own test stylesheet.
-  const expected = ['z-\\[var\\(--z-index-modal\\)\\]', 'data-slot', 'rounded-sm'];
+  const expected = ['z-\\[var\\(--z-index-modal\\)\\]', 'data-slot', 'rounded-sm', 'h-\\[46px\\]'];
 
   for (const needle of expected) {
     if (!css.includes(needle)) {
@@ -184,7 +190,9 @@ async function checkTailwind() {
     }
   }
 
-  console.log('tailwind: consumer build picks up the components without its own @source');
+  console.log(
+    'tailwind: consumer build picks up the components and Streamdown without its own @source',
+  );
 }
 
 install();

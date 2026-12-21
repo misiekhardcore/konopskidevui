@@ -11,7 +11,9 @@
  *   @import 'tailwindcss';
  *   @import '@konopskidev/ui/styles.css';
  *   @import '@konopskidev/ui/streamdown.css';
- *   @source '../node_modules/streamdown/dist/*.js';
+ *
+ * The published copy registers Streamdown's installed modules as a Tailwind
+ * source, so the app does not add an `@source` line.
  *
  * The stylesheet stays upstream: its animation keyframes are stamped by
  * Streamdown through `data-sd-animate`, so they follow the installed version
