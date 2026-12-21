@@ -91,6 +91,8 @@ function Audio({ title, src, labels, className }: AudioProps) {
     setMuted(element.muted);
   };
 
+  const volumeLabel = muted ? text.unmute : text.mute;
+  const playLabel = playing ? text.pause : text.play;
   return (
     <div
       data-slot="audio"
@@ -116,12 +118,7 @@ function Audio({ title, src, labels, className }: AudioProps) {
         onDurationChange={(event) => setDuration(event.currentTarget.duration)}
         onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
       />
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={playing ? text.pause : text.play}
-        onClick={togglePlayback}
-      >
+      <Button variant="ghost" size="icon-sm" aria-label={playLabel} onClick={togglePlayback}>
         {playing ? <PauseIcon aria-hidden="true" /> : <PlayIcon aria-hidden="true" />}
       </Button>
       {/* The slider's own track is the same muted tone as the bar, so the
@@ -134,17 +131,12 @@ function Audio({ title, src, labels, className }: AudioProps) {
         value={[Math.min(position, duration || 1)]}
         onValueChange={seek}
         disabled={duration === 0}
-        className="flex-1 [&_[data-slot=slider-track]]:bg-border"
+        className="flex-1 **:data-[slot=slider-track]:bg-border"
       />
       <span data-slot="audio-clock" className="px-1 text-xs text-muted-foreground tabular-nums">
         {clockOf(position)} / {clockOf(duration)}
       </span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={muted ? text.unmute : text.mute}
-        onClick={toggleMuted}
-      >
+      <Button variant="ghost" size="icon-sm" aria-label={volumeLabel} onClick={toggleMuted}>
         {muted ? <VolumeXIcon aria-hidden="true" /> : <Volume2Icon aria-hidden="true" />}
       </Button>
     </div>

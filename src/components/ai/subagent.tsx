@@ -41,7 +41,7 @@ function Subagent({
   ...props
 }: SubagentProps) {
   const line = (
-    <TraceLine status={status === 'running' ? 'running' : status === 'error' ? 'error' : undefined}>
+    <TraceLine status={status}>
       <TraceIcon>
         <TraceStatusIcon status={status} />
       </TraceIcon>
@@ -53,21 +53,20 @@ function Subagent({
 
   return (
     <Trace data-slot="subagent" data-status={status} className={className} {...props}>
-      {hasBody ? (
+      {!!hasBody && (
         <TraceCollapsible defaultOpen={defaultOpen}>
           <TraceCollapsibleTrigger>{line}</TraceCollapsibleTrigger>
           <TraceCollapsibleContent className="flex flex-col gap-3">
             {children}
-            {hasReport ? (
+            {!!hasReport && (
               <p data-slot="subagent-report" className="whitespace-pre-wrap">
                 {report}
               </p>
-            ) : null}
+            )}
           </TraceCollapsibleContent>
         </TraceCollapsible>
-      ) : (
-        line
       )}
+      {!hasBody && line}
     </Trace>
   );
 }

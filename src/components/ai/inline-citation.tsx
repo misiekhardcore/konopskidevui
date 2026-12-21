@@ -64,11 +64,11 @@ function InlineCitation({
         <div data-slot="inline-citation-title" className="font-medium">
           {title}
         </div>
-        {source.description ? (
+        {!!source.description && (
           <p data-slot="inline-citation-description" className="text-muted-foreground">
             {source.description}
           </p>
-        ) : null}
+        )}
         <a
           href={source.url}
           target="_blank"

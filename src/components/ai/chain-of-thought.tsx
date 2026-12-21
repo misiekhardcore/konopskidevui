@@ -15,6 +15,8 @@ import {
   TraceTitle,
 } from '../ui/trace';
 
+import type { LineStatus } from './task';
+
 /** One step in a chain of thought, usually a tool call the agent made. */
 export type ChainOfThoughtStep = {
   key?: string;
@@ -85,21 +87,25 @@ function ChainOfThought({
 }: ChainOfThoughtProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const failed = steps.filter((step) => step.status === 'error').length;
-  const status = running ? 'running' : failed > 0 ? 'error' : undefined;
+
+  let status: LineStatus;
+  if (running) status = 'running';
+  else if (failed > 0) status = 'error';
+
   const [expanded, handleOpenChange] = useControllableOpen({
     open,
     defaultOpen: running,
     onOpenChange,
   });
 
+  const traceTitle = running ? text.researching : fill(text.researched, { count: steps.length });
+
   return (
     <Trace data-slot="chain-of-thought" className={className} {...props}>
       <TraceCollapsible open={expanded} onOpenChange={handleOpenChange}>
         <TraceCollapsibleTrigger>
           <TraceLine status={status}>
-            <TraceTitle>
-              {running ? text.researching : fill(text.researched, { count: steps.length })}
-            </TraceTitle>
+            <TraceTitle>{traceTitle}</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
         <TraceCollapsibleContent>

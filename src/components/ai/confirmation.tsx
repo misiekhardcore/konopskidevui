@@ -61,7 +61,7 @@ function Confirmation({
       className={cn('min-w-0', className)}
       {...props}
     >
-      {icon ? <ItemMedia variant="icon">{icon}</ItemMedia> : null}
+      {!!icon && <ItemMedia variant="icon">{icon}</ItemMedia>}
       <ItemContent className="min-w-0 gap-2">
         <div
           data-slot="confirmation-summary"
@@ -70,17 +70,17 @@ function Confirmation({
           <ItemTitle data-slot="confirmation-title" className="min-w-0 wrap-break-word">
             {title}
           </ItemTitle>
-          {status ? (
+          {!!status && (
             <span data-slot="confirmation-status" role="status" className="text-muted-foreground">
               {status}
             </span>
-          ) : null}
+          )}
         </div>
-        {description ? <ItemDescription>{description}</ItemDescription> : null}
+        {!!description && <ItemDescription>{description}</ItemDescription>}
         {children}
-        {onConfirm || onCancel ? (
+        {!!(onConfirm || onCancel) && (
           <div data-slot="confirmation-actions" className="mt-2 flex flex-wrap items-center gap-2">
-            {onCancel ? (
+            {!!onCancel && (
               <Button
                 type="button"
                 size="sm"
@@ -90,14 +90,14 @@ function Confirmation({
               >
                 {text.cancel}
               </Button>
-            ) : null}
-            {onConfirm ? (
+            )}
+            {!!onConfirm && (
               <Button type="button" size="sm" disabled={pending} onClick={() => void onConfirm()}>
                 {text.confirm}
               </Button>
-            ) : null}
+            )}
           </div>
-        ) : null}
+        )}
       </ItemContent>
     </Item>
   );

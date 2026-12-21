@@ -109,27 +109,29 @@ function Reasoning({
 
   // A finished part with nothing to say has nothing to hide behind a frame.
   if (!streaming && !hasText && !fact) return null;
+  const status = streaming ? 'running' : undefined;
 
+  const traceTitle = fact ? `${title} ${fact}` : title;
   return (
     <Trace className={className} {...props} data-slot="reasoning" data-state={part.state}>
       <TraceCollapsible open={open ?? uncontrolledOpen} onOpenChange={handleOpenChange}>
         <TraceCollapsibleTrigger>
-          <TraceLine status={streaming ? 'running' : undefined}>
+          <TraceLine status={status}>
             <TraceIcon>
-              <TraceStatusIcon status={streaming ? 'running' : undefined} />
+              <TraceStatusIcon status={status} />
             </TraceIcon>
             {/*
               The title and the figure share one span on purpose: split into two
               spans, their text runs together in the button's accessible name.
             */}
-            <TraceTitle>{fact ? `${title} ${fact}` : title}</TraceTitle>
+            <TraceTitle>{traceTitle}</TraceTitle>
           </TraceLine>
         </TraceCollapsibleTrigger>
-        {hasText ? (
+        {!!hasText && (
           <TraceCollapsibleContent className="whitespace-pre-wrap">
             {part.text}
           </TraceCollapsibleContent>
-        ) : null}
+        )}
       </TraceCollapsible>
     </Trace>
   );

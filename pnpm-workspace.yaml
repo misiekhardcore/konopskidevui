@@ -3,3 +3,6 @@ allowBuilds:
   '@tailwindcss/oxide': true
   sharp: true
   unrs-resolver: true
+permissions:
+  ai:
+    skills: false

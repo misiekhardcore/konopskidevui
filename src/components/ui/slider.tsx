@@ -16,12 +16,24 @@ function Slider({
   /** One accessible name per thumb; falls back to the root's `aria-label`. */
   thumbLabels?: string[];
 }) {
-  const _values = React.useMemo(
-    () => (Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max]),
-    [value, defaultValue, min, max],
-  );
+  const _values = React.useMemo(() => {
+    if (Array.isArray(value)) {
+      return value;
+    }
+    if (Array.isArray(defaultValue)) {
+      return defaultValue;
+    }
+    return [min, max];
+  }, [value, defaultValue, min, max]);
   // Only the thumbs take focus, so the name has to live there for a screen
   // reader to announce "Font size, 40" instead of an unnamed slider.
+
+  const ariaLabelledBy = React.useMemo(() => {
+    if (thumbLabels) {
+      return undefined;
+    }
+    return props['aria-labelledby'];
+  }, [props, thumbLabels]);
 
   return (
     <SliderPrimitive.Root
@@ -50,7 +62,7 @@ function Slider({
           data-slot="slider-thumb"
           key={index}
           aria-label={thumbLabels?.[index] ?? props['aria-label']}
-          aria-labelledby={thumbLabels ? undefined : props['aria-labelledby']}
+          aria-labelledby={ariaLabelledBy}
           className="relative block size-3 shrink-0 rounded-full border border-ring bg-white ring-ring/50 transition-[color,box-shadow] select-none after:absolute after:-inset-2 hover:ring-3 focus-visible:outline-hidden active:ring-3 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50"
         />
       ))}

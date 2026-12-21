@@ -176,13 +176,15 @@ function PromptQueue({
     onReorder?.(ids);
   }
 
+  const ariaLabel = expanded ? text.collapse : text.expand;
+
   return (
     <div
       role="region"
       aria-label={text.queue}
       data-slot="prompt-queue"
       data-state={expanded ? 'expanded' : 'collapsed'}
-      data-paused={paused ? '' : undefined}
+      data-paused={paused || undefined}
       className={cn(
         'flex w-full min-w-0 flex-col gap-1 rounded-sm border border-border bg-background p-1 text-sm',
         className,
@@ -192,24 +194,24 @@ function PromptQueue({
       <div data-slot="prompt-queue-header" className="flex items-center justify-between gap-2 px-1">
         <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
           <span data-slot="prompt-queue-count">{fill(text.count, { count: items.length })}</span>
-          {paused && (
+          {!!paused && (
             <span data-slot="prompt-queue-paused" className="font-medium text-foreground">
               {text.paused}
             </span>
           )}
         </div>
         <div className="flex items-center gap-1">
-          {paused && (
+          {!!paused && (
             <Button type="button" variant="outline" size="xs" onClick={() => onResume?.()}>
               {text.resume}
             </Button>
           )}
-          {canExpand && (
+          {!!canExpand && (
             <Button
               type="button"
               variant="ghost"
               size="icon-xs"
-              aria-label={expanded ? text.collapse : text.expand}
+              aria-label={ariaLabel}
               aria-expanded={expanded}
               onClick={() => setExpanded((current) => !current)}
             >
@@ -238,8 +240,8 @@ function PromptQueue({
             <li
               key={item.id}
               data-slot="prompt-queue-item"
-              data-editing={editing ? '' : undefined}
-              data-in-progress={inProgress ? '' : undefined}
+              data-editing={editing || undefined}
+              data-in-progress={inProgress || undefined}
               aria-busy={inProgress || undefined}
               onDragOver={(event) => event.preventDefault()}
               onDrop={(event) => {
@@ -286,7 +288,7 @@ function PromptQueue({
                 </Button>
               )}
 
-              {editing && !inProgress ? (
+              {!!editing && !inProgress && (
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <Textarea
                     autoFocus
@@ -320,7 +322,8 @@ function PromptQueue({
                     </Button>
                   </div>
                 </div>
-              ) : (
+              )}
+              {!(!!editing && !inProgress) && (
                 <>
                   <span
                     data-slot="prompt-queue-text"

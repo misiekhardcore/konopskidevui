@@ -69,12 +69,20 @@ export const Sizes = meta.story({
   parameters: { controls: { include: ['size'] } },
   render: () => (
     <div className="flex items-center gap-4">
-      {(['sm', 'default', 'lg'] as const).map((size) => (
-        <Avatar key={size} size={size}>
-          <AvatarFallback>{size === 'sm' ? 'S' : size === 'lg' ? 'LG' : 'M'}</AvatarFallback>
-          <AvatarBadge />
-        </Avatar>
-      ))}
+      {(['sm', 'default', 'lg'] as const).map((size) => {
+        let content = 'M';
+        if (size === 'sm') {
+          content = 'S';
+        } else if (size === 'lg') {
+          content = 'LG';
+        }
+        return (
+          <Avatar key={size} size={size}>
+            <AvatarFallback>{content}</AvatarFallback>
+            <AvatarBadge />
+          </Avatar>
+        );
+      })}
     </div>
   ),
 });

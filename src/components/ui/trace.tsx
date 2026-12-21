@@ -4,6 +4,8 @@ import * as React from 'react';
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './collapsible';
 
+import type { LineStatus } from '../ai/task';
+
 function Trace({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
@@ -22,7 +24,7 @@ function TraceLine({
   status,
   ...props
 }: React.ComponentProps<'span'> & {
-  status?: 'running' | 'error' | 'pending';
+  status?: LineStatus;
 }) {
   return (
     <span
@@ -100,7 +102,7 @@ function TraceCollapsibleTrigger({
     <CollapsibleTrigger
       data-slot="trace-collapsible-trigger"
       className={cn(
-        'group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-sm text-left text-muted-foreground focus-ring transition-colors outline-none hover:text-foreground has-[[data-status=error]]:text-destructive',
+        'group/trace-collapsible-trigger flex w-fit max-w-full min-w-0 cursor-pointer items-center gap-1 rounded-sm text-left text-muted-foreground focus-ring transition-colors outline-none hover:text-foreground has-data-[status=error]:text-destructive',
         className,
       )}
       {...props}

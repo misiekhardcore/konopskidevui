@@ -104,7 +104,7 @@ function ModelSelector({
           <DropdownMenuRadioGroup value={value} onValueChange={onValueChange}>
             {providers.map((provider, index) => (
               <React.Fragment key={provider.name}>
-                {index > 0 ? <DropdownMenuSeparator /> : null}
+                {index > 0 && <DropdownMenuSeparator />}
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>{provider.name}</DropdownMenuLabel>
                   {provider.models.map((model) => (
@@ -119,7 +119,7 @@ function ModelSelector({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {showsEffort && currentEffort ? (
+      {!!showsEffort && !!currentEffort && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
@@ -149,7 +149,7 @@ function ModelSelector({
             </DropdownMenuGroup>
           </DropdownMenuContent>
         </DropdownMenu>
-      ) : null}
+      )}
     </div>
   );
 }

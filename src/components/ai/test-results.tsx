@@ -110,11 +110,12 @@ function TestRow({ test, labels }: { test: TestCase; labels: TestResultsLabels }
   }
 
   const skipped = test.status === 'skipped';
+  const traceTitle = skipped ? fill(labels.skippedTest, { name: test.name }) : test.name;
 
   return (
     <TraceLine>
       <TraceIcon>{skipped ? <CircleDashedIcon /> : <CheckIcon />}</TraceIcon>
-      <TraceTitle>{skipped ? fill(labels.skippedTest, { name: test.name }) : test.name}</TraceTitle>
+      <TraceTitle>{traceTitle}</TraceTitle>
     </TraceLine>
   );
 }
@@ -164,12 +165,13 @@ function TestResults({
   }
 
   const summary = countsOf(suites.flatMap((suite) => [...suite.tests]));
+  const status = summary.failed > 0 ? 'error' : undefined;
 
   return (
     <Trace data-slot="test-results" data-state="done" className={className} {...props}>
       <TraceCollapsible defaultOpen={summary.failed > 0}>
         <TraceCollapsibleTrigger>
-          <TraceLine status={summary.failed > 0 ? 'error' : undefined}>
+          <TraceLine status={status}>
             <TraceIcon>
               <FlaskConicalIcon />
             </TraceIcon>
@@ -180,11 +182,12 @@ function TestResults({
           <Trace>
             {suites.map((suite) => {
               const counts = countsOf(suite.tests);
+              const status = counts.failed > 0 ? 'error' : undefined;
 
               return (
                 <TraceCollapsible key={suite.name} defaultOpen={counts.failed > 0}>
                   <TraceCollapsibleTrigger>
-                    <TraceLine status={counts.failed > 0 ? 'error' : undefined}>
+                    <TraceLine status={status}>
                       <TraceIcon>
                         <FileCodeIcon />
                       </TraceIcon>

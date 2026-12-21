@@ -82,18 +82,20 @@ function MessageContent({
   const body = items.filter((child) => !isFooterChild(child));
   const footer = items.filter(isFooterChild);
 
+  const content =
+    from === 'user' ? (
+      <>
+        <Bubble align="end" variant="muted">
+          <BubbleContent>{body}</BubbleContent>
+        </Bubble>
+        {footer}
+      </>
+    ) : (
+      children
+    );
   return (
     <MessageContentRoot className={cn(from === 'user' ? 'gap-2' : 'gap-4', className)} {...props}>
-      {from === 'user' ? (
-        <>
-          <Bubble align="end" variant="muted">
-            <BubbleContent>{body}</BubbleContent>
-          </Bubble>
-          {footer}
-        </>
-      ) : (
-        children
-      )}
+      {content}
     </MessageContentRoot>
   );
 }

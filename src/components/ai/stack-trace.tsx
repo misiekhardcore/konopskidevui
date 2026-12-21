@@ -88,30 +88,27 @@ function StackTrace({ stack, defaultOpen = true, labels, className, ...props }: 
           <p data-slot="stack-trace-error" className="font-mono text-xs text-destructive">
             {error}
           </p>
-          {appFrames.length > 0 || internalFrames.length > 0 ? (
+          {(appFrames.length > 0 || internalFrames.length > 0) && (
             <Trace>
-              {appFrames.map((frame) => (
-                <a
-                  key={frame.line}
-                  href={
-                    frame.file && frame.lineNumber
-                      ? `#${frame.file}:${frame.lineNumber}`
-                      : undefined
-                  }
-                >
-                  <TraceLine>
-                    <TraceIcon>
-                      <FileCodeIcon />
-                    </TraceIcon>
-                    <TraceTitle>
-                      {frame.name && frame.file && frame.lineNumber
-                        ? `${frame.name} in ${frame.file}:${frame.lineNumber}`
-                        : frame.line}
-                    </TraceTitle>
-                  </TraceLine>
-                </a>
-              ))}
-              {internalFrames.length > 0 ? (
+              {appFrames.map((frame) => {
+                const appFrameHref =
+                  frame.file && frame.lineNumber ? `#${frame.file}:${frame.lineNumber}` : undefined;
+                const traceTitle =
+                  frame.name && frame.file && frame.lineNumber
+                    ? `${frame.name} in ${frame.file}:${frame.lineNumber}`
+                    : frame.line;
+                return (
+                  <a key={frame.line} href={appFrameHref}>
+                    <TraceLine>
+                      <TraceIcon>
+                        <FileCodeIcon />
+                      </TraceIcon>
+                      <TraceTitle>{traceTitle}</TraceTitle>
+                    </TraceLine>
+                  </a>
+                );
+              })}
+              {internalFrames.length > 0 && (
                 <TraceCollapsible>
                   <TraceCollapsibleTrigger>
                     <TraceLine>
@@ -136,9 +133,9 @@ function StackTrace({ stack, defaultOpen = true, labels, className, ...props }: 
                     </ol>
                   </TraceCollapsibleContent>
                 </TraceCollapsible>
-              ) : null}
+              )}
             </Trace>
-          ) : null}
+          )}
         </TraceCollapsibleContent>
       </TraceCollapsible>
     </Trace>

@@ -75,7 +75,7 @@ function FileTreeItem({
         'w-full justify-start font-normal',
         current && 'bg-accent text-accent-foreground',
       )}
-      aria-current={current ? 'true' : undefined}
+      aria-current={current}
       onClick={() => onSelect(node.path)}
     >
       <FileIcon />

@@ -51,7 +51,7 @@ function PaginationLink({
 }: PaginationLinkProps) {
   return (
     <LinkElement
-      aria-current={isActive ? 'page' : undefined}
+      aria-current={isActive ? 'page' : ''}
       data-slot="pagination-link"
       data-active={isActive}
       className={cn(buttonVariants({ variant: isActive ? 'outline' : 'ghost', size }), className)}

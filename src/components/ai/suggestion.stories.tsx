@@ -54,7 +54,7 @@ export const Reactive = meta.story({
             args.onSelect(suggestion);
           }}
         />
-        {sent ? <p className="text-sm text-muted-foreground">Message: {sent}</p> : null}
+        {!!sent && <p className="text-sm text-muted-foreground">Message: {sent}</p>}
       </div>
     );
   },

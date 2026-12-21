@@ -139,7 +139,7 @@ export const ContentVariant = contentStory.story({
         variant={variant}
         showOverlay={showOverlay}
         overlayClassName={overlayClassName || undefined}
-        className={variant === 'bare' ? 'flex items-center justify-center' : undefined}
+        className={variant === 'bare' ? 'flex items-center justify-center' : ''}
       >
         <DialogHeader>
           <DialogTitle>Delete draft</DialogTitle>

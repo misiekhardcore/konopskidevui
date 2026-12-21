@@ -156,12 +156,12 @@ function ComposerPlayground({
         {...microphone}
         {...speaker}
       />
-      {sent ? (
+      {!!sent && (
         <p data-slot="sent-prompt" className="text-sm text-muted-foreground">
           Sent: {sent}
           {sentFiles > 0 ? ` (${sentFiles} ${sentFiles === 1 ? 'file' : 'files'})` : ''}
         </p>
-      ) : null}
+      )}
     </div>
   );
 }
@@ -198,7 +198,7 @@ function SuggestionComposer({
           onSubmit(submission);
         }}
       />
-      {sent ? <p className="text-sm text-muted-foreground">Sent: {sent}</p> : null}
+      {!!sent && <p className="text-sm text-muted-foreground">Sent: {sent}</p>}
     </div>
   );
 }
