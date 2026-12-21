@@ -1,10 +1,10 @@
 'use client';
 
+import { isToolUIPart } from 'ai';
 import { cn } from 'cn';
 import { MessageCircleDashedIcon, RotateCwIcon } from 'lucide-react';
 import * as React from 'react';
 
-import { isToolPart } from '../../lib/tool-part';
 import { Button } from '../ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '../ui/empty';
 import {
@@ -92,7 +92,7 @@ function AssistantParts({
           return <Reasoning key={index} part={part} />;
         }
 
-        if (isToolPart(part)) {
+        if (isToolUIPart(part)) {
           return <Tool key={part.toolCallId} part={part} onApprove={onApprove} onDeny={onDeny} />;
         }
 

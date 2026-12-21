@@ -1,6 +1,6 @@
 # 0002 — AI components take parts, coupled by type only
 
-- **Status:** Accepted
+- **Status:** Accepted, amended by [0021](0021-runtime-ai-helpers.md)
 - **Date:** 2026-11-26
 
 ## Context

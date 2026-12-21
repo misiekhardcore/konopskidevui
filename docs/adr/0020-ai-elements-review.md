@@ -52,7 +52,7 @@ focus outline.
   `FilePart`/`DataPart` render their own components.
 - Approval bodies and tool errors have richer AI SDK input, and `Context` usage can be passed from
   `message.metadata.usage` with the model's `limit` added.
-- The app checks a tool part with `isToolPart` from `lib/tool-part` and reads a message's sources
-  with `sourceItemsOf` from `components/ai/sources`, instead of keeping its own copies.
+- The app checks a tool part with `isToolUIPart` from `ai` and reads a message's sources with
+  `sourceItemsOf` from `components/ai/sources`, instead of keeping its own copies.
 - Apps that use `response` or `chat` import `@konopskidev/ui/streamdown.css` after
   `@konopskidev/ui/styles.css`.

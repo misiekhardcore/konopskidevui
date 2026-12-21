@@ -1,11 +1,11 @@
 'use client';
 
+import { getToolName } from 'ai';
 import { WrenchIcon } from 'lucide-react';
 import * as React from 'react';
 
 import { useControllableOpen } from '../../hooks/use-controllable-open';
 import { formatPayload, jsonText } from '../../lib/format-payload';
-import { toolNameOf } from '../../lib/tool-part';
 import { CodeBlock, CodeBlockContent, CodeBlockHeader, CodeBlockTitle } from '../ui/code-block';
 import { Input } from '../ui/input';
 import {
@@ -21,10 +21,10 @@ import {
 import { Confirmation } from './confirmation';
 import { StackTrace } from './stack-trace';
 
-import type { ToolPart } from '../../lib/tool-part';
 import type { LineStatus } from './task';
+import type { DynamicToolUIPart, ToolUIPart } from 'ai';
 
-export type { ToolPart };
+export type ToolPart = ToolUIPart | DynamicToolUIPart;
 
 /** An answer to a request, carrying the id the app hands back to the SDK. */
 export type ToolApprovalResponse = { id: string };
@@ -181,7 +181,7 @@ function Tool({
   const unavailable = requested && Boolean(approvalUnavailable);
   const [rememberedOpen, requestOpenChange] = useControllableOpen({ open, onOpenChange });
   const expanded = requested || rememberedOpen;
-  const name = toolNameOf(part, text.unnamedTool);
+  const name = getToolName(part).trim() || text.unnamedTool;
   const fact = stateFactOf(part, text);
   const providerExecuted = part.providerExecuted === true;
   const approval = part.approval;

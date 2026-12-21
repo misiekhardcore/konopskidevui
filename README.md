@@ -47,7 +47,7 @@ for a copied component.
 | `video`                                         | `pnpm add @videojs/react` (ESM only) |
 | `lib/highlighter`, `hooks/use-highlighted-code` | `pnpm add shiki` (ESM only)          |
 | `components/ai/response`                        | `pnpm add streamdown` (ESM only)     |
-| `components/ai/*`                               | `pnpm add ai@^7` (types only)        |
+| `components/ai/*`                               | `pnpm add ai@^7`                     |
 
 Those twelve components, and the AI family, are **not** in the root barrel: a barrel that re-exported
 them would make every consumer resolve `recharts` on `import { Button } from '@konopskidev/ui'`, and
@@ -266,11 +266,12 @@ pnpm add @konopskidev/ui ai@^7
 
 `ai` is required by every module in the family, and only its current major (`^7`) is supported
 ([ADR 0003](docs/adr/0003-one-sdk-major.md), amended by [ADR 0016](docs/adr/0016-ai-sdk-7.md)).
-It is a **type-only** peer — the family imports
-`import type` and nothing else, so no SDK code is loaded at runtime — and like the components in the
-peer table above it is deep-import only, never part of the root barrel
-([ADRs 0001](docs/adr/0001-ai-component-family.md) and
-[0002](docs/adr/0002-type-only-sdk-coupling.md)).
+`chat` and `tool` use its `isToolUIPart` and `getToolName` helpers at runtime, and the rest of the
+family imports only types. Like the components in the peer table above, the family is deep-import
+only and never part of the root barrel, so an app that does not use it never resolves `ai`
+([ADRs 0001](docs/adr/0001-ai-component-family.md),
+[0002](docs/adr/0002-type-only-sdk-coupling.md) and
+[0021](docs/adr/0021-runtime-ai-helpers.md)).
 
 ```tsx
 import { Response } from '@konopskidev/ui/components/ai/response';
@@ -291,8 +292,7 @@ the reason. The approval body then renders read-only, with no actions.
 Every other module — `chain-of-thought`, `chat-error`, `checkpoint`, `confirmation`, `context`,
 `file-tree`, `inline-citation`, `message`, `message-actions`, `model-selector`, `plan`,
 `prompt-input`, `prompt-queue`, `queue`, `reasoning`, `sources`, `stack-trace`, `subagent`,
-`suggestion`, `task`, `terminal`, `test-results`, `tool`, `typing-indicator` — needs only `ai@^7`,
-for its types.
+`suggestion`, `task`, `terminal`, `test-results`, `tool`, `typing-indicator` — needs only `ai@^7`.
 
 The AI Elements patterns (issue
 [#65](https://github.com/misiekhardcore/konopskidevui/issues/65)) cover the conversation shell and
@@ -311,7 +311,7 @@ conversation-level error.
 The family is presentational: no `useChat`, no transport and no message state, so the app owns the
 conversation and this package owns how a part looks
 ([ADR 0004](docs/adr/0004-presentational-only.md)). The decisions behind it — the separate import
-family, the type-only SDK coupling, the peer split and the release shape — live in
+family, the SDK coupling, the peer split and the release shape — live in
 [`docs/adr/`](docs/adr/README.md).
 
 ### AI citations
