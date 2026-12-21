@@ -14,9 +14,17 @@ import {
 } from '../ui/trace';
 
 import type { SourceLink } from '../../lib/source-link';
+import type { UIMessage } from 'ai';
 
 /** One page the agent used for a reply. */
 export type SourceItem = Omit<SourceLink, 'description'>;
+
+/** The `source-url` parts of a message, as source items. */
+export function sourceItemsOf(message: UIMessage): SourceItem[] {
+  return message.parts.flatMap((part) =>
+    part.type === 'source-url' ? [{ url: part.url, title: part.title }] : [],
+  );
+}
 
 /** Every user-facing string, so the list can be translated without a fork. */
 export type SourcesLabels = {

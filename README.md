@@ -280,6 +280,9 @@ import { Tool } from '@konopskidev/ui/components/ai/tool';
 <Tool part={part} onApprove={({ id }) => addToolApprovalResponse({ id, approved: true })} />;
 ```
 
+When the person viewing the transcript cannot answer an approval, pass `approvalUnavailable` with
+the reason. The approval body then renders read-only, with no actions.
+
 | Module (under `components/ai/`) | Install alongside                |
 | ------------------------------- | -------------------------------- |
 | `response`                      | `pnpm add streamdown` (ESM only) |

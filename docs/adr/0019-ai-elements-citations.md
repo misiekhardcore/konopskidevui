@@ -21,7 +21,8 @@ library keeps no marker syntax, numbering or document handling.
 3. **`sources` is the explicit list.** The app passes `sources`; the component deduplicates by URL
    and shows the count. There is no `parts` mode, numbered list or document download.
 4. **Remove `src/lib/citations.ts` and the `citations` entrypoint**, with their tests and stories.
-   The app filters `source-url` parts itself, as the AI Elements docs show.
+   The app selects `source-url` parts itself through the exported `sourceItemsOf` helper, as the AI
+   Elements docs show.
 
 ## Consequences
 

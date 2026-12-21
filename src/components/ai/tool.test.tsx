@@ -107,6 +107,24 @@ describe('Tool', () => {
     });
   });
 
+  it('renders an approval the person cannot answer read-only, with the reason and no actions', () => {
+    const { container } = render(
+      <Tool
+        part={toolParts['approval-requested']}
+        approvalUnavailable="You no longer have access to this workspace."
+      />,
+    );
+
+    expect(screen.getByText('You no longer have access to this workspace.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Decline' })).toBeNull();
+    expect(screen.queryByLabelText(REASON_LABEL)).toBeNull();
+    expect(container.querySelector('[data-slot="tool-approval"]')).toHaveAttribute(
+      'data-unavailable',
+      'true',
+    );
+  });
+
   it('collapses a recorded approval and summarises the decision', () => {
     render(<Tool part={toolParts['approval-responded']} />);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { toolNameOf } from './tool-part';
+import { isToolPart, toolNameOf } from './tool-part';
 
 import type { ToolPart } from './tool-part';
 
@@ -18,6 +18,18 @@ const dynamicPart = {
   state: 'input-available',
   input: {},
 } as unknown as ToolPart;
+
+describe('isToolPart', () => {
+  it('accepts static tool parts and dynamic tool parts', () => {
+    expect(isToolPart(staticPart)).toBe(true);
+    expect(isToolPart(dynamicPart)).toBe(true);
+  });
+
+  it('rejects parts that are not tool calls', () => {
+    expect(isToolPart({ type: 'text' })).toBe(false);
+    expect(isToolPart({ type: 'source-url' })).toBe(false);
+  });
+});
 
 describe('toolNameOf', () => {
   it('reads a static tool name from its type', () => {
