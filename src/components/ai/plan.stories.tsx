@@ -40,10 +40,15 @@ export const Collapsed = meta.story({ args: { defaultOpen: false } });
 export const Reactive = meta.story({
   render: (args) => {
     const [current, setCurrent] = React.useState(1);
-    const live: PlanStep[] = steps.map((step, index) => ({
-      title: step.title,
-      status: index < current ? 'done' : index === current ? 'running' : 'pending',
-    }));
+    const live: PlanStep[] = steps.map((step, index) => {
+      let status: PlanStep['status'] = 'pending';
+      if (index < current) status = 'done';
+      else if (index === current) status = 'running';
+      return {
+        title: step.title,
+        status,
+      };
+    });
 
     return (
       <div className="flex flex-col gap-3">

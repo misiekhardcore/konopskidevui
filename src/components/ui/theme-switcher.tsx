@@ -87,7 +87,7 @@ function ThemeSwitcher({
               <TooltipTrigger asChild>
                 <ToggleGroupItem value={value} aria-label={name} suppressHydrationWarning>
                   <Icon aria-hidden />
-                  {showLabels ? <span>{name}</span> : null}
+                  {!!showLabels && <span>{name}</span>}
                 </ToggleGroupItem>
               </TooltipTrigger>
               <TooltipContent>{name}</TooltipContent>

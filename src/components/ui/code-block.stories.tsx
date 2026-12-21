@@ -73,7 +73,7 @@ export const Default = meta.story({
   // The one composition Chromatic snapshots for this component.
   parameters: { chromatic: { disableSnapshot: false } },
   render: (args) => (
-    <CodeBlock {...args} className="w-[32rem]">
+    <CodeBlock {...args} className="w-lg">
       <CodeBlockHeader>
         <CodeBlockTitle>src/lib/utils.ts</CodeBlockTitle>
         <CodeBlockActions>
@@ -107,7 +107,7 @@ export const Content = contentStory.story({
     className: { control: false, table: { category: 'Styling' } },
   },
   render: (args) => (
-    <CodeBlock className="w-[32rem]">
+    <CodeBlock className="w-lg">
       <CodeBlockHeader>
         <CodeBlockTitle>src/lib/utils.ts</CodeBlockTitle>
       </CodeBlockHeader>
@@ -138,7 +138,7 @@ export const CopyButton = copyStory.story({
     className: { control: false, table: { category: 'Styling' } },
   },
   render: (args) => (
-    <CodeBlock className="w-[32rem]">
+    <CodeBlock className="w-lg">
       <CodeBlockHeader>
         <CodeBlockTitle>src/lib/utils.ts</CodeBlockTitle>
         <CodeBlockActions>
@@ -164,10 +164,10 @@ export const DiffLines = lineStory.story({
     className: { control: false, table: { category: 'Styling' } },
   },
   render: ({ children, ...args }) => (
-    <CodeBlock className="w-[32rem]">
+    <CodeBlock className="w-lg">
       <CodeBlockContent lineNumbers>
-        <CodeBlockLine variant="removed">- const radius = 'xl';</CodeBlockLine>
-        <CodeBlockLine variant="added">+ const radius = 'sm';</CodeBlockLine>
+        <CodeBlockLine variant="removed">- const radius = &apos;xl&apos;;</CodeBlockLine>
+        <CodeBlockLine variant="added">+ const radius = &apos;sm&apos;;</CodeBlockLine>
         <CodeBlockLine {...args}>{children}</CodeBlockLine>
       </CodeBlockContent>
     </CodeBlock>
@@ -178,7 +178,7 @@ export const DiffLines = lineStory.story({
 export const Destructive = meta.story({
   args: { variant: 'destructive' },
   render: (args) => (
-    <CodeBlock {...args} className="w-[32rem]">
+    <CodeBlock {...args} className="w-lg">
       <CodeBlockHeader>
         <CodeBlockTitle>tsc --noEmit</CodeBlockTitle>
       </CodeBlockHeader>

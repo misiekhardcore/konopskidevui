@@ -87,27 +87,27 @@ export const Addon = addonStory.story({
   },
   render: (args) => (
     <InputGroup className="w-80">
-      {args.align === 'block-start' ? (
+      {args.align === 'block-start' && (
         <InputGroupAddon {...args}>
           <InputGroupText>Send a message</InputGroupText>
         </InputGroupAddon>
-      ) : null}
-      {args.align === 'inline-start' ? (
+      )}
+      {args.align === 'inline-start' && (
         <InputGroupAddon {...args}>
           <SearchIcon aria-hidden="true" />
         </InputGroupAddon>
-      ) : null}
+      )}
       <InputGroupInput placeholder="Search the journal" aria-label="Search the journal" />
-      {args.align === 'inline-end' ? (
+      {args.align === 'inline-end' && (
         <InputGroupAddon {...args}>
           <InputGroupText>USD</InputGroupText>
         </InputGroupAddon>
-      ) : null}
-      {args.align === 'block-end' ? (
+      )}
+      {args.align === 'block-end' && (
         <InputGroupAddon {...args}>
           <InputGroupText>Markdown supported</InputGroupText>
         </InputGroupAddon>
-      ) : null}
+      )}
     </InputGroup>
   ),
 });

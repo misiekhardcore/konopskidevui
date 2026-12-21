@@ -22,6 +22,7 @@ import { Confirmation } from './confirmation';
 import { StackTrace } from './stack-trace';
 
 import type { ToolPart } from '../../lib/tool-part';
+import type { LineStatus } from './task';
 
 export type { ToolPart };
 
@@ -195,24 +196,21 @@ function Tool({
   const partialInput = partialInputOf(part);
   const inputText = part.state === 'input-streaming' ? null : jsonText(part.input);
   const output = part.state === 'output-available' ? part.output : undefined;
-  const outputText =
-    typeof output === 'string' ? output : output === undefined ? null : jsonText(output);
+  let outputText;
+  if (typeof output === 'string') outputText = output;
+  else if (output === undefined) outputText = null;
+  else outputText = jsonText(output);
+
   const errorText = part.state === 'output-error' ? part.errorText : undefined;
 
-  const lineStatus =
-    part.state === 'input-streaming'
-      ? 'running'
-      : part.state === 'output-error'
-        ? 'error'
-        : undefined;
+  let lineStatus: LineStatus;
+  if (part.state === 'input-streaming') lineStatus = 'running';
+  else if (part.state === 'output-error') lineStatus = 'error';
 
-  const approvalStatus = pending
-    ? text.submitting
-    : requested
-      ? text.awaitingApproval
-      : approval?.approved
-        ? text.approved
-        : text.declined;
+  let approvalStatus = text.declined;
+  if (pending) approvalStatus = text.submitting;
+  else if (requested) approvalStatus = text.awaitingApproval;
+  else if (approval?.approved) approvalStatus = text.approved;
 
   async function respond(decision: 'approve' | 'deny') {
     if (!approval) return;
@@ -233,6 +231,14 @@ function Tool({
     }
   }
 
+  const outputTextComp =
+    typeof output === 'string' ? (
+      <span className="wrap-break-word whitespace-pre-wrap">{outputText}</span>
+    ) : (
+      outputText
+    );
+  const onConfirmCallback = requested ? () => respond('approve') : undefined;
+  const onCancelCallback = requested ? () => respond('deny') : undefined;
   return (
     <Trace className={className} {...props} data-slot="tool" data-state={part.state}>
       <TraceCollapsible open={expanded} onOpenChange={handleOpenChange}>
@@ -242,10 +248,10 @@ function Tool({
               <WrenchIcon />
             </TraceIcon>
             <TraceTitle>{name}</TraceTitle>
-            {fact ? <TraceDescription>{fact}</TraceDescription> : null}
-            {providerExecuted ? (
+            {!!fact && <TraceDescription>{fact}</TraceDescription>}
+            {!!providerExecuted && (
               <TraceDescription data-slot="tool-provider">{text.providerExecuted}</TraceDescription>
-            ) : null}
+            )}
           </TraceLine>
         </TraceCollapsibleTrigger>
 
@@ -255,35 +261,24 @@ function Tool({
           overflowing a narrow column.
         */}
         <TraceCollapsibleContent className="flex min-w-0 flex-col gap-3">
-          {part.state === 'input-streaming' && partialInput ? (
+          {part.state === 'input-streaming' && !!partialInput && (
             <ToolSection label={text.partialInput}>{partialInput}</ToolSection>
-          ) : null}
+          )}
 
-          {inputText && !approval ? (
-            <ToolSection label={text.input}>{inputText}</ToolSection>
-          ) : null}
+          {!!inputText && !approval && <ToolSection label={text.input}>{inputText}</ToolSection>}
 
-          {outputText ? (
-            <ToolSection label={text.output}>
-              {typeof output === 'string' ? (
-                <span className="wrap-break-word whitespace-pre-wrap">{outputText}</span>
-              ) : (
-                outputText
-              )}
-            </ToolSection>
-          ) : null}
+          {!!outputText && <ToolSection label={text.output}>{outputTextComp}</ToolSection>}
 
-          {errorText ? (
-            hasStackFrames(errorText) ? (
+          {!!errorText &&
+            (hasStackFrames(errorText) ? (
               <StackTrace stack={errorText} />
             ) : (
               <ToolSection label={text.error} variant="destructive">
                 {errorText}
               </ToolSection>
-            )
-          ) : null}
+            ))}
 
-          {approval ? (
+          {!!approval && (
             <Confirmation
               data-slot="tool-approval"
               data-state={part.state}
@@ -292,37 +287,37 @@ function Tool({
               status={approvalStatus}
               labels={{ confirm: text.approve, cancel: text.decline }}
               pending={pending}
-              onConfirm={requested ? () => respond('approve') : undefined}
-              onCancel={requested ? () => respond('deny') : undefined}
+              onConfirm={onConfirmCallback}
+              onCancel={onCancelCallback}
             >
-              {inputText ? (
+              {!!inputText && (
                 <CodeBlock size="sm">
                   <CodeBlockContent>{inputText}</CodeBlockContent>
                 </CodeBlock>
-              ) : null}
+              )}
 
-              {formatDescriptor(approval.descriptor) ? (
+              {formatDescriptor(approval.descriptor) && (
                 <p data-slot="tool-approval-descriptor" className="text-xs text-muted-foreground">
                   {formatDescriptor(approval.descriptor)}
                 </p>
-              ) : null}
+              )}
 
-              {requested && approval.requestReason ? (
+              {!!requested && !!approval.requestReason && (
                 <p
                   data-slot="tool-approval-request-reason"
                   className="text-xs text-muted-foreground"
                 >
                   {approval.requestReason}
                 </p>
-              ) : null}
+              )}
 
-              {!requested && approval.reason ? (
+              {!requested && !!approval.reason && (
                 <p data-slot="tool-approval-reason" className="text-xs text-muted-foreground">
                   {approval.reason}
                 </p>
-              ) : null}
+              )}
 
-              {requested ? (
+              {!!requested && (
                 <div data-slot="tool-approval-actions" className="flex flex-col gap-1.5">
                   <label htmlFor={reasonId} className="text-xs font-medium text-muted-foreground">
                     {text.reason}
@@ -335,9 +330,9 @@ function Tool({
                     onChange={(event) => setReason(event.target.value)}
                   />
                 </div>
-              ) : null}
+              )}
             </Confirmation>
-          ) : null}
+          )}
         </TraceCollapsibleContent>
       </TraceCollapsible>
     </Trace>

@@ -68,10 +68,15 @@ export const StepFailed = meta.story({
 export const Reactive = meta.story({
   render: (args) => {
     const [current, setCurrent] = React.useState(1);
-    const live: TaskStep[] = steps.map((step, index) => ({
-      title: step.title,
-      status: index < current ? 'done' : index === current ? 'running' : 'pending',
-    }));
+    const live: TaskStep[] = steps.map((step, index) => {
+      let status: TaskStep['status'] = 'pending';
+      if (index < current) status = 'done';
+      else if (index === current) status = 'running';
+      return {
+        title: step.title,
+        status,
+      };
+    });
 
     return (
       <div className="flex flex-col gap-3">

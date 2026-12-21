@@ -50,11 +50,9 @@ function textOf(node: MarkdownNode | undefined): string {
 /** The fence's language, from the `language-*` class the parser puts on the code. */
 function languageOf(node: MarkdownNode | undefined): string | null {
   const className = node?.properties?.className;
-  const names = Array.isArray(className)
-    ? className.map(String)
-    : typeof className === 'string'
-      ? className.split(/\s+/)
-      : [];
+  let names: string[] = [];
+  if (Array.isArray(className)) names = className.map(String);
+  else if (typeof className === 'string') names = className.split(/\s+/);
 
   for (const name of names) {
     const language = /^language-(.+)$/.exec(name)?.[1]?.trim();
@@ -79,7 +77,7 @@ function MarkdownPre({ node }: { node?: MarkdownNode; children?: React.ReactNode
   return (
     <CodeBlock>
       <CodeBlockHeader>
-        {language ? <CodeBlockTitle>{language}</CodeBlockTitle> : null}
+        {!!language && <CodeBlockTitle>{language}</CodeBlockTitle>}
         <CodeBlockActions>
           <CodeBlockCopyButton value={text} />
         </CodeBlockActions>

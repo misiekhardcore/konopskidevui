@@ -32,7 +32,7 @@ export type TaskProps = Omit<React.ComponentProps<'div'>, 'children'> & {
   onOpenChange?: (open: boolean) => void;
 };
 
-type LineStatus = 'running' | 'error' | 'pending' | undefined;
+export type LineStatus = 'running' | 'error' | 'pending' | 'done' | undefined;
 
 function stepStatus(status: TaskStepStatus, streaming: boolean): LineStatus {
   if (status === 'done') return undefined;
@@ -62,11 +62,11 @@ function Task({
     title: step.title,
     status: stepStatus(step.status, streaming),
   }));
-  const status: LineStatus = mapped.some((step) => step.status === 'error')
-    ? 'error'
-    : mapped.some((step) => step.status === 'running')
-      ? 'running'
-      : undefined;
+
+  let status: LineStatus;
+  if (mapped.some((step) => step.status === 'error')) status = 'error';
+  else if (mapped.some((step) => step.status === 'running')) status = 'running';
+
   const [expanded, handleOpenChange] = useControllableOpen({
     open,
     defaultOpen: status === 'running',

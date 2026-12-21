@@ -35,7 +35,7 @@ function Checkpoint({ label, onRestore, labels, className, ...props }: Checkpoin
         <span data-slot="checkpoint-label" className="wrap-break-word">
           {label}
         </span>
-        {onRestore ? (
+        {!!onRestore && (
           <Button
             type="button"
             size="xs"
@@ -45,7 +45,7 @@ function Checkpoint({ label, onRestore, labels, className, ...props }: Checkpoin
           >
             {text.restore}
           </Button>
-        ) : null}
+        )}
       </MarkerContent>
     </Marker>
   );

@@ -15,6 +15,7 @@ import {
 } from '../ui/trace';
 
 import type { TraceStatus } from '../../lib/trace-status';
+import type { LineStatus } from './task';
 
 export type PlanStepStatus = 'done' | 'running' | 'pending';
 
@@ -68,12 +69,13 @@ function Plan({
   const text = { ...DEFAULT_LABELS, ...labels };
   const done = steps.filter((step) => step.status === 'done').length;
   const running = streaming && done < steps.length;
+  const status = running ? 'running' : undefined;
 
   return (
     <Trace data-slot="plan" className={className} {...props}>
       <TraceCollapsible defaultOpen={defaultOpen}>
         <TraceCollapsibleTrigger>
-          <TraceLine status={running ? 'running' : undefined}>
+          <TraceLine status={status}>
             <TraceIcon>
               <RouteIcon />
             </TraceIcon>
@@ -85,23 +87,19 @@ function Plan({
         </TraceCollapsibleTrigger>
         <TraceCollapsibleContent>
           <Trace>
-            {steps.map((step, index) => (
-              <TraceLine
-                key={`${index}-${step.title}`}
-                status={
-                  step.status === 'pending'
-                    ? 'pending'
-                    : streaming && step.status === 'running'
-                      ? 'running'
-                      : undefined
-                }
-              >
-                <TraceIcon>
-                  <TraceStatusIcon status={STEP_ICON[step.status]} />
-                </TraceIcon>
-                <TraceTitle>{step.title}</TraceTitle>
-              </TraceLine>
-            ))}
+            {steps.map((step, index) => {
+              let status: LineStatus;
+              if (step.status === 'pending') status = 'pending';
+              else if (streaming && step.status === 'running') status = 'running';
+              return (
+                <TraceLine key={`${index}-${step.title}`} status={status}>
+                  <TraceIcon>
+                    <TraceStatusIcon status={STEP_ICON[step.status]} />
+                  </TraceIcon>
+                  <TraceTitle>{step.title}</TraceTitle>
+                </TraceLine>
+              );
+            })}
           </Trace>
         </TraceCollapsibleContent>
       </TraceCollapsible>

@@ -95,12 +95,9 @@ function entryFirstLine(specifier: string): string {
     readFileSync(path.join(process.cwd(), 'node_modules', name, 'package.json'), 'utf8'),
   );
 
-  const target =
-    subpath === './'
-      ? (manifest.module ?? manifest.main)
-      : typeof manifest.exports?.[subpath] === 'string'
-        ? manifest.exports[subpath]
-        : (manifest.exports?.[subpath]?.import ?? manifest.exports?.[subpath]?.default);
+  let target = manifest.exports?.[subpath]?.import ?? manifest.exports?.[subpath]?.default;
+  if (subpath === './') target = manifest.module ?? manifest.main;
+  else if (typeof manifest.exports?.[subpath] === 'string') target = manifest.exports[subpath];
 
   return readFileSync(path.join(process.cwd(), 'node_modules', name, target), 'utf8')
     .split('\n', 1)[0]

@@ -89,7 +89,7 @@ function DialogContent({
 
   return (
     <DialogPortal>
-      {showOverlay && <DialogOverlay className={overlayClassName} />}
+      {!!showOverlay && <DialogOverlay className={overlayClassName} />}
       <DialogPrimitive.Content
         data-slot="dialog-content"
         data-variant={variant}
@@ -164,7 +164,7 @@ function DialogFooter({
       {...props}
     >
       {children}
-      {showCloseButton && (
+      {!!showCloseButton && (
         <DialogPrimitive.Close asChild>
           <Button variant="outline">Close</Button>
         </DialogPrimitive.Close>

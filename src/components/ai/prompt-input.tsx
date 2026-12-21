@@ -329,6 +329,9 @@ function PromptInput({
     addFiles(files);
   }
 
+  const inputVoiceLabel = listening ? text.stopVoice : text.voice;
+  const inputReadLabel = readAloud ? text.stopReading : text.read;
+  const inputSendLabel = queueing ? text.queue : text.send;
   return (
     <div
       data-slot="prompt-input"
@@ -386,7 +389,7 @@ function PromptInput({
 
         <InputGroupAddon align="block-end" className="flex-wrap gap-2">
           <div className="flex items-center gap-1">
-            {allowAttachments && (
+            {!!allowAttachments && (
               <>
                 <input
                   ref={pickerRef}
@@ -413,13 +416,13 @@ function PromptInput({
                 </InputGroupButton>
               </>
             )}
-            {voiceInput && (
+            {!!voiceInput && (
               <InputGroupButton
                 type="button"
                 variant="ghost"
                 size="icon-sm"
                 data-slot="prompt-input-voice"
-                aria-label={listening ? text.stopVoice : text.voice}
+                aria-label={inputVoiceLabel}
                 aria-pressed={listening}
                 aria-describedby={describedBy}
                 onClick={() => requestListening(!listening)}
@@ -431,13 +434,13 @@ function PromptInput({
                 )}
               </InputGroupButton>
             )}
-            {onReadAloudChange && (
+            {!!onReadAloudChange && (
               <InputGroupButton
                 type="button"
                 variant="ghost"
                 size="icon-sm"
                 data-slot="prompt-input-read"
-                aria-label={readAloud ? text.stopReading : text.read}
+                aria-label={inputReadLabel}
                 aria-pressed={readAloud}
                 onClick={() => onReadAloudChange(!readAloud)}
               >
@@ -451,7 +454,7 @@ function PromptInput({
           </div>
 
           <div className="ml-auto flex items-center gap-1">
-            {(streaming || queueing) && (
+            {!!(streaming || queueing) && (
               <InputGroupButton
                 type="button"
                 variant="destructive"
@@ -463,12 +466,12 @@ function PromptInput({
                 <SquareIcon aria-hidden="true" />
               </InputGroupButton>
             )}
-            {(!streaming || queueing) && (
+            {!!(!streaming || queueing) && (
               <InputGroupButton
                 type="button"
                 size="icon-sm"
                 data-slot="prompt-input-send"
-                aria-label={queueing ? text.queue : text.send}
+                aria-label={inputSendLabel}
                 onClick={submit}
                 disabled={!canSubmit}
               >
@@ -479,7 +482,7 @@ function PromptInput({
         </InputGroupAddon>
       </InputGroup>
 
-      {hint && (
+      {!!hint && (
         <p id={hintId} data-slot="prompt-input-hint" className="text-sm text-muted-foreground">
           {hint}
         </p>

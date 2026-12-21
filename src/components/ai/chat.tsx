@@ -108,7 +108,7 @@ function AssistantParts({
 
         return null;
       })}
-      {sources.length > 0 ? <Sources sources={sources} /> : null}
+      {sources.length > 0 && <Sources sources={sources} />}
     </>
   );
 }
@@ -159,7 +159,7 @@ function Chat({
               <div className="font-medium">{title ?? text.title}</div>
               <div className="text-sm text-muted-foreground">{description ?? text.description}</div>
             </div>
-            {onReset ? (
+            {!!onReset && (
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -178,7 +178,7 @@ function Chat({
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
-            ) : null}
+            )}
           </div>
 
           {messages.length === 0 ? (

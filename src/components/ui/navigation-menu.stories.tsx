@@ -89,7 +89,7 @@ const menu = (viewport: boolean) => (
         <NavigationMenuLink href="/projects">Projects</NavigationMenuLink>
       </NavigationMenuItem>
     </NavigationMenuList>
-    {viewport ? <NavigationMenuViewport /> : null}
+    {!!viewport && <NavigationMenuViewport />}
     <NavigationMenuIndicator />
   </NavigationMenu>
 );

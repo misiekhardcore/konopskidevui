@@ -51,8 +51,9 @@ const TODO_ICON: Record<QueueTodoStatus, TraceStatus> = {
 };
 
 function TodoLine({ todo, streaming }: { todo: QueueTodo; streaming: boolean }) {
+  const status = streaming && todo.status === 'in_progress' ? 'running' : undefined;
   return (
-    <TraceLine status={streaming && todo.status === 'in_progress' ? 'running' : undefined}>
+    <TraceLine status={status}>
       <TraceIcon>
         <TraceStatusIcon status={TODO_ICON[todo.status]} />
       </TraceIcon>
@@ -77,7 +78,7 @@ function Queue({ todos, streaming = false, labels, className, ...props }: QueueP
 
   return (
     <Trace data-slot="queue" className={className} {...props}>
-      {pending.length > 0 ? (
+      {pending.length > 0 && (
         <TraceCollapsible defaultOpen>
           <TraceCollapsibleTrigger>
             <TraceLine>
@@ -95,9 +96,9 @@ function Queue({ todos, streaming = false, labels, className, ...props }: QueueP
             </Trace>
           </TraceCollapsibleContent>
         </TraceCollapsible>
-      ) : null}
+      )}
 
-      {completed.length > 0 ? (
+      {completed.length > 0 && (
         <TraceCollapsible defaultOpen>
           <TraceCollapsibleTrigger>
             <TraceLine>
@@ -115,7 +116,7 @@ function Queue({ todos, streaming = false, labels, className, ...props }: QueueP
             </Trace>
           </TraceCollapsibleContent>
         </TraceCollapsible>
-      ) : null}
+      )}
     </Trace>
   );
 }

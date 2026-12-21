@@ -13,6 +13,8 @@ import {
   TraceTitle,
 } from '../ui/trace';
 
+import type { LineStatus } from './task';
+
 /** One command the agent ran and the output it produced. */
 export type TerminalEntry = {
   id?: string;
@@ -23,6 +25,7 @@ export type TerminalEntry = {
   running?: boolean;
   /** Open the output on mount. */
   defaultOpen?: boolean;
+  pending?: boolean;
 };
 
 /** Every user-facing string, so the terminal can be translated without a fork. */
@@ -49,18 +52,22 @@ function CommandRow({ entry, labels }: { entry: TerminalEntry; labels: TerminalL
   const running = entry.running === true;
   const failed = !running && entry.error !== undefined;
   const output = entry.error ?? entry.output;
+
+  let status: LineStatus | undefined = undefined;
+  if (running) status = 'running';
+  else if (entry.pending) status = 'pending';
+  else if (failed) status = 'error';
+
+  let label = labels.ran;
+  if (running) label = labels.running;
+  else if (failed) label = labels.failed;
+
   const line = (
-    <TraceLine status={running ? 'running' : failed ? 'error' : undefined}>
+    <TraceLine status={status}>
       <TraceIcon>
         <TerminalIcon />
       </TraceIcon>
-      <TraceTitle>
-        {running
-          ? fill(labels.running, { command: entry.command })
-          : failed
-            ? fill(labels.failed, { command: entry.command })
-            : fill(labels.ran, { command: entry.command })}
-      </TraceTitle>
+      <TraceTitle>{fill(label, { command: entry.command })}</TraceTitle>
     </TraceLine>
   );
 

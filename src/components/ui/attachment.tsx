@@ -149,17 +149,18 @@ function AttachmentAction({
 function AttachmentTrigger({
   className,
   asChild = false,
-  type,
+  type = 'button',
   ...props
 }: React.ComponentProps<'button'> & {
   asChild?: boolean;
 }) {
   const Comp = asChild ? Slot.Root : 'button';
+  const compType = asChild ? undefined : type;
 
   return (
     <Comp
       data-slot="attachment-trigger"
-      type={asChild ? undefined : (type ?? 'button')}
+      type={compType}
       className={cn('absolute inset-0 z-10 outline-none', className)}
       {...props}
     />

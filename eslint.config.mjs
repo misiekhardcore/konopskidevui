@@ -7,6 +7,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import testingLibrary from 'eslint-plugin-testing-library';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
+import react from 'eslint-plugin-react';
 
 const tsFiles = ['**/*.{ts,tsx,mts,cts}'];
 
@@ -25,9 +26,12 @@ export default defineConfig([
   ]),
 
   js.configs.recommended,
-
+  {
+    rules: { 'no-nested-ternary': 'error' },
+  },
   {
     files: tsFiles,
+    ...react.configs.flat.recommended,
     extends: [tseslint.configs.recommended],
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
@@ -35,9 +39,16 @@ export default defineConfig([
     plugins: {
       'import-x': importX,
       'react-hooks': reactHooks,
+      react,
     },
+    settings: { react: { version: '19.3' } },
+
     rules: {
+      ...react.configs.flat.recommended.rules,
       ...reactHooks.configs.recommended.rules,
+      'react/jsx-no-leaked-render': ['error', { validStrategies: ['coerce'] }],
+      'react/prop-types': 'off',
+      'react/react-in-jsx-scope': 'off',
       'import-x/order': [
         'error',
         {

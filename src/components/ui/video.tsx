@@ -120,7 +120,7 @@ function Video({ title, renditions, poster, chapters, captionTrack, className }:
             preload={environment === UNKNOWN_ENVIRONMENT ? 'none' : 'metadata'}
             className="absolute inset-0 size-full object-contain"
           >
-            {captionTrack ? (
+            {!!captionTrack && (
               <track
                 ref={captionTrackRef}
                 kind="captions"
@@ -129,7 +129,7 @@ function Video({ title, renditions, poster, chapters, captionTrack, className }:
                 srcLang={captionTrack.language}
                 default={captionTrack.default ?? true}
               />
-            ) : null}
+            )}
           </VideoElement>
           <Poster.Root className="pointer-events-none absolute inset-0 transition-opacity not-data-visible:opacity-0 [&_img]:size-full [&_img]:object-cover">
             <Poster.Image />
@@ -162,7 +162,7 @@ function VideoControls({
 }) {
   return (
     <Controls.Root>
-      <Controls.Backdrop className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent transition-opacity duration-200 not-data-visible:opacity-0" />
+      <Controls.Backdrop className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent transition-opacity duration-200 not-data-visible:opacity-0" />
       <Controls.Content className="absolute inset-x-2 bottom-2 z-20 flex flex-col gap-1 rounded-sm border border-border bg-popover/70 p-1 text-popover-foreground backdrop-blur transition-[opacity,translate] duration-200 not-data-visible:pointer-events-none not-data-visible:invisible not-data-visible:translate-y-1 not-data-visible:opacity-0">
         <TimeSlider.Root className="group/slider relative flex h-4 w-full cursor-pointer items-center">
           <TimeSlider.Chapters className="absolute inset-0" renderChapter={renderChapter} />
@@ -346,7 +346,7 @@ function VideoSettingsMenu({
       </Menu.Trigger>
       <Menu.Popup className="z-30 w-44 rounded-sm border border-border bg-popover p-1 text-popover-foreground">
         <Menu.Content aria-label="Settings" className="flex flex-col">
-          {options.length > 0 ? (
+          {options.length > 0 && (
             <SettingsSubmenu label="Quality" value={currentQualityLabel}>
               <SettingsRadioGroup
                 label="Quality"
@@ -355,8 +355,8 @@ function VideoSettingsMenu({
                 options={options}
               />
             </SettingsSubmenu>
-          ) : null}
-          {speed ? (
+          )}
+          {!!speed && (
             <SettingsSubmenu label="Speed" value={speed.selectedLabel}>
               <SettingsRadioGroup
                 label="Playback rate"
@@ -365,8 +365,8 @@ function VideoSettingsMenu({
                 options={speed.options}
               />
             </SettingsSubmenu>
-          ) : null}
-          {captionChoice ? (
+          )}
+          {!!captionChoice && (
             <SettingsSubmenu label="Captions" value={captionChoice.selectedLabel}>
               <SettingsRadioGroup
                 label="Captions"
@@ -375,7 +375,7 @@ function VideoSettingsMenu({
                 options={captionChoice.options}
               />
             </SettingsSubmenu>
-          ) : null}
+          )}
         </Menu.Content>
       </Menu.Popup>
     </Menu.Root>
@@ -496,15 +496,15 @@ function ChaptersMenu({ chapters }: { chapters?: readonly VideoChapter[] }) {
           {chapters.map((chapter) => (
             <Menu.Item
               key={`${chapter.startTime}-${chapter.title}`}
-              aria-current={chapter === currentChapter ? 'true' : undefined}
-              className={cn(MENU_ITEM_CLASS, 'gap-2 aria-[current=true]:text-foreground')}
+              aria-current={chapter === currentChapter || undefined}
+              className={cn(MENU_ITEM_CLASS, 'gap-2 aria-current:text-foreground')}
               onClick={() => pick(chapter.startTime)}
             >
               <span className="text-xs text-muted-foreground tabular-nums">
                 {formatWatchTime(chapter.startTime)}
               </span>
               <span className="flex-1">{chapter.title}</span>
-              {chapter === currentChapter ? <CheckIcon className="size-4 text-primary" /> : null}
+              {chapter === currentChapter && <CheckIcon className="size-4 text-primary" />}
             </Menu.Item>
           ))}
         </Menu.Content>

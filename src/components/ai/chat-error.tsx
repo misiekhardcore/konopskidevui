@@ -64,12 +64,12 @@ function ChatError({ error, labels, onRetry, onDismiss, className, ...props }: C
         {message}
       </AlertDescription>
 
-      {(onRetry || onDismiss) && (
+      {!!(onRetry || onDismiss) && (
         <div
           data-slot="chat-error-actions"
           className="col-span-full mt-2 flex flex-wrap items-center gap-2"
         >
-          {onRetry && (
+          {!!onRetry && (
             <Button
               data-slot="chat-error-retry"
               size="sm"
@@ -79,7 +79,7 @@ function ChatError({ error, labels, onRetry, onDismiss, className, ...props }: C
               {text.retry}
             </Button>
           )}
-          {onDismiss && (
+          {!!onDismiss && (
             <Button
               data-slot="chat-error-dismiss"
               size="sm"

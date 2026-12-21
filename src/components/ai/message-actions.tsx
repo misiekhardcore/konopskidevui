@@ -147,13 +147,15 @@ function MessageActions({
     resetTimer.current = setTimeout(() => setCopied(false), CONFIRMATION_MS);
   }
 
+  const readAloudLabel = isReading ? text.stopReading : text.readAloud;
+
   return (
     <MessageFooter
       data-slot="message-actions"
       className={cn('flex max-w-full min-w-0 flex-wrap items-center gap-1', className)}
       {...props}
     >
-      {copies && (
+      {!!copies && (
         <>
           <MessageAction
             data-slot="message-copy"
@@ -169,43 +171,40 @@ function MessageActions({
         </>
       )}
 
-      {onFeedbackChange && (
-        // Two separate buttons fed by one vote: both read their pressed state
-        // from `feedback`, so they can never both be pressed and a new vote
-        // replaces the previous one.
+      {!!onFeedbackChange && (
         <MessageAction
           data-slot="message-feedback-up"
           label={text.helpful}
           aria-pressed={feedback === 'up'}
           onClick={() => onFeedbackChange(feedback === 'up' ? null : 'up')}
         >
-          <ThumbsUpIcon className={feedback === 'up' ? 'fill-current' : undefined} />
+          <ThumbsUpIcon className={feedback === 'up' ? 'fill-current' : ''} />
         </MessageAction>
       )}
 
-      {onFeedbackChange && (
+      {!!onFeedbackChange && (
         <MessageAction
           data-slot="message-feedback-down"
           label={text.notHelpful}
           aria-pressed={feedback === 'down'}
           onClick={() => onFeedbackChange(feedback === 'down' ? null : 'down')}
         >
-          <ThumbsDownIcon className={feedback === 'down' ? 'fill-current' : undefined} />
+          <ThumbsDownIcon className={feedback === 'down' ? 'fill-current' : ''} />
         </MessageAction>
       )}
 
-      {onReadAloud && (
+      {!!onReadAloud && (
         <MessageAction
           data-slot="message-read-aloud"
           data-read-aloud={isReading || undefined}
-          label={isReading ? text.stopReading : text.readAloud}
+          label={readAloudLabel}
           onClick={() => void onReadAloud()}
         >
           {isReading ? <SquareIcon /> : <Volume2Icon />}
         </MessageAction>
       )}
 
-      {onRegenerate && (
+      {!!onRegenerate && (
         <MessageAction
           data-slot="message-regenerate"
           label={text.regenerate}
@@ -215,7 +214,7 @@ function MessageActions({
         </MessageAction>
       )}
 
-      {onBranch && (
+      {!!onBranch && (
         <MessageAction
           data-slot="message-branch"
           label={text.branch}
@@ -226,7 +225,7 @@ function MessageActions({
         </MessageAction>
       )}
 
-      {onEdit && (
+      {!!onEdit && (
         <MessageAction data-slot="message-edit" label={text.edit} onClick={() => void onEdit()}>
           <Pencil />
         </MessageAction>
