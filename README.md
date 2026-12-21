@@ -79,9 +79,17 @@ to that file, so it cannot drift from your install. Before that existed, a wrong
 failed silently: every component rendered unstyled with no error in the build or the console.
 
 One exception: `components/ai/response` (and `chat`, which renders it) is built on Streamdown.
-Streamdown adds Tailwind utility classes of its own, so an app that uses those components must add
-`@source "../node_modules/streamdown/dist/*.js";` after the Tailwind import. The library stylesheet
-includes Streamdown's small stylesheet, so the app does not import that stylesheet.
+Streamdown's stylesheet is an opt-in export, `@konopskidev/ui/streamdown.css`, which imports
+`streamdown/styles.css`; it is not part of `@konopskidev/ui/styles.css`, because `streamdown` is an
+optional peer. An app that uses those components imports it after the library stylesheet and adds
+`@source "../node_modules/streamdown/dist/*.js";` after the Tailwind import:
+
+```css
+@import 'tailwindcss';
+@import '@konopskidev/ui/styles.css';
+@import '@konopskidev/ui/streamdown.css';
+@source '../node_modules/streamdown/dist/*.js';
+```
 
 Dark mode is the `.dark` class on `<html>`, which is where `ThemeProvider` writes it. A `.dark` on a
 descendant (including `<body>`) still re-themes the components inside it, because the tokens
@@ -330,10 +338,11 @@ list, so it can be mounted under every message. `labels` translates the count an
 ### AI answers
 
 `Response` renders a `text` part as GFM with Streamdown, which heals incomplete markdown while the
-part streams and splits it into memoized blocks. The library stylesheet includes Streamdown's small
-stylesheet, so an app does not import it. Streamdown's own Tailwind utility classes still need
-scanning: an app (and Storybook) must add `@source "../node_modules/streamdown/dist/*.js";` after
-the Tailwind import. `Response` renders plain house elements for headings, lists, tables, quotes,
+part streams and splits it into memoized blocks. Its stylesheet is the opt-in
+`@konopskidev/ui/streamdown.css` export, which imports `streamdown/styles.css`; an app imports it
+after `@konopskidev/ui/styles.css`. Streamdown's own Tailwind utility classes still need scanning:
+an app (and Storybook) must add `@source "../node_modules/streamdown/dist/*.js";` after the
+Tailwind import. `Response` renders plain house elements for headings, lists, tables, quotes,
 rules, inline code and images, so Streamdown's default utilities on those blocks do not override
 the house `prose-response` styles.
 
@@ -564,8 +573,9 @@ missing or duplicated, an `exports` target that does not exist, or a stylesheet 
 `attw` runs with `--profile node16`, so both the `import` and `require` branches are validated. A
 wildcard subpath is reported as a wildcard and proves nothing, so every AI module is named as an
 entrypoint as well; that is the check which resolves the declarations referencing `ai` types.
-`./styles.css` and the ESM-only modules (`video`, `response`, `chat`, `lib/highlighter`,
-`hooks/use-highlighted-code`) are excluded, and publint validates the stylesheet as a plain asset.
+`./styles.css`, `./streamdown.css` and the ESM-only modules (`video`, `response`, `chat`,
+`lib/highlighter`, `hooks/use-highlighted-code`) are excluded, and publint validates the
+stylesheets as plain assets.
 
 ## Adding a component
 

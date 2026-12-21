@@ -5,6 +5,7 @@
  */
 @import 'tailwindcss';
 @import '../src/styles/globals.css';
+@import '../src/styles/streamdown.css';
 
 /* Streamdown carries its own utility classes; Tailwind has to scan them. */
 @source '../node_modules/streamdown/dist/*.js';

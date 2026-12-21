@@ -36,10 +36,13 @@ focus outline.
    `error` step status and keeps `pending` quiet. `Tool` shows `approval.requestReason` and a
    stated denial reason. `PromptInput` emits `files` as a `FileList`, matching
    `sendMessage({ text, files })`; this supersedes ADR 0010.
-6. **Streamdown utilities are scanned.** `@source` for `streamdown/dist/*.js` is required in the
-   consuming stylesheet and Storybook, correcting ADR 0018 decision 4. The library stylesheet
-   vendors Streamdown's own stylesheet, and `response` renders plain house elements for markdown
-   blocks whose Streamdown utility classes would otherwise outrank the house prose styles.
+6. **Streamdown's stylesheet is an opt-in export, and its utilities are scanned.** `@source` for
+   `streamdown/dist/*.js` is required in the consuming stylesheet and Storybook, correcting ADR
+   0018 decision 4. Streamdown's own stylesheet is published as `@konopskidev/ui/streamdown.css`,
+   which imports `streamdown/styles.css`; the library stylesheet does not include it, so an app
+   that never uses `response` does not need the peer installed, and the upstream file is not
+   copied into this package. `response` renders plain house elements for markdown blocks whose
+   Streamdown utility classes would otherwise outrank the house prose styles.
 
 ## Consequences
 
@@ -49,3 +52,5 @@ focus outline.
   `FilePart`/`DataPart` render their own components.
 - Approval bodies and tool errors have richer AI SDK input, and `Context` usage can be passed from
   `message.metadata.usage` with the model's `limit` added.
+- Apps that use `response` or `chat` import `@konopskidev/ui/streamdown.css` after
+  `@konopskidev/ui/styles.css`.
